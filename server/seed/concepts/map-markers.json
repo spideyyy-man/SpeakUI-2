@@ -1,0 +1,78 @@
+{
+  "slug": "map-markers",
+  "title": "Map Markers & Clusters",
+  "shortDescription": "Pins that show where things are, gathering into one numbered circle where they would pile up.",
+  "plainIntent": "I want places on a map that group together when there are too many close by.",
+  "fullExplanation": "Map markers answer where things are and how close. When many overlap, gathering them under a number keeps the count honest and gives people something big enough to press. A list beside the map answers the other questions, and the two must agree.",
+  "usageContext": "Use a map when distance is the question. For comparing prices use a list, and for one address just write it. Keep a list next to every map, because a map alone does not work with a screen reader.",
+  "domainSlug": "ui-components",
+  "importanceScore": 69,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Cluster",
+      "definition": "Several nearby markers drawn as one circle with a count.",
+      "aiPromptCue": "Cluster nearby markers, and zoom in until they separate when a cluster is pressed."
+    },
+    {
+      "term": "Selected Marker",
+      "definition": "The one marker that matches what is chosen in the list.",
+      "aiPromptCue": "Keep the list and the selected marker in sync in both directions."
+    },
+    {
+      "term": "Viewport",
+      "definition": "The part of the map that is visible right now.",
+      "aiPromptCue": "Offer a “Search this area” button when the viewport has moved."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "map-with-list",
+      "title": "Map with List",
+      "description": "A list beside the map, where choosing in one highlights the other.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "price-markers",
+      "title": "Price Markers",
+      "description": "A short label instead of a pin, when one fact matters most.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

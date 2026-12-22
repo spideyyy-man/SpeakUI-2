@@ -1,0 +1,78 @@
+{
+  "slug": "waveform-player",
+  "title": "Waveform Player",
+  "shortDescription": "An audio player drawn as a row of bars showing loud and quiet parts, with play, length and progress.",
+  "plainIntent": "I want voice messages to show as a play button with the sound drawn as bars, not a file.",
+  "fullExplanation": "An audio file means downloading and finding a player. Drawing the sound as bars, with a play button and length, makes it feel like a message you can play in place. Filling the bars as it plays, and letting people tap them to jump, turns the drawing into a seek bar.",
+  "usageContext": "Use it for voice messages, short recordings and podcast clips in a feed. Precompute the bars on upload, pause other players when one starts, offer playback speed, and make the bars keyboard-seekable.",
+  "domainSlug": "ui-components",
+  "importanceScore": 38,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Waveform",
+      "definition": "A drawing of a sound’s loudness over time.",
+      "aiPromptCue": "Draw the waveform as 30 bars."
+    },
+    {
+      "term": "Seek",
+      "definition": "Jumping to a different point in the audio.",
+      "aiPromptCue": "Tap the bars to seek."
+    },
+    {
+      "term": "Playback Speed",
+      "definition": "How fast audio plays, like 1.5×.",
+      "aiPromptCue": "Add a playback speed toggle."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "voice-recorder",
+      "title": "Voice Recorder",
+      "description": "Hold-to-record button with a live waveform while speaking.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "audio-scrubber",
+      "title": "Audio Scrubber",
+      "description": "A draggable bar for moving through a recording.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

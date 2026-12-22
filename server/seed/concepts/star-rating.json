@@ -1,0 +1,78 @@
+{
+  "slug": "star-rating",
+  "title": "Star Rating",
+  "shortDescription": "A row of stars that shows what people thought of something, or lets someone say it in one tap.",
+  "plainIntent": "I want to show how much people liked it, and let buyers score it with stars.",
+  "fullExplanation": "A star rating squeezes many opinions into something you can compare at a glance. The average alone misleads, so it needs the number of people behind it. When asking for a score, a word for each step makes sure four stars mean the same to everyone.",
+  "usageContext": "Use it for things many people have tried, such as products, places and films. For a yes or no question use two buttons, and to learn what went wrong ask an open question. Show “No reviews yet” instead of empty stars.",
+  "domainSlug": "ui-components",
+  "importanceScore": 68,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Average Score",
+      "definition": "The middle of all scores, shown to one decimal. It needs the number of people next to it.",
+      "aiPromptCue": "Show the average to one decimal with the review count right beside it."
+    },
+    {
+      "term": "Half Stars",
+      "definition": "Stars filled partway so the picture matches the number.",
+      "aiPromptCue": "Fill the stars in tenths so 4.6 looks different from 5."
+    },
+    {
+      "term": "Step Labels",
+      "definition": "A word for each score, such as “Very good”, shown as people choose.",
+      "aiPromptCue": "Show a word for each star while people choose, so the steps mean the same to everyone."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "read-only-average",
+      "title": "Average Display",
+      "description": "Stars, a score and a count, for comparing things others have tried.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "star-input",
+      "title": "Star Input",
+      "description": "Five large stars to tap, with a word for each one.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

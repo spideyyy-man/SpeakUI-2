@@ -1,0 +1,78 @@
+{
+  "slug": "permission-priming",
+  "title": "Permission Priming",
+  "shortDescription": "Asking for access at the moment it helps, with a short explanation before the phone’s one-time question.",
+  "plainIntent": "I want to explain why we need notifications, at the right moment, before the phone asks.",
+  "fullExplanation": "Permission priming protects the one chance the phone gives you. Asking when someone taps the feature makes the reason obvious, and a short card in your own words, with “Not now”, means a no doesn’t close the door forever.",
+  "usageContext": "Use it before notifications, location, camera or contacts. Not on first launch, and not after a no: then point to Settings when they ask for the feature. Say exactly what people get, and remember “Not now”.",
+  "domainSlug": "ui-components",
+  "importanceScore": 54,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Soft Ask",
+      "definition": "The app’s own card asking first, which can be asked again.",
+      "aiPromptCue": "Show a soft ask card before calling the browser permission prompt."
+    },
+    {
+      "term": "System Prompt",
+      "definition": "The phone’s or browser’s own Allow box, shown only once.",
+      "aiPromptCue": "Call Notification.requestPermission() only after the user taps Turn on."
+    },
+    {
+      "term": "Contextual Request",
+      "definition": "Asking at the moment the feature is used.",
+      "aiPromptCue": "Ask for notifications when the user taps “Tell me when it’s near”."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "pre-prompt-card",
+      "title": "Pre-Prompt Card",
+      "description": "An in-app card that explains, then triggers the real prompt.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "settings-nudge",
+      "title": "Settings Nudge",
+      "description": "After a no, a note showing how to turn it on in Settings.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

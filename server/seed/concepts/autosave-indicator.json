@@ -1,0 +1,78 @@
+{
+  "slug": "autosave-indicator",
+  "title": "Autosave Indicator",
+  "shortDescription": "Work is kept automatically as people type, and a small, quiet status by the title says “Saving…” then “Saved”.",
+  "plainIntent": "I want my form to save itself as I type and quietly show that it’s saved.",
+  "fullExplanation": "A Save button relies on memory, and a crash or closed tab loses everything since the last press. Autosave keeps work every few seconds; the indicator, always in the same place and never a pop-up, tells people it’s safe, and says so plainly when it isn’t.",
+  "usageContext": "Use it for anything that takes more than a minute to write: documents, long forms, notes, design tools. Debounce saves, save on blur, show offline or failed states honestly, and keep pop-ups for problems only.",
+  "domainSlug": "ui-components",
+  "importanceScore": 46,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Debounce",
+      "definition": "Waiting until typing pauses before saving.",
+      "aiPromptCue": "Debounce autosave by one second."
+    },
+    {
+      "term": "Save State",
+      "definition": "Whether work is saving, saved, or failed.",
+      "aiPromptCue": "Show the save state beside the title."
+    },
+    {
+      "term": "Draft",
+      "definition": "Work kept but not yet submitted.",
+      "aiPromptCue": "Keep the application as a draft until they submit."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "save-to-device",
+      "title": "Save to Device",
+      "description": "Drafts kept on the device while offline.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "unsaved-changes-warning",
+      "title": "Unsaved Changes Warning",
+      "description": "A prompt before leaving with work not yet saved.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

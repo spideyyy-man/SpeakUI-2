@@ -1,0 +1,78 @@
+{
+  "slug": "typewriter-text",
+  "title": "Typewriter Text",
+  "shortDescription": "Text that appears one letter at a time, as if it were being written right now.",
+  "plainIntent": "I want the headline to appear letter by letter, like someone typing it.",
+  "fullExplanation": "A typewriter effect makes text feel live, as if someone were writing it for you. It works for one short line played once, at a quick pace. Any longer and it becomes a wait between people and the words, so a press should always show the rest.",
+  "usageContext": "Use it for a short greeting or an answer being generated. Never for terms, errors or long text. Reserve the final space so nothing jumps, give screen readers the whole text at once, and skip it under reduced motion.",
+  "domainSlug": "motion-animation",
+  "importanceScore": 55,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Typing Speed",
+      "definition": "How many characters appear per second.",
+      "aiPromptCue": "Reveal about 40 characters per second so a line appears in about a second."
+    },
+    {
+      "term": "Blinking Cursor",
+      "definition": "The bar or block at the end that shows writing is in progress.",
+      "aiPromptCue": "Show a blinking block cursor while typing and hide it when done."
+    },
+    {
+      "term": "Skip to End",
+      "definition": "Showing the full text at once when people click or press a key.",
+      "aiPromptCue": "Let any click or key press skip to the end."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "single-line",
+      "title": "Single Line",
+      "description": "One headline written out once when the page opens.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "streamed-answer",
+      "title": "Streamed Answer",
+      "description": "A reply that appears as it is generated, word by word.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

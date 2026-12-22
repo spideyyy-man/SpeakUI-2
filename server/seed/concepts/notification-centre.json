@@ -1,0 +1,78 @@
+{
+  "slug": "notification-centre",
+  "title": "Notification Centre",
+  "shortDescription": "A panel behind a bell listing recent updates, newest first, with unread ones marked.",
+  "plainIntent": "I want a bell that opens a list of updates, new ones on top, and a way to mark them all as read.",
+  "fullExplanation": "A notification centre is one place to catch up on what happened. New items first, unread ones marked, and a “Mark all as read” link keep the important ones easy to find and the count meaningful.",
+  "usageContext": "Use it when many kinds of updates arrive while people are away. Not for a single urgent alert or a log of the person’s own clicks. Group into New and Earlier, mark read on open, cap the count, and close on Esc.",
+  "domainSlug": "ui-components",
+  "importanceScore": 50,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Unread Badge",
+      "definition": "The count on the bell.",
+      "aiPromptCue": "Show the unread count on the bell, capped at 99+."
+    },
+    {
+      "term": "Unread Marker",
+      "definition": "The dot and bold text on unseen items.",
+      "aiPromptCue": "Mark unread items with a dot and bold text."
+    },
+    {
+      "term": "Mark All Read",
+      "definition": "A link that clears every unread item at once.",
+      "aiPromptCue": "Add “Mark all as read” at the top of the panel."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "dropdown-panel",
+      "title": "Dropdown Panel",
+      "description": "Opens under the bell in the header.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "inbox-page",
+      "title": "Inbox Page",
+      "description": "A full page with filters for busy accounts.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "quantity-selector",
+  "title": "Quantity Selector",
+  "shortDescription": "A number with a − and a + button either side, for small counts.",
+  "plainIntent": "I want minus and plus buttons around the number so people can change it one at a time.",
+  "fullExplanation": "A quantity selector changes a small count by one with a tap, with no keyboard and no long list. Stopping at the limit and saying why, like “Only 14 left today”, tells people before checkout instead of after.",
+  "usageContext": "Use it for small counts: items in a basket, guests, portions. Not for prices, years or big numbers. Make both buttons at least 44px, disable each one at its limit, and still allow typing.",
+  "domainSlug": "ui-components",
+  "importanceScore": 62,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Stepper Button",
+      "definition": "The − or + that changes the number by one.",
+      "aiPromptCue": "Make each stepper button at least 44px square."
+    },
+    {
+      "term": "Min and Max",
+      "definition": "The smallest and largest allowed values.",
+      "aiPromptCue": "Clamp the value between 1 and the stock left."
+    },
+    {
+      "term": "Spinbutton Role",
+      "definition": "The accessibility role that makes arrow keys change the number.",
+      "aiPromptCue": "Use role=\"spinbutton\" with aria-valuenow, aria-valuemin and aria-valuemax."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "inline-stepper",
+      "title": "Inline Stepper",
+      "description": "Number between − and + in one bordered box.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "add-then-stepper",
+      "title": "Add, then Stepper",
+      "description": "An Add button that turns into − 1 + after the first tap.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

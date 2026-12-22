@@ -1,0 +1,78 @@
+{
+  "slug": "range-slider",
+  "title": "Range Slider",
+  "shortDescription": "A handle on a line that sets an amount by dragging, so people see the effect while they move.",
+  "plainIntent": "I want people to drag a handle to set an amount and see it change straight away.",
+  "fullExplanation": "A range slider suits things people judge by eye or ear rather than by number. They move, watch and stop when it looks right. Where the exact value matters, a small number box next to it does what dragging cannot.",
+  "usageContext": "Use it for volume, brightness, zoom and rough price limits. For exact values add a number box, and for a year of birth use only the box. Make the handle easy to grab and always show the value.",
+  "domainSlug": "ui-components",
+  "importanceScore": 74,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Thumb",
+      "definition": "The handle that people drag along the line.",
+      "aiPromptCue": "Make the thumb 24 pixels wide with a 44 pixel touch area."
+    },
+    {
+      "term": "Track",
+      "definition": "The line the handle moves along, often filled up to the current value.",
+      "aiPromptCue": "Fill the track up to the thumb so the amount is visible at a glance."
+    },
+    {
+      "term": "Step Size",
+      "definition": "How far the value jumps with each move.",
+      "aiPromptCue": "Set a step size of 5, and let the number box take any value."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "single-value",
+      "title": "Single Value",
+      "description": "One handle for one amount, such as brightness.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "two-handles",
+      "title": "Two Handles",
+      "description": "A lower and an upper limit, such as a price range.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

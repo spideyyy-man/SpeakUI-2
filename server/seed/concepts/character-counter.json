@@ -1,0 +1,78 @@
+{
+  "slug": "character-counter",
+  "title": "Character Counter",
+  "shortDescription": "A small number under a text box that counts down the characters left, and goes below zero instead of cutting text.",
+  "plainIntent": "I want a number under the box that shows how many characters I have left as I type, without chopping my text.",
+  "fullExplanation": "A character counter lets people fit their words while they write instead of after a failed send. Letting text run past the cap, marked and counted below zero, lets them choose what to cut.",
+  "usageContext": "Use it for fields with a real cap: messages, bios, headlines. Not for names, emails or uncapped comments. Avoid maxlength, highlight the overflow, block sending until it fits, and announce only at a few thresholds.",
+  "domainSlug": "ui-components",
+  "importanceScore": 44,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Character Limit",
+      "definition": "The maximum length the field accepts.",
+      "aiPromptCue": "Set a 160 character limit on the message."
+    },
+    {
+      "term": "Overflow Highlight",
+      "definition": "Marking the text that goes past the limit.",
+      "aiPromptCue": "Highlight the overflow text in yellow."
+    },
+    {
+      "term": "Live Region",
+      "definition": "A screen-reader area announced when it changes.",
+      "aiPromptCue": "Announce the count in a polite live region at 20, 10 and 0."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "countdown",
+      "title": "Countdown",
+      "description": "Shows characters left.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "count-up",
+      "title": "Count Up",
+      "description": "Shows characters used, like 140/160.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

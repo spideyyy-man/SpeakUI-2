@@ -1,0 +1,78 @@
+{
+  "slug": "pricing-table",
+  "title": "Pricing Table",
+  "shortDescription": "A few plans side by side, each with its price and the same list of what’s included.",
+  "plainIntent": "I want our three plans next to each other so people can see what the extra money gets them.",
+  "fullExplanation": "A pricing table puts a few plans next to each other with the same lines in the same order, so differences can be read straight across. Marking the plan most people choose lets everyone else decide in a glance: take it, or step up or down.",
+  "usageContext": "Use it for two to four fixed plans or packages. Not for a single price or long menus. Keep features in the same order on every card, mark one plan only, and stack the cards on phones.",
+  "domainSlug": "ui-components",
+  "importanceScore": 72,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Plan Card",
+      "definition": "One column of the table: name, price, features and a button.",
+      "aiPromptCue": "Give each plan card the same feature rows in the same order."
+    },
+    {
+      "term": "Recommended Plan",
+      "definition": "The one option marked out as the usual choice.",
+      "aiPromptCue": "Mark the middle plan as recommended with a label and an accent border."
+    },
+    {
+      "term": "Billing Toggle",
+      "definition": "A switch between monthly and yearly prices.",
+      "aiPromptCue": "Add a monthly/yearly billing toggle that shows the yearly saving."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "card-columns",
+      "title": "Card Columns",
+      "description": "Two to four cards side by side, one marked.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "comparison-grid",
+      "title": "Comparison Grid",
+      "description": "One table with plans as columns and features as rows.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

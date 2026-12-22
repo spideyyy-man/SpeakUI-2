@@ -1,0 +1,78 @@
+{
+  "slug": "list-detail",
+  "title": "List-Detail Layout",
+  "shortDescription": "A list on one side and the chosen item’s details on the other.",
+  "plainIntent": "I want the list on the left and whatever I click to open on the right, without losing my place.",
+  "fullExplanation": "A list-detail layout keeps the list in view while the details of the chosen item fill the space beside it, so people can work through many items one after another. On a phone there is no room for both, so the list comes first and the details replace it, with a Back arrow.",
+  "usageContext": "Use it for email, records, files, orders and settings: anything people go through one by one. Not for a single article or a landing page. Keep the list’s scroll position and selection, and put the selected item in the URL.",
+  "domainSlug": "layout-principles",
+  "importanceScore": 74,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Master Pane",
+      "definition": "The list side, where items are picked.",
+      "aiPromptCue": "Keep the master pane at 320px with its own scroll."
+    },
+    {
+      "term": "Detail Pane",
+      "definition": "The side that shows the chosen item in full.",
+      "aiPromptCue": "Show the selected item in the detail pane without reloading the page."
+    },
+    {
+      "term": "Selected State",
+      "definition": "How the chosen row is marked in the list.",
+      "aiPromptCue": "Highlight the selected row with a filled background and aria-current."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "two-pane",
+      "title": "Two-Pane",
+      "description": "List and details side by side on wide screens.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "stacked-on-phone",
+      "title": "Stacked on Phone",
+      "description": "The list, then the details as their own view with Back.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "countdown-timer",
+  "title": "Countdown Timer",
+  "shortDescription": "A clock showing the minutes and seconds left for something really held for you.",
+  "plainIntent": "I want to show how long the seats are held, counting down, with a warning near the end.",
+  "fullExplanation": "A countdown timer tells people how long they have without making them do sums. Near the end it should change clearly and offer more time, so nobody loses what they chose mid-payment. Fake timers that reset on reload destroy trust.",
+  "usageContext": "Use it for real holds: tickets, limited baskets, sign-in sessions, exams. Not to fake urgency. Use mm:ss in tabular numbers, warn at one minute, offer an extension, and announce the warning once to screen readers, not every second.",
+  "domainSlug": "ui-components",
+  "importanceScore": 60,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Hold Period",
+      "definition": "How long something is reserved before it’s released.",
+      "aiPromptCue": "Hold the seats for 10 minutes and show the time left."
+    },
+    {
+      "term": "Expiry Warning",
+      "definition": "The clear change shortly before time runs out.",
+      "aiPromptCue": "At 1:00 left, turn the timer yellow and say “Under a minute left”."
+    },
+    {
+      "term": "Extend Button",
+      "definition": "A way to ask for more time.",
+      "aiPromptCue": "Offer a “+5 minutes” button with the warning."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "hold-timer",
+      "title": "Hold Timer",
+      "description": "Counts down a reservation that really expires.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "event-countdown",
+      "title": "Event Countdown",
+      "description": "Days, hours and minutes until a launch or event.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

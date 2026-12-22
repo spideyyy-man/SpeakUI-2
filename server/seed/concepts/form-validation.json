@@ -1,0 +1,78 @@
+{
+  "slug": "form-validation",
+  "title": "Form Validation",
+  "shortDescription": "Checking what people fill in, and saying beside the field what would work.",
+  "plainIntent": "I want the form to tell people right away what is wrong and how to fix it.",
+  "fullExplanation": "Good form validation is mostly about timing and words. It waits until someone has finished a field, then speaks up next to it while it is still easy to fix. The message says what works, without codes or blame.",
+  "usageContext": "Use it on every form. Check when people leave a field, not while they type. If they submit with mistakes, keep every answer and go to the first problem. Always repeat the checks on the server.",
+  "domainSlug": "ui-components",
+  "importanceScore": 88,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "On Blur",
+      "definition": "The moment someone leaves a field. The best time to check it for the first time.",
+      "aiPromptCue": "Validate on blur, then re-check on every keystroke once an error is showing."
+    },
+    {
+      "term": "Error Message",
+      "definition": "The sentence that explains what went wrong and how to put it right.",
+      "aiPromptCue": "Write error messages that say what would work, placed directly under the field."
+    },
+    {
+      "term": "Required Field",
+      "definition": "A field that must be filled in. Marking the optional ones is often clearer.",
+      "aiPromptCue": "Mark optional fields with the word “optional” instead of adding stars to the rest."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "beside-the-field",
+      "title": "Beside the Field",
+      "description": "A message under the field as soon as someone moves on.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "error-summary",
+      "title": "Error Summary",
+      "description": "A list of all problems at the top after submitting, each linking to its field.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

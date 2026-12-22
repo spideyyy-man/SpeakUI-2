@@ -1,0 +1,78 @@
+{
+  "slug": "border-beam",
+  "title": "Border Beam",
+  "shortDescription": "A spot of light that travels slowly round the edge of one card to draw the eye to it.",
+  "plainIntent": "I want a light running round the edge of the card we recommend.",
+  "fullExplanation": "A border beam marks one element as special by moving light along its edge. Movement catches the eye, so it must be rare and slow: one element per screen, one lap every few seconds. More than that, and the page starts to feel like a warning.",
+  "usageContext": "Use it for the recommended plan, a new feature or an AI box that is working. Not for errors or every card. Make it decorative only, and show a still accent border to people who turn motion off.",
+  "domainSlug": "visual-effects",
+  "importanceScore": 48,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Conic Gradient",
+      "definition": "A gradient that sweeps round a centre point, used to draw the moving light.",
+      "aiPromptCue": "Draw the beam with a rotating conic gradient behind the card."
+    },
+    {
+      "term": "Lap Time",
+      "definition": "How long the light takes to go once round the edge.",
+      "aiPromptCue": "Set the lap time to about 5 seconds."
+    },
+    {
+      "term": "Highlight",
+      "definition": "Marking one element as more important than the ones beside it.",
+      "aiPromptCue": "Highlight only the recommended plan, once per screen."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "recommended-card",
+      "title": "Recommended Card",
+      "description": "A slow beam on the one plan or option you suggest.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "working-state",
+      "title": "Working State",
+      "description": "A beam round an input while something is being generated.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

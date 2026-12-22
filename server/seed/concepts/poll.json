@@ -1,0 +1,78 @@
+{
+  "slug": "poll",
+  "title": "Poll",
+  "shortDescription": "A quick question with tappable answers, where one tap votes and the results show as bars.",
+  "plainIntent": "I want people in the chat to tap an option to vote and then see how everyone voted.",
+  "fullExplanation": "Group decisions in chats get lost in replies. A poll turns them into one tap: each answer is a button, the vote counts immediately, and bars show the split with your own choice marked. Showing results after voting keeps people engaged without swaying them first.",
+  "usageContext": "Use them for quick group decisions in chats, communities and meetings. Keep answers few and short, make each one a big button, show results after voting, and never use them for anything binding.",
+  "domainSlug": "ui-components",
+  "importanceScore": 28,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Option",
+      "definition": "One of the possible answers.",
+      "aiPromptCue": "Allow two to six options."
+    },
+    {
+      "term": "Tally",
+      "definition": "The running count of votes.",
+      "aiPromptCue": "Update the tally as votes come in."
+    },
+    {
+      "term": "Closing Time",
+      "definition": "When voting ends.",
+      "aiPromptCue": "Show the closing time under the question."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "quiz-card",
+      "title": "Quiz Card",
+      "description": "A question with one right answer revealed after picking.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "reaction-slider",
+      "title": "Reaction Slider",
+      "description": "A slider people drag to rate how they feel.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

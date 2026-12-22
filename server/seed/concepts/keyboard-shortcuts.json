@@ -1,0 +1,78 @@
+{
+  "slug": "keyboard-shortcuts",
+  "title": "Keyboard Shortcuts",
+  "shortDescription": "Single keys or key combinations that do a common job without the mouse.",
+  "plainIntent": "I want people to be able to press a key instead of clicking the button they use all day.",
+  "fullExplanation": "Keyboard shortcuts save seconds on jobs people repeat hundreds of times. They belong on the most frequent actions, never on risky ones, and they teach themselves when the key is shown on the button and in its hover label.",
+  "usageContext": "Use them in tools people work in all day: editors, inboxes, admin panels. Show each key where the action lives, list them all behind ?, ignore them while typing in fields, and avoid clashes with browser and screen reader keys.",
+  "domainSlug": "ui-components",
+  "importanceScore": 58,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Key Hint",
+      "definition": "The key shown on a button or in its tooltip.",
+      "aiPromptCue": "Show a key hint in a <kbd> on the button and in its tooltip."
+    },
+    {
+      "term": "Shortcut Sheet",
+      "definition": "A list of every shortcut, usually opened with ?.",
+      "aiPromptCue": "Open a shortcut sheet listing every key when people press ?."
+    },
+    {
+      "term": "Modifier Key",
+      "definition": "Ctrl, Cmd, Alt or Shift, held with another key.",
+      "aiPromptCue": "Use a modifier key for anything that could clash with typing."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "single-key",
+      "title": "Single Key",
+      "description": "One letter for a job done all day, like C to check in.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "combination",
+      "title": "Key Combination",
+      "description": "A modifier plus a key, like Ctrl+K to search.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "neumorphism",
+  "title": "Neumorphism",
+  "shortDescription": "A soft style where controls share the background’s colour and look moulded from it with light and shadow.",
+  "plainIntent": "I want the controls to look like soft plastic moulded out of the background, like a real thermostat.",
+  "fullExplanation": "Neumorphism gives each control the background’s own colour, a pale highlight on one side and a soft shadow on the other, so it seems pressed out of the surface. It feels calm and tactile, but its low contrast makes states and edges hard to see unless colour or labels are added.",
+  "usageContext": "Use it for a few large controls on calm, single-purpose screens. Keep one light direction, add colour, icons or labels for states, check text contrast, and avoid it for dense forms and tables.",
+  "domainSlug": "visual-effects",
+  "importanceScore": 30,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Highlight",
+      "definition": "The light edge where imagined light hits a shape.",
+      "aiPromptCue": "Put the highlight on the top-left."
+    },
+    {
+      "term": "Inset Shadow",
+      "definition": "A shadow drawn inside a shape, making it look sunken.",
+      "aiPromptCue": "Use an inset shadow for pressed buttons."
+    },
+    {
+      "term": "Light Source",
+      "definition": "The imagined direction light comes from.",
+      "aiPromptCue": "Keep one light source across the screen."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "glassmorphism",
+      "title": "Glassmorphism",
+      "description": "Frosted, see-through panels over colourful backgrounds.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "skeuomorphism",
+      "title": "Skeuomorphism",
+      "description": "Interfaces that imitate real materials in detail.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

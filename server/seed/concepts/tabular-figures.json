@@ -1,0 +1,78 @@
+{
+  "slug": "tabular-figures",
+  "title": "Tabular Figures",
+  "shortDescription": "Digits that all take the same width, so numbers line up in columns and changing numbers don’t wobble.",
+  "plainIntent": "I want the numbers in the table to line up digit under digit, so the times are easy to compare.",
+  "fullExplanation": "Most fonts draw a 1 narrower than an 8. In a sentence that reads well, but in a column the digits drift and a smaller number can look bigger. Switching to tabular figures gives every digit the same width, so colons, decimal points and place values stack.",
+  "usageContext": "Use them in tables, prices, totals, scores, timers and counters that tick. Keep proportional figures in body text. Pair them with right-aligned numeric columns.",
+  "domainSlug": "layout-principles",
+  "importanceScore": 44,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Proportional Figures",
+      "definition": "Digits drawn at their natural, uneven widths.",
+      "aiPromptCue": "Keep proportional figures in paragraphs."
+    },
+    {
+      "term": "Font Feature",
+      "definition": "An optional style built into a font, switched on in CSS.",
+      "aiPromptCue": "Turn on the tnum font feature for the price column."
+    },
+    {
+      "term": "Numeric Column",
+      "definition": "A table column of numbers, right-aligned.",
+      "aiPromptCue": "Right-align every numeric column and use tabular-nums."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "oldstyle-figures",
+      "title": "Oldstyle Figures",
+      "description": "Digits with ascenders and descenders, for running text.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "slashed-zero",
+      "title": "Slashed Zero",
+      "description": "A zero with a slash so it can’t be read as the letter O.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

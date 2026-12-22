@@ -1,0 +1,78 @@
+{
+  "slug": "back-to-top",
+  "title": "Back to Top Button",
+  "shortDescription": "A small button that appears far down a long page and jumps back to the top.",
+  "plainIntent": "I want a little “Top” button to appear when I’ve scrolled a long way down, to jump back up.",
+  "fullExplanation": "A back to top button saves long swipes on long pages. It should stay hidden near the top, where it does nothing, and say where it goes with a word as well as an arrow.",
+  "usageContext": "Use it on very long pages people scan on phones. Not on short pages or endless feeds. Show it after about two screens, keep it in a corner clear of other floating buttons, label it, and move focus to the top on click.",
+  "domainSlug": "ui-components",
+  "importanceScore": 42,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Show Threshold",
+      "definition": "How far down the page before the button appears.",
+      "aiPromptCue": "Show the button after two screen heights of scrolling."
+    },
+    {
+      "term": "Smooth Scroll",
+      "definition": "Animating the jump instead of snapping.",
+      "aiPromptCue": "Use smooth scrolling, instant for reduced motion."
+    },
+    {
+      "term": "Focus Return",
+      "definition": "Moving keyboard focus to the top after the jump.",
+      "aiPromptCue": "Move focus to the page’s h1 after scrolling up."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "corner-button",
+      "title": "Corner Button",
+      "description": "A small floating button in the bottom corner.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "inline-link",
+      "title": "Inline Link",
+      "description": "A “Back to top” link at the end of each long section.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

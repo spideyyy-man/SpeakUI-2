@@ -1,0 +1,78 @@
+{
+  "slug": "input-mask",
+  "title": "Input Mask",
+  "shortDescription": "A field that shapes what people type as they type it, like spaces in a phone number.",
+  "plainIntent": "I want the phone field to add spaces as people type and tidy up numbers they paste.",
+  "fullExplanation": "An input mask makes long numbers easy to check by grouping them as they’re typed, and accepts pasted numbers in any common style. It stores just the digits, so the shaping is only for people.",
+  "usageContext": "Use it for phone, card and sort code numbers, and dates. Not for names, addresses or passwords. Never block keystrokes, keep the caret in place, accept pastes with spaces and dashes, and validate on blur.",
+  "domainSlug": "ui-components",
+  "importanceScore": 54,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Digit Grouping",
+      "definition": "Splitting a long number into readable groups.",
+      "aiPromptCue": "Group the mobile number 5-3-3 as the user types."
+    },
+    {
+      "term": "Paste Normalising",
+      "definition": "Cleaning up pasted text into the expected shape.",
+      "aiPromptCue": "Strip spaces, dashes and brackets from pasted numbers."
+    },
+    {
+      "term": "Raw Value",
+      "definition": "The plain digits stored behind the shaped display.",
+      "aiPromptCue": "Store the raw digits and only format for display."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "fixed-mask",
+      "title": "Fixed Mask",
+      "description": "A set pattern like ## / ## / #### for dates.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "smart-format",
+      "title": "Smart Format",
+      "description": "Adapts to what’s typed, like card types or country codes.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

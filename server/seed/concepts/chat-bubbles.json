@@ -1,0 +1,78 @@
+{
+  "slug": "chat-bubbles",
+  "title": "Chat Bubbles",
+  "shortDescription": "Rounded message shapes, yours on one side and theirs on the other, with lines sent together kept close.",
+  "plainIntent": "I want messages to look like a conversation, mine on the right and theirs on the left.",
+  "fullExplanation": "Chat bubbles use position to say who is talking, so nobody has to read names. Space does the rest: messages from one person sit close together, and a wider gap marks the next turn.",
+  "usageContext": "Use them for short messages between people, or with support. Long answers with headings and lists need the full width instead. Never rely on colour alone to tell people apart, and include the sender’s name for screen readers.",
+  "domainSlug": "ui-components",
+  "importanceScore": 73,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Message Grouping",
+      "definition": "Placing messages from one sender close together so they read as one turn.",
+      "aiPromptCue": "Group consecutive messages from one sender with 3 pixels between them."
+    },
+    {
+      "term": "Tail",
+      "definition": "The small point or squared corner that shows which side a bubble belongs to.",
+      "aiPromptCue": "Square off one corner on the last bubble of each group only."
+    },
+    {
+      "term": "Typing Indicator",
+      "definition": "Moving dots that show the other person is writing.",
+      "aiPromptCue": "Show a typing indicator in an empty bubble while a reply is on its way."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "two-people",
+      "title": "Two People",
+      "description": "Two sides and two colours, with the time once per group.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "group-chat",
+      "title": "Group Chat",
+      "description": "Names and small pictures above each group, because more than two people are talking.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "before-after",
+  "title": "Before & After Slider",
+  "shortDescription": "Two versions of the same picture stacked, with a line people drag to compare them.",
+  "plainIntent": "I want to show the old photo and the new one on top of each other with a line you can drag.",
+  "fullExplanation": "A before-and-after slider lays two versions of the same picture exactly on top of each other and splits them with a draggable line. Because both share the same spot and size, people see the change itself instead of flicking their eyes between two photos.",
+  "usageContext": "Use it for edits, renovations, restorations and upscaled images. Not for two different products. Start at 50%, label both sides, keep both images the same size, and make the line work with arrow keys.",
+  "domainSlug": "ui-components",
+  "importanceScore": 55,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Divider Handle",
+      "definition": "The round grip on the line that people drag.",
+      "aiPromptCue": "Give the divider handle a round grip with left and right arrows."
+    },
+    {
+      "term": "Clip Path",
+      "definition": "The CSS that cuts the top image at the line’s position.",
+      "aiPromptCue": "Clip the top image with clip-path: inset() at the handle position."
+    },
+    {
+      "term": "Side Labels",
+      "definition": "Small tags naming each version, like Before and After.",
+      "aiPromptCue": "Add side labels in the top corners so people know which is which."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "vertical-line",
+      "title": "Vertical Line",
+      "description": "A line dragged left and right across the picture.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "horizontal-line",
+      "title": "Horizontal Line",
+      "description": "A line dragged up and down, for tall pictures.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "data-chart",
+  "title": "Line & Bar Charts",
+  "shortDescription": "A drawing of numbers that lets people see a change or a difference instead of working it out.",
+  "plainIntent": "I want to show the numbers as a picture so people see straight away what changed.",
+  "fullExplanation": "A chart turns numbers into shapes the eye can compare at once. The question decides the shape: a line for change over time, bars for comparing amounts. Bars must start at zero, because people judge their whole length.",
+  "usageContext": "Use it when there are enough numbers to hide a pattern. For one number, write it large. Title the chart with what it shows, label the axis, and give the same numbers as text for people who can’t see it.",
+  "domainSlug": "ui-components",
+  "importanceScore": 81,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Baseline",
+      "definition": "The value where bars start. Anything but zero exaggerates small differences.",
+      "aiPromptCue": "Start every bar chart at zero, and label the axis."
+    },
+    {
+      "term": "Axis",
+      "definition": "The line with the scale that tells people what a height or position means.",
+      "aiPromptCue": "Keep the axis to four or five round numbers, with the unit written once."
+    },
+    {
+      "term": "Data Point",
+      "definition": "A single measured value on the chart, such as one day’s sales.",
+      "aiPromptCue": "Show the exact value of a data point on hover, focus and tap."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "line-chart",
+      "title": "Line Chart",
+      "description": "Points joined over time, for showing how something changed.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "bar-chart",
+      "title": "Bar Chart",
+      "description": "Bars from a shared zero line, for comparing separate amounts.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

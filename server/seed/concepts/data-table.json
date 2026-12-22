@@ -1,0 +1,78 @@
+{
+  "slug": "data-table",
+  "title": "Data Table",
+  "shortDescription": "Rows of similar things with the same facts in each column, so people can sort and compare them.",
+  "plainIntent": "I want a list with columns people can sort, so they can compare everything at once.",
+  "fullExplanation": "A data table gives every item a row and every fact a column, so the eye can run down one column and compare. Sorting puts the answer at the top. Numbers line up on the right so their size shows in their shape.",
+  "usageContext": "Use it for orders, results, stock and anything people compare by facts. Do not use it for one record or for pictures. On phones, keep the two most useful columns and put the rest behind a tap.",
+  "domainSlug": "ui-components",
+  "importanceScore": 83,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Sortable Column",
+      "definition": "A column whose heading reorders the rows when pressed, with an arrow for the direction.",
+      "aiPromptCue": "Make each heading a button that sorts the rows, with an arrow and aria-sort on the active one."
+    },
+    {
+      "term": "Tabular Figures",
+      "definition": "Digits that all have the same width, so numbers line up from row to row.",
+      "aiPromptCue": "Right-align numbers and use tabular figures."
+    },
+    {
+      "term": "Sticky Header",
+      "definition": "The heading row staying in view while the rows scroll under it.",
+      "aiPromptCue": "Keep the header row sticky so people know what each column means while scrolling."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "sortable-list",
+      "title": "Sortable List",
+      "description": "Headings that reorder the rows, for finding the first, last or biggest.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "selectable-rows",
+      "title": "Selectable Rows",
+      "description": "A tick box on each row and actions for everything ticked.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

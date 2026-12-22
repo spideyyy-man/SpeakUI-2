@@ -1,0 +1,78 @@
+{
+  "slug": "drop-cap",
+  "title": "Drop Cap",
+  "shortDescription": "An oversized first letter sunk a few lines deep into the opening paragraph, with text wrapping round it.",
+  "plainIntent": "I want the first letter of the story to be big and set into the first few lines, like a book.",
+  "fullExplanation": "Long pieces need a clear start, especially under notes and titles. A big first letter marks “the story begins here” and adds a crafted, printed feel. It only works when it’s sized to a whole number of lines and the text wraps tight around it.",
+  "usageContext": "Use it once, at the opening of stories, essays and long features. Size it to exactly 2–4 lines, use ::first-letter or initial-letter, and never put one on every paragraph.",
+  "domainSlug": "layout-principles",
+  "importanceScore": 24,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "First Letter",
+      "definition": "A CSS selector for the first letter of a block.",
+      "aiPromptCue": "Style p::first-letter as the drop cap."
+    },
+    {
+      "term": "Float",
+      "definition": "Letting text wrap around an element.",
+      "aiPromptCue": "Float the letter left."
+    },
+    {
+      "term": "Line Height",
+      "definition": "The distance from one line of text to the next.",
+      "aiPromptCue": "Size the cap to three line heights."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "raised-cap",
+      "title": "Raised Cap",
+      "description": "A big first letter sitting on the first line, rising above it.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "initial-letter",
+      "title": "Initial Letter",
+      "description": "The CSS property that sizes and sinks the cap for you.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

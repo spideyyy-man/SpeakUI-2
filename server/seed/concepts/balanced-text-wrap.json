@@ -1,0 +1,78 @@
+{
+  "slug": "balanced-text-wrap",
+  "title": "Balanced Text Wrap",
+  "shortDescription": "Breaking short text into lines of even length, and never ending a paragraph on one lonely word.",
+  "plainIntent": "I want headlines to break into even lines, and paragraphs not to end with one word on its own.",
+  "fullExplanation": "Browsers fill each line as far as it goes, so a headline can end with one stranded word and look lopsided. Balancing evens out the lines of short text; “pretty” wrapping only fixes the last lines of paragraphs. Both are one line of CSS and adapt to every screen width.",
+  "usageContext": "Use balance on headings, card titles, captions and quotes up to about six lines. Use pretty on body paragraphs. Never fake it with manual line breaks.",
+  "domainSlug": "layout-principles",
+  "importanceScore": 34,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Orphan",
+      "definition": "A single word left alone on the last line.",
+      "aiPromptCue": "Avoid orphans in paragraphs with text-wrap: pretty."
+    },
+    {
+      "term": "Line Break",
+      "definition": "Where one line of text ends and the next begins.",
+      "aiPromptCue": "Let the browser choose line breaks; no manual br tags."
+    },
+    {
+      "term": "Rag",
+      "definition": "The uneven right edge of left-aligned text.",
+      "aiPromptCue": "Keep the rag gentle in headlines."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "text-wrap-pretty",
+      "title": "Pretty Wrapping",
+      "description": "Avoids a single word on the last line of a paragraph.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "non-breaking-space",
+      "title": "Non-breaking Space",
+      "description": "Keeps two words together on one line.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

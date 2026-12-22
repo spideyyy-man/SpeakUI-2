@@ -1,0 +1,78 @@
+{
+  "slug": "view-switcher",
+  "title": "View Switcher",
+  "shortDescription": "A pair of buttons that switches a collection between picture tiles and a detailed list, and remembers the choice.",
+  "plainIntent": "I want buttons to switch the results between a grid of photos and a list with details, and keep my choice.",
+  "fullExplanation": "A view switcher serves two ways of looking: tiles for browsing by eye, a list for comparing details in columns. Remembering the last choice saves people the same click on every visit.",
+  "usageContext": "Use it for collections people both browse and compare: shops, files, listings. Not for plain text lists or single items. Keep filters and scroll position when switching, use aria-pressed, and store the choice.",
+  "domainSlug": "ui-components",
+  "importanceScore": 46,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Grid View",
+      "definition": "Items as picture tiles.",
+      "aiPromptCue": "Default to grid view for browsing photos."
+    },
+    {
+      "term": "List View",
+      "definition": "Items as rows with details in columns.",
+      "aiPromptCue": "Show price, width and distance in list view."
+    },
+    {
+      "term": "Persisted Preference",
+      "definition": "A choice saved for the next visit.",
+      "aiPromptCue": "Persist the view preference in localStorage."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "grid-list",
+      "title": "Grid and List",
+      "description": "The common two-way toggle.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "density-toggle",
+      "title": "Density Toggle",
+      "description": "Comfortable versus compact rows.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "avatar",
+  "title": "Avatar & Initials",
+  "shortDescription": "A small picture that stands for a person, with their initials on a colour of their own when there is no photo.",
+  "plainIntent": "I want a little round picture of each person, so you can tell who is who without reading every name.",
+  "fullExplanation": "An avatar puts a small face next to something a person owns or wrote. People recognise a familiar face faster than they read a name, so a long list becomes easy to scan. Photos are often missing, so a good one falls back to initials on a colour that always stays the same for that person.",
+  "usageContext": "Use it where several people share one place: chats, comments, shared documents, team lists, and the account button. Keep the name next to it when people may not know each other. Do not use it for products or decoration, and never rely on colour alone to tell two people apart.",
+  "domainSlug": "ui-components",
+  "importanceScore": 78,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Initials Fallback",
+      "definition": "The letters shown in place of a photo that is missing, still loading or broken.",
+      "aiPromptCue": "When there is no photo, or it fails to load, show the person’s initials on a colour picked from their user id."
+    },
+    {
+      "term": "Avatar Stack",
+      "definition": "Several small pictures overlapping in a row, ending with a count of the people who did not fit.",
+      "aiPromptCue": "Overlap up to four avatars with a 2px ring around each, then show “+3” for the rest."
+    },
+    {
+      "term": "Status Dot",
+      "definition": "A small mark on the edge of the picture that says whether the person is online or away.",
+      "aiPromptCue": "Add a status dot at the bottom right, and say the status in text for screen readers too, not only by colour."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "photo-with-fallback",
+      "title": "Photo with Fallback",
+      "description": "One person’s photo, with their initials ready for when it is missing or slow to load.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "overlapping-group",
+      "title": "Overlapping Group",
+      "description": "Several people in one short row, ending with a count of everyone else.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

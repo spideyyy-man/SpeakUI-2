@@ -1,0 +1,78 @@
+{
+  "slug": "address-lookup",
+  "title": "Address Lookup",
+  "shortDescription": "Typing a postcode and picking the address from a list of matches, with a link to type it by hand if it’s missing.",
+  "plainIntent": "I want people to type their postcode and pick their address from a list instead of filling in every line.",
+  "fullExplanation": "Typing a full address on a phone is slow and error-prone, and one typo sends a delivery to the wrong street. An address lookup asks for the postcode, lists the matching addresses, and fills every field from the one picked. A manual link covers new and unusual addresses.",
+  "usageContext": "Use it on checkouts, sign-ups and delivery forms in countries with good postcode data. Always offer manual entry, let people review what was filled, and don’t use it alone for international forms.",
+  "domainSlug": "ui-components",
+  "importanceScore": 42,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Postcode",
+      "definition": "The short code for a small group of addresses.",
+      "aiPromptCue": "Start the address lookup with the postcode."
+    },
+    {
+      "term": "Manual Entry",
+      "definition": "Typing the address into plain fields instead.",
+      "aiPromptCue": "Always offer manual entry below the results."
+    },
+    {
+      "term": "Address Data",
+      "definition": "The official list of addresses the lookup searches.",
+      "aiPromptCue": "Check how fresh the address data is."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "type-ahead-address",
+      "title": "Type-ahead Address",
+      "description": "Suggests full addresses as the first line is typed.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "manual-address-entry",
+      "title": "Manual Address Entry",
+      "description": "The plain fields offered when the address isn’t found.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

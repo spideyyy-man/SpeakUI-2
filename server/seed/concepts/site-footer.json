@@ -1,0 +1,78 @@
+{
+  "slug": "site-footer",
+  "title": "Footer",
+  "shortDescription": "The block at the bottom of every page with contact details, grouped links and the small print.",
+  "plainIntent": "I want a section at the bottom of every page with our address, hours and the main links.",
+  "fullExplanation": "A footer catches people who scroll to the end looking for something they couldn’t find: a phone number, opening hours, jobs, the privacy policy. Grouping links under a few short headings makes the right one quick to spot.",
+  "usageContext": "Use it on every page of a website. Not for the main call to action, which belongs higher up, and not for every link on the site. Use a contrasting background, readable text and large tap targets, and stack the groups on phones.",
+  "domainSlug": "layout-principles",
+  "importanceScore": 64,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Link Group",
+      "definition": "A short heading with a few related links beneath it.",
+      "aiPromptCue": "Arrange the links in three link groups: Visit, Learn, About."
+    },
+    {
+      "term": "Legal Row",
+      "definition": "The bottom line with copyright, privacy and accessibility links.",
+      "aiPromptCue": "End with a legal row: copyright, Privacy and Accessibility."
+    },
+    {
+      "term": "Landmark",
+      "definition": "The <footer> element that screen readers can jump to.",
+      "aiPromptCue": "Put it in a <footer> landmark so screen readers can find it."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "simple",
+      "title": "Simple",
+      "description": "Contact details and a legal row.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "fat",
+      "title": "Fat",
+      "description": "Several link groups, contact details and the legal row.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

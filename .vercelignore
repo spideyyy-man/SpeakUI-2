@@ -1,0 +1,8 @@
+.env*
+data
+.lessons
+.impeccable
+screenshots
+test-results
+dist
+node_modules

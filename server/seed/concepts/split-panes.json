@@ -1,0 +1,78 @@
+{
+  "slug": "split-panes",
+  "title": "Split Panes",
+  "shortDescription": "Two areas side by side with a handle between them that people drag to share the space.",
+  "plainIntent": "I want two panels side by side, with a line between them I can drag.",
+  "fullExplanation": "Split panes let people see and work on two things at once and decide how much room each one gets. The handle between them is the control. On narrow screens they stack, or switch with tabs, because two squeezed columns help nobody.",
+  "usageContext": "Use them for comparing or editing two things together: code and preview, original and translation, list and detail. Set minimum widths, remember the split, and make the divider work with the keyboard.",
+  "domainSlug": "layout-principles",
+  "importanceScore": 57,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Divider",
+      "definition": "The bar between the panes that is dragged to resize them.",
+      "aiPromptCue": "Give the divider a 24px grab area and a grip icon."
+    },
+    {
+      "term": "Minimum Width",
+      "definition": "The narrowest a pane may become, so its content stays usable.",
+      "aiPromptCue": "Set a minimum width of 240px for each pane."
+    },
+    {
+      "term": "Stacked Layout",
+      "definition": "Putting the panes one above the other on narrow screens.",
+      "aiPromptCue": "Switch to a stacked layout under 768px."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "side-by-side",
+      "title": "Side by Side",
+      "description": "Two panes left and right with a vertical divider.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "top-and-bottom",
+      "title": "Top and Bottom",
+      "description": "Two panes stacked, with a horizontal divider, like an editor and its terminal.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

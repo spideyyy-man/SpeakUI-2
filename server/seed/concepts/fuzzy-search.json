@@ -1,0 +1,78 @@
+{
+  "slug": "fuzzy-search",
+  "title": "Fuzzy Search",
+  "shortDescription": "Search that also matches spellings a letter or two off, says what it searched instead, and ranks the closest first.",
+  "plainIntent": "I want the search to still find the book when I misspell it, and show the best match first.",
+  "fullExplanation": "Fuzzy search means a typo never ends in “No results”: near-misses count, the page says what it searched for instead, and ranking by closeness then popularity puts what people meant on top.",
+  "usageContext": "Use it for names people misspell: books, places, brands, products. Not for order numbers, codes or anything that must match exactly. Allow about one typo per four letters, ignore case and accents, and offer the exact search too.",
+  "domainSlug": "ui-components",
+  "importanceScore": 46,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Edit Distance",
+      "definition": "How many letter changes turn one word into another.",
+      "aiPromptCue": "Allow an edit distance of 1 for words up to 4 letters."
+    },
+    {
+      "term": "Query Correction",
+      "definition": "Searching a corrected spelling and saying so.",
+      "aiPromptCue": "Show “Showing results for” after a query correction."
+    },
+    {
+      "term": "Relevance Ranking",
+      "definition": "Ordering results by how well they match.",
+      "aiPromptCue": "Rank by relevance, then by sales."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "typo-tolerance",
+      "title": "Typo Tolerance",
+      "description": "Allows small spelling mistakes.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "did-you-mean",
+      "title": "Did You Mean",
+      "description": "Suggests a correction without applying it.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "code-block",
+  "title": "Code Block",
+  "shortDescription": "A box that shows code exactly as it must be typed, with a button that copies it whole.",
+  "plainIntent": "I want to show a command people can copy without picking up anything extra.",
+  "fullExplanation": "A code block sets code apart from the text around it, in letters of equal width and with every space kept. That makes it clear where the code starts and ends. A copy button then removes the last risk: selecting a character too many or too few.",
+  "usageContext": "Use it for commands, settings and code people will copy or study. For a single file name or key inside a sentence, use inline code instead. Let long lines scroll inside the block rather than wrapping or widening the page.",
+  "domainSlug": "ui-components",
+  "importanceScore": 76,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Monospace",
+      "definition": "A typeface where every character is equally wide, so columns of code line up.",
+      "aiPromptCue": "Set the code in a monospace font and keep every space and line break."
+    },
+    {
+      "term": "Syntax Highlighting",
+      "definition": "Colouring the parts of code by what they do, so its structure is easier to see.",
+      "aiPromptCue": "Add syntax highlighting with at least 4.5:1 contrast for every colour."
+    },
+    {
+      "term": "Inline Code",
+      "definition": "A word or two of code inside a sentence, marked only by its typeface and a faint background.",
+      "aiPromptCue": "Use inline code for file names and keys, and a full block for anything people copy."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "single-command",
+      "title": "Single Command",
+      "description": "One line with a copy button, for install steps and quick fixes.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "file-with-lines",
+      "title": "File with Line Numbers",
+      "description": "A longer piece of code with its file name and numbers that can’t be selected.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "bento-grid",
+  "title": "Bento Grid",
+  "shortDescription": "A grid of tiles in different sizes, with one big tile for the main thing and smaller ones around it.",
+  "plainIntent": "I want the features as a grid of boxes in different sizes, a big one for the main feature, like Apple does.",
+  "fullExplanation": "A bento grid gives a section a clear first thing to look at while everything still lines up. Filling each tile with a small real piece of the product shows what it does faster than paragraphs.",
+  "usageContext": "Use it for feature overviews and dashboards with one headline. Not for long reading or items of equal weight. Use CSS grid with spans, one gap, radius and padding throughout, and stack to one column on phones.",
+  "domainSlug": "layout-principles",
+  "importanceScore": 42,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Span",
+      "definition": "How many columns or rows a tile covers.",
+      "aiPromptCue": "Make the main tile span 2 columns and 2 rows."
+    },
+    {
+      "term": "Gap",
+      "definition": "The equal space between tiles.",
+      "aiPromptCue": "Keep an 8px gap between every tile."
+    },
+    {
+      "term": "Hero Tile",
+      "definition": "The biggest tile, for the main point.",
+      "aiPromptCue": "Put Round-ups in the hero tile, top left."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "feature-bento",
+      "title": "Feature Bento",
+      "description": "A marketing section of product features.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "dashboard-bento",
+      "title": "Dashboard Bento",
+      "description": "Live widgets of different sizes.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "sparkline",
+  "title": "Sparkline",
+  "shortDescription": "A tiny line chart, about the size of a word, beside a number to show its recent direction.",
+  "plainIntent": "I want a tiny line next to each number showing whether it’s going up or down lately, with no axes.",
+  "fullExplanation": "A sparkline turns a figure into a direction at the size of a word, so a whole table of them can be scanned at once. With no axes or labels, it shows shape, not exact values.",
+  "usageContext": "Use it in tables and dashboards with many rows. Not for exact daily values or comparing amounts across rows. Scale each to its own range, mark the latest point, keep the number beside it, and give each an accessible summary.",
+  "domainSlug": "ui-components",
+  "importanceScore": 44,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Data Points",
+      "definition": "The values the line is drawn through.",
+      "aiPromptCue": "Draw the last 14 data points for each café."
+    },
+    {
+      "term": "Own Scale",
+      "definition": "Each line stretched to its own lowest and highest.",
+      "aiPromptCue": "Scale each sparkline to its own range."
+    },
+    {
+      "term": "End Marker",
+      "definition": "A dot on the most recent value.",
+      "aiPromptCue": "Add an end marker on today’s value."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "line-spark",
+      "title": "Line Sparkline",
+      "description": "A thin line through recent values.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "bar-spark",
+      "title": "Bar Sparkline",
+      "description": "Tiny bars, one per day.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

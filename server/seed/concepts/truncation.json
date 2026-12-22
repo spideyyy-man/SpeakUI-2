@@ -1,0 +1,78 @@
+{
+  "slug": "truncation",
+  "title": "Truncation",
+  "shortDescription": "Long text cut to a few lines, ending in “…” with a Read more link.",
+  "plainIntent": "I want long reviews to stop after three lines with dots and a Read more link, so the cards stay even.",
+  "fullExplanation": "Truncation keeps cards and lists tidy by showing only the first few lines of long text. The “…” says there’s more, and Read more brings it back, so nothing is lost and the layout stays level.",
+  "usageContext": "Use it in cards, lists and previews that should line up. Never on the main text of a page, headings people need, or error messages. Two to four lines is usually right, and the full text should stay available to screen readers.",
+  "domainSlug": "layout-principles",
+  "importanceScore": 60,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Line Clamp",
+      "definition": "The CSS that limits text to a set number of lines.",
+      "aiPromptCue": "Limit the review to 3 lines with -webkit-line-clamp: 3."
+    },
+    {
+      "term": "Ellipsis",
+      "definition": "The “…” that shows text has been cut.",
+      "aiPromptCue": "End cut text with an ellipsis, never mid-word without one."
+    },
+    {
+      "term": "Read More",
+      "definition": "The link or button that shows the rest.",
+      "aiPromptCue": "Show Read more only when the text overflows, and expand it in place."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "single-line",
+      "title": "Single Line",
+      "description": "One line ending in “…”, for names and titles.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "multi-line-clamp",
+      "title": "Multi-Line Clamp",
+      "description": "A few lines ending in “…”, for descriptions and reviews.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

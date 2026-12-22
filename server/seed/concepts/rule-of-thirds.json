@@ -1,0 +1,78 @@
+{
+  "slug": "rule-of-thirds",
+  "title": "Rule of Thirds",
+  "shortDescription": "Dividing a picture into a 3×3 grid and placing the subject and horizon on those lines, not in the middle.",
+  "plainIntent": "I want the surfer placed a third of the way across the photo and the horizon low, with space for the headline.",
+  "fullExplanation": "A subject dead centre looks static, and a horizon across the middle cuts the picture in half. Placing them on lines a third of the way in feels natural, leaves calm space for text, and gives the eye somewhere to land.",
+  "usageContext": "Use it for hero photos, crops, video frames and product shots with one main subject. Turn on the grid in crop tools, use object-position to keep the subject on its line at every width, and break it for symmetry.",
+  "domainSlug": "layout-principles",
+  "importanceScore": 26,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Composition",
+      "definition": "How the parts of a picture are arranged.",
+      "aiPromptCue": "Fix the hero’s composition."
+    },
+    {
+      "term": "Crop",
+      "definition": "Trimming a picture to a new frame.",
+      "aiPromptCue": "Crop so the surfer sits on the right third."
+    },
+    {
+      "term": "Negative Space",
+      "definition": "Empty area around the subject.",
+      "aiPromptCue": "Use the sky as negative space for the headline."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "golden-ratio-crop",
+      "title": "Golden Ratio Crop",
+      "description": "A spiral-based alternative to the thirds grid.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "centred-symmetry",
+      "title": "Centred Symmetry",
+      "description": "A deliberately centred subject for formal calm.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

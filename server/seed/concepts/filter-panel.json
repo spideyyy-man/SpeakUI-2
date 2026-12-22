@@ -1,0 +1,78 @@
+{
+  "slug": "filter-panel",
+  "title": "Filters",
+  "shortDescription": "Choices that narrow a big collection down by its qualities, with counts and removable chips.",
+  "plainIntent": "I want checkboxes down the side to narrow the products down, showing how many match each one.",
+  "fullExplanation": "Filters let people narrow hundreds of items down to the few that fit. Showing how many items each choice leaves stops dead ends before they happen, and showing the chosen options as chips above the results explains the list and makes undoing one easy.",
+  "usageContext": "Use filters for big collections with clear qualities: shops, jobs, recipes, listings. Not for a handful of items. Show counts, disable choices that would leave nothing, keep the selection in the URL, and open them as a sheet on phones.",
+  "domainSlug": "ui-components",
+  "importanceScore": 76,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Facet",
+      "definition": "One quality you can narrow by, like size or price.",
+      "aiPromptCue": "Group the options into facets with a short heading each."
+    },
+    {
+      "term": "Result Count",
+      "definition": "The number next to each option showing how many items it leaves.",
+      "aiPromptCue": "Show a result count next to every option and disable it at zero."
+    },
+    {
+      "term": "Applied Chip",
+      "definition": "A small pill above the results for each chosen option, with an ×.",
+      "aiPromptCue": "Show applied filters as removable chips with a Clear all link."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "sidebar-filters",
+      "title": "Sidebar Filters",
+      "description": "Always visible down the side on wide screens.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "filter-sheet",
+      "title": "Filter Sheet",
+      "description": "A full-screen panel opened from a Filters button on phones.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "video-player",
+  "title": "Video Player",
+  "shortDescription": "A film together with its controls: play, sound, captions and a bar for moving through it.",
+  "plainIntent": "I want people to watch a film, skip to a part and turn the words on.",
+  "fullExplanation": "A video player has to answer three questions: how do I start it, where am I, and how do I follow it here and now? Small previews make it easy to find a moment, and captions let people watch without sound.",
+  "usageContext": "Use it whenever moving pictures explain something better than words. Start with a still picture and a play button, always offer captions and a pause button, and keep the shape of the film reserved so the page does not jump.",
+  "domainSlug": "ui-components",
+  "importanceScore": 72,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Poster Image",
+      "definition": "The still picture shown before the film starts.",
+      "aiPromptCue": "Show a poster image with a large play button, and load the film only after it is pressed."
+    },
+    {
+      "term": "Captions",
+      "definition": "The spoken words and important sounds, shown as text in time with the film.",
+      "aiPromptCue": "Add captions from a WebVTT file with a button to turn them on and off."
+    },
+    {
+      "term": "Seek Bar",
+      "definition": "The bar that shows how far the film has got and lets people jump.",
+      "aiPromptCue": "Show preview thumbnails above the seek bar on hover and drag."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "inline-player",
+      "title": "Inline Player",
+      "description": "A film within the page, with controls that fade while it plays.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "silent-loop",
+      "title": "Silent Loop",
+      "description": "A short film without sound that repeats, with a visible pause button.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

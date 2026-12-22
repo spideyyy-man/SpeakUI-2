@@ -1,0 +1,78 @@
+{
+  "slug": "text-scramble",
+  "title": "Text Scramble",
+  "shortDescription": "Text that appears as random characters which settle into the real letters one by one.",
+  "plainIntent": "I want the title to appear as random letters that tumble into the real words, like cracking a code.",
+  "fullExplanation": "A text scramble gives a short title a sense of a code being cracked. Keeping it to one headline and under a second keeps everything else readable from the first moment.",
+  "usageContext": "Use it on short titles with mystery, tech or spy themes. Not on prices, errors or login pages. Run it once over 600–1200ms, keep the width steady with monospace, give the real text to screen readers, and skip it for reduced motion.",
+  "domainSlug": "motion-animation",
+  "importanceScore": 42,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Glyph Set",
+      "definition": "The random characters shown before letters settle.",
+      "aiPromptCue": "Use uppercase letters, digits and #%&* as the glyph set."
+    },
+    {
+      "term": "Settle Duration",
+      "definition": "How long until every letter is final.",
+      "aiPromptCue": "Settle the title over 800ms, left to right."
+    },
+    {
+      "term": "Monospace Font",
+      "definition": "A font where every character has the same width.",
+      "aiPromptCue": "Set the title in monospace so it doesn’t jitter."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "left-to-right",
+      "title": "Left to Right",
+      "description": "Letters settle in order from the start.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "random-settle",
+      "title": "Random Settle",
+      "description": "Each letter settles at its own random moment.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

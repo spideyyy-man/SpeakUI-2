@@ -1,0 +1,78 @@
+{
+  "slug": "floating-action-button",
+  "title": "Floating Action Button",
+  "shortDescription": "A round button hovering in the corner over the content, for the one main action.",
+  "plainIntent": "I want a round + button in the corner that stays there while I scroll.",
+  "fullExplanation": "A floating action button keeps the screen’s main job under the thumb, however far people scroll. It works because there is only one, and because it does the thing the screen is for.",
+  "usageContext": "Use it on phone screens with one repeated main action, like add, compose or new. Not for risky actions or secondary links. Keep it clear of bottom navigation and the safe area, and pad the list so it never hides the last row.",
+  "domainSlug": "ui-components",
+  "importanceScore": 54,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Thumb Reach",
+      "definition": "The part of a phone screen the thumb reaches easily.",
+      "aiPromptCue": "Place the button in thumb reach, bottom right, 16px from the edges."
+    },
+    {
+      "term": "Safe Area",
+      "definition": "The edges of a phone screen kept clear of notches and gesture bars.",
+      "aiPromptCue": "Keep the button above the safe area and any bottom navigation."
+    },
+    {
+      "term": "Extended Button",
+      "definition": "A version with a word next to the icon.",
+      "aiPromptCue": "Use an extended button with “+ Add” when the icon alone is unclear."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "round-icon",
+      "title": "Round Icon",
+      "description": "A circle with a single icon, usually +.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "extended",
+      "title": "Extended",
+      "description": "A pill with an icon and a word, like “+ Add”.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

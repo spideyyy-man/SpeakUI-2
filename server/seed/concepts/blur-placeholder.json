@@ -1,0 +1,78 @@
+{
+  "slug": "blur-placeholder",
+  "title": "Blur-Up Placeholder",
+  "shortDescription": "A tiny blurred version of a photo shown while the real one loads, then faded out.",
+  "plainIntent": "I want a blurry preview of each photo while it loads, fading into the sharp one.",
+  "fullExplanation": "A blur-up placeholder shows the shape and colours of a photo instantly, so a slow page already looks right. When the full image arrives, a short fade turns the swap into a gentle sharpening instead of a jolt.",
+  "usageContext": "Use it for large photos: galleries, hero images, products. Not for icons or cached images. Reserve the aspect ratio, use a tiny image or BlurHash, fade in over 200–500ms, and skip the fade for reduced motion.",
+  "domainSlug": "visual-effects",
+  "importanceScore": 52,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "LQIP",
+      "definition": "Low-quality image placeholder: a tiny version of the real image.",
+      "aiPromptCue": "Inline a 20px-wide LQIP and scale it up with a blur."
+    },
+    {
+      "term": "BlurHash",
+      "definition": "A short string that encodes a blurry preview of an image.",
+      "aiPromptCue": "Store a BlurHash for each photo and decode it as the placeholder."
+    },
+    {
+      "term": "Fade-In",
+      "definition": "The opacity transition as the sharp image appears.",
+      "aiPromptCue": "Fade the full image in over 300ms once it has loaded."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "blurred-thumbnail",
+      "title": "Blurred Thumbnail",
+      "description": "A tiny copy of the image, blurred and scaled up.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "dominant-colour",
+      "title": "Dominant Colour",
+      "description": "A flat box in the photo’s main colour.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

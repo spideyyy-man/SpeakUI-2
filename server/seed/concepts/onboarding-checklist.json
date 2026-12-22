@@ -1,0 +1,78 @@
+{
+  "slug": "onboarding-checklist",
+  "title": "Onboarding Checklist",
+  "shortDescription": "A short list of the few steps a new account needs, ticked off as each is done, then removed.",
+  "plainIntent": "I want new users to see a short list of setup steps with progress, that goes away when they’re done.",
+  "fullExplanation": "An onboarding checklist gets people to a working product faster than a tour: a few concrete steps, progress, and the next one highlighted. Once done, it celebrates briefly and gives the space back.",
+  "usageContext": "Use it for new accounts that start empty: shops, workspaces, apps. Not for apps that work straight away or for optional settings. Keep it to 3–5 steps, tick them automatically, highlight the next one, and let people dismiss it.",
+  "domainSlug": "ui-components",
+  "importanceScore": 54,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Setup Step",
+      "definition": "One concrete thing the account needs, linked to where it’s done.",
+      "aiPromptCue": "Link each setup step to the page where it’s done."
+    },
+    {
+      "term": "Progress Bar",
+      "definition": "The bar showing how many steps are done.",
+      "aiPromptCue": "Show “1 of 4” with a progress bar."
+    },
+    {
+      "term": "Completion Moment",
+      "definition": "The short celebration when everything is done.",
+      "aiPromptCue": "Show “Your shop is ready” once, then hide the checklist."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "dashboard-checklist",
+      "title": "Dashboard Checklist",
+      "description": "A card on the home screen.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "floating-checklist",
+      "title": "Floating Checklist",
+      "description": "A small launcher in the corner that opens the list.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

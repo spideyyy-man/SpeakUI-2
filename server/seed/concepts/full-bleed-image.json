@@ -1,0 +1,78 @@
+{
+  "slug": "full-bleed-image",
+  "title": "Full-Bleed Image",
+  "shortDescription": "An image that runs to the edges of the screen, breaking out of the text column, while text keeps its readable width.",
+  "plainIntent": "I want the big photo to go right across the screen, but keep the text in a narrow column.",
+  "fullExplanation": "Text reads best in a column about 65 characters wide, but squeezing a landscape photo into that column wastes it on a big screen. Full-bleed images break out to the window edges for scale, while the writing stays narrow. A named-line grid makes this one class.",
+  "usageContext": "Use it for landscapes, hero shots, maps and big story moments. Keep screenshots, diagrams and small images in the column, and cap the height so a full-width image doesn’t fill the whole screen.",
+  "domainSlug": "layout-principles",
+  "importanceScore": 34,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Measure",
+      "definition": "The width of a line of text.",
+      "aiPromptCue": "Keep the measure at about 65 characters."
+    },
+    {
+      "term": "Content Column",
+      "definition": "The central column the text sits in.",
+      "aiPromptCue": "Put paragraphs in the content column."
+    },
+    {
+      "term": "Object Fit",
+      "definition": "How an image fills its box when proportions differ.",
+      "aiPromptCue": "Use object-fit: cover on full-bleed photos."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "breakout-grid",
+      "title": "Breakout Grid",
+      "description": "A grid with named lines so items can span wider than the text.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "wide-image",
+      "title": "Wide Image",
+      "description": "An image wider than the text but not to the edges.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

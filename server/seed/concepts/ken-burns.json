@@ -1,0 +1,78 @@
+{
+  "slug": "ken-burns",
+  "title": "Ken Burns Effect",
+  "shortDescription": "A slow zoom and pan across a still photo that brings slideshows and hero images to life.",
+  "plainIntent": "I want the photos in the slideshow to slowly zoom and drift so they don’t feel static.",
+  "fullExplanation": "Still photos in a slideshow feel flat after a few slides. A slow move into and across each one adds life without any video. It must stay slow and small, six to ten seconds and a 10–20% zoom, or it feels like the camera is lurching.",
+  "usageContext": "Use it for slideshows, story pages, documentaries and photo hero sections. Vary the direction, keep faces in frame, animate only transform, and show photos still with reduced motion.",
+  "domainSlug": "motion-animation",
+  "importanceScore": 26,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Zoom",
+      "definition": "Scaling the image up to move closer.",
+      "aiPromptCue": "Zoom from 100% to 115% over 8 seconds."
+    },
+    {
+      "term": "Pan",
+      "definition": "Sliding the image sideways or up and down.",
+      "aiPromptCue": "Pan towards the faces in each photo."
+    },
+    {
+      "term": "Crossfade",
+      "definition": "One image fading into the next.",
+      "aiPromptCue": "Crossfade between slides over one second."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "crossfade",
+      "title": "Crossfade",
+      "description": "One image fading into the next.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "parallax-photo",
+      "title": "Parallax Photo",
+      "description": "Layers of a still photo moving at different speeds.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

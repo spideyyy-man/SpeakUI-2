@@ -1,0 +1,78 @@
+{
+  "slug": "text-on-path",
+  "title": "Text on a Path",
+  "shortDescription": "Words set along a curve or shape instead of a straight line, often round a circle for badges and stamps.",
+  "plainIntent": "I want the words to run round the edge of the circle badge, like a stamp.",
+  "fullExplanation": "Round badges and stamps feel crafted when their words follow the edge. SVG’s textPath sets text along any path; textLength spreads it to fit exactly, so the ends meet neatly with a separator. A slow rotation turns it into a playful moving label.",
+  "usageContext": "Use it for badges, stamps, seals, logos and rotating labels. Keep it short and uppercase, fit it to the path, add a title for screen readers, and stop rotation for reduced motion.",
+  "domainSlug": "visual-effects",
+  "importanceScore": 22,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Path",
+      "definition": "A line or shape drawn in SVG.",
+      "aiPromptCue": "Draw a circle path for the text to follow."
+    },
+    {
+      "term": "Text Length",
+      "definition": "An SVG setting that stretches text to an exact length.",
+      "aiPromptCue": "Set the text length to the circumference."
+    },
+    {
+      "term": "Separator",
+      "definition": "A symbol between repeated phrases.",
+      "aiPromptCue": "Close the loop with a dot separator."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "rotating-badge",
+      "title": "Rotating Badge",
+      "description": "A circular label that turns slowly, often saying “Scroll”.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "wavy-text",
+      "title": "Wavy Text",
+      "description": "Text following a wave-shaped path.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

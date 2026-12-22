@@ -1,0 +1,78 @@
+{
+  "slug": "scrollytelling",
+  "title": "Scrollytelling",
+  "shortDescription": "A story told with a graphic that stays pinned while the text scrolls past and changes it step by step.",
+  "plainIntent": "I want the map to stay in place while the story scrolls past, changing for each paragraph.",
+  "fullExplanation": "Scrollytelling keeps words and picture together: the graphic stays pinned while paragraphs scroll past, and each paragraph moves it on one step, so scrolling feels like turning the pages of the story.",
+  "usageContext": "Use it for sequences over time or space: floods, elections, journeys. Not for short announcements or reference pages. Use position: sticky and IntersectionObserver, one clear change per step, stack on phones, and skip transitions for reduced motion.",
+  "domainSlug": "motion-animation",
+  "importanceScore": 40,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Sticky Graphic",
+      "definition": "The picture that stays in place while the text scrolls.",
+      "aiPromptCue": "Pin the map with position: sticky; top: 0."
+    },
+    {
+      "term": "Step",
+      "definition": "One paragraph and the change it triggers.",
+      "aiPromptCue": "Trigger each step when its paragraph crosses the middle of the screen."
+    },
+    {
+      "term": "Scroll Trigger",
+      "definition": "The point where scrolling activates a change.",
+      "aiPromptCue": "Use IntersectionObserver as the scroll trigger."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "side-by-side",
+      "title": "Side by Side",
+      "description": "Graphic on one side, text scrolling on the other.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "overlay-text",
+      "title": "Overlay Text",
+      "description": "Text cards scroll over a full-screen graphic.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "number-ticker",
+  "title": "Number Ticker",
+  "shortDescription": "A number that counts quickly to its new value instead of just appearing.",
+  "plainIntent": "I want the big numbers to count up when people see them.",
+  "fullExplanation": "A number ticker makes a figure land: people see it climb and feel its size. The count should be short, about a second, and slow down at the end. When the number changes later, it should move from the old value, so people see the difference rather than a whole new count.",
+  "usageContext": "Use it for headline figures, scores and totals. Not for prices people compare or numbers like phone numbers. Keep the width fixed with tabular figures, and give screen readers the final value straight away.",
+  "domainSlug": "motion-animation",
+  "importanceScore": 60,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Count-Up",
+      "definition": "Animating from zero to the value the first time it is shown.",
+      "aiPromptCue": "Count up from zero in one second when the figure scrolls into view."
+    },
+    {
+      "term": "Ease-Out",
+      "definition": "Starting fast and slowing down at the end, so the number settles.",
+      "aiPromptCue": "Use an ease-out curve so the count slows as it lands."
+    },
+    {
+      "term": "Tabular Figures",
+      "definition": "Digits that are all the same width, so the number doesn’t wobble.",
+      "aiPromptCue": "Use tabular figures so nothing beside the number moves."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "stat-count-up",
+      "title": "Stat Count-Up",
+      "description": "A headline figure that counts once as it comes into view.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "live-value",
+      "title": "Live Value",
+      "description": "A number that rolls from old to new as it changes.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

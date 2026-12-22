@@ -1,0 +1,78 @@
+{
+  "slug": "search-highlight",
+  "title": "Search Highlighting",
+  "shortDescription": "Showing where each result matched the search, with the searched word marked.",
+  "plainIntent": "I want the search results to show the line where my word appears, with the word highlighted.",
+  "fullExplanation": "Search highlighting answers “why did this match?” at a glance. A snippet around the match replaces the useless first line, and marking the word lets the eye jump from match to match.",
+  "usageContext": "Use it in search results and find-in-page. Not for decorating ordinary text. Escape the query before matching, ignore case, mark every match in titles and snippets, and cut snippets with “…”.",
+  "domainSlug": "ui-components",
+  "importanceScore": 58,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Snippet",
+      "definition": "The short bit of text around the match shown under a result.",
+      "aiPromptCue": "Show a one-line snippet around the first match in each result."
+    },
+    {
+      "term": "Mark Element",
+      "definition": "The HTML tag for marked text, read out by some screen readers.",
+      "aiPromptCue": "Wrap each match in a <mark> with the accent background."
+    },
+    {
+      "term": "Match Count",
+      "definition": "How many results contain the search.",
+      "aiPromptCue": "Show “4 recipes” next to the search box."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "result-snippets",
+      "title": "Result Snippets",
+      "description": "Matches marked inside a list of results.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "find-in-page",
+      "title": "Find in Page",
+      "description": "Matches marked on the page itself, with next and previous.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

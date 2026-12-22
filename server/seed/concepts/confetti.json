@@ -1,0 +1,78 @@
+{
+  "slug": "confetti",
+  "title": "Confetti",
+  "shortDescription": "A short shower of coloured pieces that celebrates a big moment.",
+  "plainIntent": "I want a little burst of celebration when someone finishes something big.",
+  "fullExplanation": "Confetti turns a success into a moment people remember. It only works when it is rare: kept for real milestones, brief, and never covering the message it celebrates. Used for every action, it becomes noise.",
+  "usageContext": "Use it for firsts and finishes: a first sale, a completed course, a goal reached. Never for routine saves or errors. Keep it short, decorative and quiet, and skip it for people who turn motion off.",
+  "domainSlug": "motion-animation",
+  "importanceScore": 52,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Burst",
+      "definition": "Pieces fired out from one or two points at once.",
+      "aiPromptCue": "Fire a burst of about 60 pieces from both lower corners."
+    },
+    {
+      "term": "Particle Count",
+      "definition": "How many pieces fly. Too few looks like a glitch, too many hides the page.",
+      "aiPromptCue": "Keep the particle count around 60 so the message stays readable."
+    },
+    {
+      "term": "Milestone",
+      "definition": "A rare, meaningful moment that deserves a celebration.",
+      "aiPromptCue": "Only celebrate milestones like a first project, never routine actions."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "corner-burst",
+      "title": "Corner Burst",
+      "description": "Two short bursts from the lower corners, falling around the message.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "button-pop",
+      "title": "Button Pop",
+      "description": "A small puff of pieces from the button that was just pressed.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

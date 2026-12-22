@@ -1,0 +1,78 @@
+{
+  "slug": "presence-indicator",
+  "title": "Presence Indicator",
+  "shortDescription": "A small mark on someone’s picture showing whether they’re available, away or busy.",
+  "plainIntent": "I want a little dot on each person’s avatar to show who’s around right now.",
+  "fullExplanation": "A presence indicator lets people pick who to ask before sending a message. Using a different shape for each state, plus a word, makes it clear to everyone, including people who don’t see colour well.",
+  "usageContext": "Use it in team chat and live collaboration tools. Be careful in social and dating apps: make it opt-in. Use shapes not just colour, include the state in the accessible name, update live, and let people hide their own.",
+  "domainSlug": "ui-components",
+  "importanceScore": 46,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Status Badge",
+      "definition": "The small mark at the corner of the avatar.",
+      "aiPromptCue": "Place a 12px status badge at the avatar’s bottom-right."
+    },
+    {
+      "term": "Idle Timeout",
+      "definition": "How long without activity before someone shows as away.",
+      "aiPromptCue": "Mark people as away after 10 minutes idle."
+    },
+    {
+      "term": "Custom Status",
+      "definition": "A short message people set themselves.",
+      "aiPromptCue": "Let people set a custom status like “In a meeting”."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "avatar-badge",
+      "title": "Avatar Badge",
+      "description": "A mark on the corner of the picture.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "status-text",
+      "title": "Status Text",
+      "description": "A line like “Active 5 min ago” under the name.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

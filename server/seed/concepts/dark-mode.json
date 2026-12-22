@@ -1,0 +1,78 @@
+{
+  "slug": "dark-mode",
+  "title": "Dark Mode",
+  "shortDescription": "A dark version of every screen that follows the phone’s own setting.",
+  "plainIntent": "I want the app to go dark at night like my phone does.",
+  "fullExplanation": "Dark mode swaps light surfaces for dark grey ones, softens the text and dims pictures, so screens are comfortable in the dark. Following the device setting gets it right without effort, and a switch covers anyone who prefers otherwise.",
+  "usageContext": "Use it in apps people use at night or for long stretches. Define colours as variables with light and dark values, avoid pure black and pure white, dim images, re-check contrast, and avoid a flash of light on load.",
+  "domainSlug": "visual-effects",
+  "importanceScore": 70,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Colour Scheme",
+      "definition": "The set of colours used for light or dark.",
+      "aiPromptCue": "Define every colour as a variable with a light and a dark value."
+    },
+    {
+      "term": "System Preference",
+      "definition": "The light or dark setting chosen on the device.",
+      "aiPromptCue": "Follow the system preference with prefers-color-scheme by default."
+    },
+    {
+      "term": "Elevation Tint",
+      "definition": "Lighter surfaces for raised layers in the dark, instead of shadows.",
+      "aiPromptCue": "Use a slightly lighter surface for raised cards in dark mode."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "follows-system",
+      "title": "Follows the System",
+      "description": "Switches with the phone or computer, automatically.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "manual-switch",
+      "title": "Manual Switch",
+      "description": "A Light / Dark / System choice in settings.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

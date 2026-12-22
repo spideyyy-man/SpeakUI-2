@@ -1,0 +1,78 @@
+{
+  "slug": "timeline",
+  "title": "Timeline",
+  "shortDescription": "Events in time order down a line, with done, now and next marked differently.",
+  "plainIntent": "I want the order’s journey as a line of steps with times, showing where it is right now.",
+  "fullExplanation": "A timeline turns a pile of updates into one journey you can follow. Ticking what’s done, marking the current step and fading what’s still to come answers “where is it now?” in a glance.",
+  "usageContext": "Use it for tracking parcels, orders, repairs and account history. Not for comparing values or a single status. Use plain words, not codes, put a time on every step, and use an ordered list underneath.",
+  "domainSlug": "ui-components",
+  "importanceScore": 68,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Event Marker",
+      "definition": "The dot on the line for each step.",
+      "aiPromptCue": "Draw a 20px event marker on the line for every step."
+    },
+    {
+      "term": "Current Step",
+      "definition": "The step happening now, marked out from the rest.",
+      "aiPromptCue": "Mark the current step with an accent ring and a “Now” label."
+    },
+    {
+      "term": "Connector",
+      "definition": "The line joining the markers, showing they belong in order.",
+      "aiPromptCue": "Join the markers with a 2px vertical connector."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "vertical-timeline",
+      "title": "Vertical Timeline",
+      "description": "Steps down a line, best on phones and in sidebars.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "activity-feed",
+      "title": "Activity Feed",
+      "description": "Newest events first, each with who did what and when.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

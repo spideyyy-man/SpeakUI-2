@@ -1,0 +1,78 @@
+{
+  "slug": "magic-link",
+  "title": "Magic Link",
+  "shortDescription": "Signing in by typing your email and tapping a one-time link sent there, instead of remembering a password.",
+  "plainIntent": "I want people to sign in by email link, so they don’t need a password at all.",
+  "fullExplanation": "People who visit rarely forget their password every time, and resetting it is slow. A magic link replaces it: type your email, tap the link that arrives, and you’re in. The page after sending must say where it went, how long it lasts, and what to do if it’s missing.",
+  "usageContext": "Use it for sites people visit occasionally: clubs, tools, newsletters. Make links single-use and short-lived, offer a code for other devices, and avoid it for apps used many times a day.",
+  "domainSlug": "ui-components",
+  "importanceScore": 36,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Token",
+      "definition": "A secret, one-time code hidden in the link.",
+      "aiPromptCue": "Expire the token after 15 minutes."
+    },
+    {
+      "term": "Passwordless",
+      "definition": "Signing in without any password.",
+      "aiPromptCue": "Make the club site passwordless."
+    },
+    {
+      "term": "Rate Limit",
+      "definition": "A cap on how often something can be requested.",
+      "aiPromptCue": "Rate-limit Send again to once a minute."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "email-code",
+      "title": "Email Code",
+      "description": "A short code emailed to type in, instead of a link.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "check-your-inbox",
+      "title": "Check Your Inbox Screen",
+      "description": "The page that says where the link went and what next.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

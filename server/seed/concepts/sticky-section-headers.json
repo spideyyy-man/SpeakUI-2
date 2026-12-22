@@ -1,0 +1,78 @@
+{
+  "slug": "sticky-section-headers",
+  "title": "Sticky Section Headers",
+  "shortDescription": "Group headings in a long list that stay pinned at the top while their group scrolls past, each pushed off by the next.",
+  "plainIntent": "I want the date heading to stay at the top while I scroll through that day’s payments.",
+  "fullExplanation": "In a long grouped list, the heading that says which group you’re in scrolls away quickly. Sticky section headers keep the current one pinned at the top; when the next group arrives, its heading pushes the old one off, so exactly one is always visible.",
+  "usageContext": "Use them for long lists grouped by date, letter or category: statements, contacts, chat history, settings. Give them an opaque background, keep them short, and don’t stack them under another tall sticky bar.",
+  "domainSlug": "layout-principles",
+  "importanceScore": 40,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Position Sticky",
+      "definition": "CSS that pins an element within its parent while scrolling.",
+      "aiPromptCue": "Give each day heading position: sticky; top: 0."
+    },
+    {
+      "term": "Group Heading",
+      "definition": "The label above a set of related rows.",
+      "aiPromptCue": "Use a real h3 for each group heading."
+    },
+    {
+      "term": "Push-off",
+      "definition": "The next heading sliding the current one out of view.",
+      "aiPromptCue": "Wrap each group so the next heading pushes off the last."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "sticky-table-header",
+      "title": "Sticky Table Header",
+      "description": "A table’s header row that stays visible while rows scroll.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "index-scrubber",
+      "title": "Index Scrubber",
+      "description": "A strip of letters down the side to jump through a long list.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

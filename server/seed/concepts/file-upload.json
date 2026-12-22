@@ -1,0 +1,78 @@
+{
+  "slug": "file-upload",
+  "title": "File Upload",
+  "shortDescription": "A place to hand over files by dragging or choosing them, which states its rules first and shows how each one is doing.",
+  "plainIntent": "I want people to drag their files in or pick them, and see how each one is getting on.",
+  "fullExplanation": "A file upload has two jobs. Before: say which files work, right where people add them, so nobody waits for a refusal. During: give each file its own line, so one failure can be fixed without losing the rest.",
+  "usageContext": "Use it for photos, documents and attachments. State types and size inside the drop area, and check them before sending. On phones, offer the camera and the file list instead of asking people to drag.",
+  "domainSlug": "ui-components",
+  "importanceScore": 79,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Dropzone",
+      "definition": "The marked area where files can be dropped. It should change when a file is held over it.",
+      "aiPromptCue": "Highlight the dropzone while a file is dragged over it, and make it a button too."
+    },
+    {
+      "term": "Progress per File",
+      "definition": "A separate bar or percentage for each file rather than one for all of them.",
+      "aiPromptCue": "Show progress per file, and let one failed file be retried on its own."
+    },
+    {
+      "term": "Client-Side Validation",
+      "definition": "Checking type and size in the browser, before anything is sent.",
+      "aiPromptCue": "Check file type and size before uploading, and explain a refusal next to the file."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "drop-area",
+      "title": "Drop Area",
+      "description": "A large dashed area to drag files into, which also opens the file chooser.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "attach-button",
+      "title": "Attach Button",
+      "description": "A compact button inside a form or message, for adding one or two files.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

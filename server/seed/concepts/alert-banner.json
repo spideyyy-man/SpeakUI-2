@@ -1,0 +1,78 @@
+{
+  "slug": "alert-banner",
+  "title": "Alert Banner",
+  "shortDescription": "A strip across the top of the page with news for everyone, which stays until it is closed or no longer true.",
+  "plainIntent": "I want a strip along the top that tells everyone something important without blocking the page.",
+  "fullExplanation": "A banner is for news that affects everyone for a while. It is hard to miss but stops nobody. Useful ones answer three questions: what is affected, until when, and what to do instead.",
+  "usageContext": "Use it for closures, planned repairs and delays. For a quick receipt use a toast, and for a decision use a dialog. Show one at a time and take it away when it stops being true, or people learn to ignore it.",
+  "domainSlug": "ui-components",
+  "importanceScore": 77,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Severity",
+      "definition": "How serious the news is, shown by the wording and the icon as well as the colour.",
+      "aiPromptCue": "Offer three severity levels that differ in icon and wording, not only colour."
+    },
+    {
+      "term": "Dismissible",
+      "definition": "That people can close it, and that it stays closed afterwards.",
+      "aiPromptCue": "Make the banner dismissible and remember that for this message only."
+    },
+    {
+      "term": "Live Region",
+      "definition": "A part of the page that screen readers read out when it changes.",
+      "aiPromptCue": "Put the banner in a live region with role=\"status\", and use \"alert\" only for critical news."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "site-wide-strip",
+      "title": "Site-Wide Strip",
+      "description": "Full width above the header, for news that concerns everyone.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "inline-alert",
+      "title": "Inline Alert",
+      "description": "The same idea inside one section, next to the thing it is about.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

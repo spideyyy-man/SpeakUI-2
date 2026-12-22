@@ -1,0 +1,78 @@
+{
+  "slug": "not-found-page",
+  "title": "404 Page",
+  "shortDescription": "The page shown when an address doesn’t exist, in the site’s own look, with search and likely links.",
+  "plainIntent": "I want a friendly page-not-found screen with our header, a search box and links to likely pages.",
+  "fullExplanation": "Every site gets broken links: old emails, typos, moved pages. A bare server error makes people think the site is broken or gone. A good 404 page keeps the site’s look, says what happened in plain words, and offers search and the pages people most likely wanted.",
+  "usageContext": "Use it for every missing address. Return the real 404 status, redirect pages you moved, suggest links based on the broken path, and log 404s to find and fix broken links.",
+  "domainSlug": "ui-components",
+  "importanceScore": 32,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Status Code",
+      "definition": "A number the server sends saying what happened.",
+      "aiPromptCue": "Return status code 404."
+    },
+    {
+      "term": "Redirect",
+      "definition": "Sending an old address to its new one.",
+      "aiPromptCue": "Add a 301 redirect for the moved page."
+    },
+    {
+      "term": "Broken Link",
+      "definition": "A link that points to a page that doesn’t exist.",
+      "aiPromptCue": "Log broken links from the 404s."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "server-error-page",
+      "title": "Server Error Page",
+      "description": "The page shown when something breaks on the server (500).",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "maintenance-page",
+      "title": "Maintenance Page",
+      "description": "A page saying the site is briefly down and when it’s back.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

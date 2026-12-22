@@ -1,0 +1,78 @@
+{
+  "slug": "swipe-actions",
+  "title": "Swipe Actions",
+  "shortDescription": "Actions triggered by sliding a list row sideways on a phone, shown behind the row as it moves.",
+  "plainIntent": "I want to slide a row right to mark it done and left to cancel, with an undo.",
+  "fullExplanation": "Swipe actions give quick, frequent actions one flick each. Showing the icon and name behind the row says what will happen before letting go, and an undo makes a slipped thumb cost one tap.",
+  "usageContext": "Use them for quick actions on phone lists: done, archive, snooze. Never as the only way: offer the same actions in a menu. Commit past about 40% of the width, snap back otherwise, and offer undo for anything risky.",
+  "domainSlug": "ui-components",
+  "importanceScore": 56,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Leading Action",
+      "definition": "The action revealed by swiping right.",
+      "aiPromptCue": "Make the leading action “Done” with a tick on the accent colour."
+    },
+    {
+      "term": "Commit Threshold",
+      "definition": "How far the row must slide for the action to happen.",
+      "aiPromptCue": "Commit the action past 40% of the row width."
+    },
+    {
+      "term": "Undo Snackbar",
+      "definition": "A short message with Undo after the action.",
+      "aiPromptCue": "Show “Walk cancelled · Undo” for 5 seconds."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "full-swipe",
+      "title": "Full Swipe",
+      "description": "One long swipe does the action straight away.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "reveal-buttons",
+      "title": "Reveal Buttons",
+      "description": "A short swipe reveals buttons to tap.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

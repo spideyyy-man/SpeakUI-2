@@ -1,0 +1,78 @@
+{
+  "slug": "image-hotspots",
+  "title": "Image Hotspots",
+  "shortDescription": "Small, clearly visible dots on things in a photo; tapping one opens a card with what it is and a link.",
+  "plainIntent": "I want dots on the furniture in the room photo so people can tap to see each product and price.",
+  "fullExplanation": "A list under a photo makes people match names to objects. Hotspots put a tappable marker on each thing, so the picture itself becomes the menu. They need to stand out on any background and never cover the photo.",
+  "usageContext": "Use them on room sets, outfits, diagrams, maps and product anatomy. Keep to a handful per image, position them in percentages, make each a labelled button, and give a list fallback.",
+  "domainSlug": "ui-components",
+  "importanceScore": 30,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Marker",
+      "definition": "The dot placed on an item in the picture.",
+      "aiPromptCue": "Make each marker a 24px white circle with a dark ring."
+    },
+    {
+      "term": "Popover Card",
+      "definition": "The small card that opens beside a marker.",
+      "aiPromptCue": "Show name, price and View in the popover card."
+    },
+    {
+      "term": "Relative Position",
+      "definition": "Placing markers as a percentage of the image.",
+      "aiPromptCue": "Store hotspot positions as relative percentages."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "shop-the-look",
+      "title": "Shop the Look",
+      "description": "Every product in an outfit photo, tagged and buyable.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "annotated-diagram",
+      "title": "Annotated Diagram",
+      "description": "Numbered markers on a diagram that explain each part.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

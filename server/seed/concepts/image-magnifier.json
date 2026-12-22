@@ -1,0 +1,78 @@
+{
+  "slug": "image-magnifier",
+  "title": "Image Magnifier",
+  "shortDescription": "A square that follows the pointer over a product photo, with that spot enlarged beside it.",
+  "plainIntent": "I want a zoomed-in close-up of the photo to appear next to it when I point at a spot.",
+  "fullExplanation": "An image magnifier lets shoppers inspect texture and detail without losing the page. Showing the spot enlarged beside the photo keeps the price in view, and around three times is enough to see detail without blowing up past what the photo holds.",
+  "usageContext": "Use it on product photos where texture matters. Not on phones, where full-screen pinch zoom works better, or small icons. Load the large image on first hover, use about 3×, and support keyboard movement.",
+  "domainSlug": "ui-components",
+  "importanceScore": 50,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Lens",
+      "definition": "The square on the photo marking the area being enlarged.",
+      "aiPromptCue": "Show a 34px lens that follows the pointer."
+    },
+    {
+      "term": "Zoom Pane",
+      "definition": "The panel showing the enlarged area.",
+      "aiPromptCue": "Show the zoom pane beside the photo at 3×."
+    },
+    {
+      "term": "High-Res Source",
+      "definition": "The large image loaded for the close-up.",
+      "aiPromptCue": "Load the 2000px image only on first hover."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "side-pane",
+      "title": "Side Pane",
+      "description": "The enlarged area appears beside the photo.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "inner-zoom",
+      "title": "Inner Zoom",
+      "description": "The photo itself enlarges inside its frame.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

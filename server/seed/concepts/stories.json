@@ -1,0 +1,78 @@
+{
+  "slug": "stories",
+  "title": "Stories",
+  "shortDescription": "Full-screen photos that play one after another, with a bar for each across the top.",
+  "plainIntent": "I want full-screen photos that move on by themselves, with little bars at the top, and tap left or right to move.",
+  "fullExplanation": "Stories show short, casual updates one at a time. A bar per photo shows how many there are and how long each lasts, and making the sides of the screen the back and next buttons fits a thumb anywhere.",
+  "usageContext": "Use them for short updates people watch on a phone. Not for instructions, prices or terms that need careful reading. Pause on hold and when the tab is hidden, support arrow keys, and give each slide its text as a label.",
+  "domainSlug": "ui-components",
+  "importanceScore": 52,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Progress Segments",
+      "definition": "One bar per slide across the top, filling as it plays.",
+      "aiPromptCue": "Show a thin segment per slide that fills over 5 seconds."
+    },
+    {
+      "term": "Tap Zones",
+      "definition": "The left and right parts of the screen that go back and forward.",
+      "aiPromptCue": "Tap the right 70% for next and the left 30% for back."
+    },
+    {
+      "term": "Hold to Pause",
+      "definition": "Pressing and holding stops the timer.",
+      "aiPromptCue": "Pause the current slide while the finger is down."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "story-viewer",
+      "title": "Story Viewer",
+      "description": "Full-screen slides with segments and tap zones.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "story-rings",
+      "title": "Story Rings",
+      "description": "Round avatars with a coloured ring for unseen stories.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

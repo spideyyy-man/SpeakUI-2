@@ -1,0 +1,78 @@
+{
+  "slug": "squash-and-stretch",
+  "title": "Squash and Stretch",
+  "shortDescription": "Letting a moving shape stretch when it speeds up and squash when it lands, keeping its overall size.",
+  "plainIntent": "I want the star to squish when it lands and stretch as it falls, so it feels bouncy.",
+  "fullExplanation": "Rigid shapes moving around look mechanical. Stretching a shape when it moves fast and squashing it on impact gives it weight, softness and life. The key is keeping its overall size: whatever it loses in height it must gain in width, or it seems to shrink.",
+  "usageContext": "Use it on playful moments: rewards, likes, badges, mascots and loaders. Squash from the point of contact, keep width × height about the same, and avoid it on serious or text-heavy interfaces.",
+  "domainSlug": "motion-animation",
+  "importanceScore": 24,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Volume",
+      "definition": "The overall size a shape should keep while it deforms.",
+      "aiPromptCue": "Keep the volume constant as it squashes."
+    },
+    {
+      "term": "Transform Origin",
+      "definition": "The point a shape scales from.",
+      "aiPromptCue": "Set the transform origin to the bottom."
+    },
+    {
+      "term": "Impact Frame",
+      "definition": "The moment a moving object hits something.",
+      "aiPromptCue": "Squash hardest on the impact frame."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "bounce-easing",
+      "title": "Bounce Easing",
+      "description": "An easing curve that rebounds at the end.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "jelly-press",
+      "title": "Jelly Press",
+      "description": "A button that squishes briefly when pressed.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "carousel",
+  "title": "Carousel & Peeking Slides",
+  "shortDescription": "A row of items that moves sideways inside a frame, with a piece of the next one showing that there is more.",
+  "plainIntent": "I want a row of cards people can move through sideways, and I want them to notice there are more.",
+  "fullExplanation": "A carousel lets many items share the space of a few by moving them sideways through a fixed frame. Its weak point is that hidden items are easy to miss, so a good one cuts the last visible item partway: the broken edge tells people the row continues. Arrows, swiping and a position marker then let them move at their own pace.",
+  "usageContext": "Use it for optional browsing, such as related products, photos or more titles in a row. Avoid it for anything everyone must see, because most people never move past the first items. Do not move it on a timer, and keep every item reachable by keyboard.",
+  "domainSlug": "ui-components",
+  "importanceScore": 72,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Peek",
+      "definition": "The part of the next item left showing at the edge, so people can see the row continues.",
+      "aiPromptCue": "Size the cards so about 40% of the next one peeks in at the right edge at every screen width."
+    },
+    {
+      "term": "Scroll Snap",
+      "definition": "A browser feature that settles a swiped row neatly on the nearest item instead of stopping between two.",
+      "aiPromptCue": "Build the row with CSS scroll-snap so swipes settle on the start of a card."
+    },
+    {
+      "term": "Autoplay",
+      "definition": "Moving to the next item on a timer. It takes things away while people are still reading.",
+      "aiPromptCue": "Do not autoplay. If it must move by itself, add a visible pause button and stop it under reduced motion."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "peeking-row",
+      "title": "Peeking Row",
+      "description": "Several items at once, the last one cut partway so the row clearly continues.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "one-at-a-time",
+      "title": "One at a Time",
+      "description": "A single large item with arrows and a position marker, for photos people look at closely.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

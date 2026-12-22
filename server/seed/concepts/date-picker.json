@@ -1,0 +1,78 @@
+{
+  "slug": "date-picker",
+  "title": "Date Picker",
+  "shortDescription": "A small month you tap to choose a day, showing weekdays and which days are not available.",
+  "plainIntent": "I want people to choose a day from a little month view instead of typing a date.",
+  "fullExplanation": "A date picker lays out the days in weeks, the way people think about the near future. It removes the guesswork of date formats, and it can show which days are full before anyone taps. The chosen date is then written out in words so there is no doubt.",
+  "usageContext": "Use it for booking, deadlines and anything in the next few months. For a birthday, three short boxes are faster. Always allow typing as well, and keep unavailable days visible but crossed out.",
+  "domainSlug": "ui-components",
+  "importanceScore": 80,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Date Range",
+      "definition": "Two linked days, a start and an end, with the days between them highlighted.",
+      "aiPromptCue": "Let people pick a date range: first tap sets arrival, second sets departure, and the days between are tinted."
+    },
+    {
+      "term": "Disabled Dates",
+      "definition": "Days that can be seen but not chosen, because they are full or in the past.",
+      "aiPromptCue": "Keep unavailable days visible, struck through and not clickable."
+    },
+    {
+      "term": "Locale",
+      "definition": "A person’s language and region, which decides date order and the first day of the week.",
+      "aiPromptCue": "Format dates and the first weekday from the user’s locale, and write the month as a word."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "single-day",
+      "title": "Single Day",
+      "description": "One tap chooses one day, for appointments and deadlines.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "day-range",
+      "title": "Day Range",
+      "description": "Two taps choose a start and an end, for stays and trips.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

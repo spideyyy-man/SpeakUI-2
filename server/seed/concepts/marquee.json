@@ -1,0 +1,78 @@
+{
+  "slug": "marquee",
+  "title": "Marquee",
+  "shortDescription": "A strip of text or logos that glides sideways and loops without end.",
+  "plainIntent": "I want a row of logos that slides along slowly and never runs out.",
+  "fullExplanation": "A marquee shows more items than fit in a row by moving them past at a steady pace. The loop must be seamless, with the first item following the last, and the speed slow enough to read. Because things move away, it only suits content people can safely miss.",
+  "usageContext": "Use it for partner logos, stops, or headlines people can skip. Never for warnings, prices or anything people must read. Pause it on hover and focus, offer a pause button, and stop it for people who turn motion off.",
+  "domainSlug": "motion-animation",
+  "importanceScore": 58,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Seamless Loop",
+      "definition": "A loop where the first item follows the last with no gap or jump.",
+      "aiPromptCue": "Make it a seamless loop by placing two copies side by side and moving exactly one copy’s width."
+    },
+    {
+      "term": "Edge Fade",
+      "definition": "Softening both ends of the strip so items slide in and out gently.",
+      "aiPromptCue": "Add an edge fade with a mask so logos appear and disappear softly."
+    },
+    {
+      "term": "Pause on Hover",
+      "definition": "Stopping the movement while the pointer or keyboard focus is on it.",
+      "aiPromptCue": "Pause on hover and focus, and add a visible pause button."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "logo-strip",
+      "title": "Logo Strip",
+      "description": "Customer or partner logos gliding under a hero.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "news-strip",
+      "title": "News Strip",
+      "description": "Short headlines running along the bottom of a screen.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

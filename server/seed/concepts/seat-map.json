@@ -1,0 +1,78 @@
+{
+  "slug": "seat-map",
+  "title": "Seat Map",
+  "shortDescription": "A plan of the venue showing every seat where it really is, taken seats greyed and prices by zone, to pick exactly where to sit.",
+  "plainIntent": "I want a map of the theatre seats so people can tap the exact seats they want.",
+  "fullExplanation": "A row and seat number says nothing about the view, the aisle, or whether two seats are together. A seat map draws the room with the stage, shows which seats are taken, and shades price zones, so people choose by what matters to them and see the cost as they go.",
+  "usageContext": "Use it wherever position matters: theatres, stadiums, flights, trains, restaurant tables. Offer “best available” for people who don’t care, make every seat keyboard-reachable, and label each with row, number and price.",
+  "domainSlug": "ui-components",
+  "importanceScore": 40,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Price Zone",
+      "definition": "A group of seats sold at the same price.",
+      "aiPromptCue": "Shade each price zone and print its price."
+    },
+    {
+      "term": "Seat State",
+      "definition": "Whether a seat is free, taken or chosen.",
+      "aiPromptCue": "Show each seat state by fill, not colour alone."
+    },
+    {
+      "term": "Legend",
+      "definition": "The key explaining what the marks mean.",
+      "aiPromptCue": "Put a legend under the seat map."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "best-available",
+      "title": "Best Available",
+      "description": "Picks the best free seats for you.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "zone-pricing",
+      "title": "Zone Pricing",
+      "description": "Seats priced by area of the venue, shaded on the plan.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

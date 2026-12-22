@@ -1,0 +1,78 @@
+{
+  "slug": "kanban-board",
+  "title": "Kanban Board",
+  "shortDescription": "Columns for the steps of a job and a card for each piece of work, moved along as it gets done.",
+  "plainIntent": "I want columns for waiting, doing and done, with cards we can move across.",
+  "fullExplanation": "A kanban board makes progress a place: where a card sits says how far along it is. Moving the card is the update, so nobody has to ask or write a report. Counting the cards in each column shows where work is piling up.",
+  "usageContext": "Use it when many pieces of work pass through the same few steps. For simple to-dos use a list, and when dates matter most use a calendar. Give every card a way to move without dragging.",
+  "domainSlug": "ui-components",
+  "importanceScore": 71,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Work in Progress Limit",
+      "definition": "The most cards allowed in a column, so things get finished before new ones start.",
+      "aiPromptCue": "Set a work in progress limit of five on the Doing column, and warn when it is passed."
+    },
+    {
+      "term": "Swimlane",
+      "definition": "A horizontal row across the columns that groups cards, for example by person.",
+      "aiPromptCue": "Group the board into swimlanes by assignee."
+    },
+    {
+      "term": "Drag Handle",
+      "definition": "The part of a card you grab to move it.",
+      "aiPromptCue": "Let people drag cards, and add a “Move to…” menu for keyboard and touch."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "three-steps",
+      "title": "Three Steps",
+      "description": "To do, doing and done, for a small team’s everyday work.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "with-limits",
+      "title": "With Limits",
+      "description": "A maximum for each column, so work is finished before more begins.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

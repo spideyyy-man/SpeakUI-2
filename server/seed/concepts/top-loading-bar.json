@@ -1,0 +1,78 @@
+{
+  "slug": "top-loading-bar",
+  "title": "Top Loading Bar",
+  "shortDescription": "A thin bar across the top of the page that creeps forward while the next page loads.",
+  "plainIntent": "I want a thin line across the top when a page is slow to load, like YouTube has, but not on fast clicks.",
+  "fullExplanation": "A top loading bar confirms a click landed and something is coming, without hiding the current page. Waiting about a third of a second before showing it keeps fast loads clean.",
+  "usageContext": "Use it for page changes in web apps. Not for saving a form or big uploads, which need feedback where people are looking. Delay ~300ms, ease toward 80%, finish on arrival, reset on errors, and keep it still for reduced motion.",
+  "domainSlug": "ui-components",
+  "importanceScore": 44,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Show Delay",
+      "definition": "The wait before the bar appears.",
+      "aiPromptCue": "Add a 300ms show delay so fast loads skip the bar."
+    },
+    {
+      "term": "Trickle",
+      "definition": "The slow creep forward while waiting.",
+      "aiPromptCue": "Trickle toward 80% while the request is open."
+    },
+    {
+      "term": "Busy State",
+      "definition": "Marking a region as loading for screen readers.",
+      "aiPromptCue": "Set aria-busy on the main region during loads."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "page-bar",
+      "title": "Page Bar",
+      "description": "Fixed to the very top of the viewport.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "section-bar",
+      "title": "Section Bar",
+      "description": "Along the top of one panel that is loading.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

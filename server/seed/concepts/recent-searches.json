@@ -1,0 +1,78 @@
+{
+  "slug": "recent-searches",
+  "title": "Recent Searches",
+  "shortDescription": "A short list of someone’s last few searches that drops down when they tap the search box.",
+  "plainIntent": "I want the search box to show my last few searches when I tap it, with a way to delete them.",
+  "fullExplanation": "People search for the same things again and again: the same journey, the same shop. Showing their last few searches when the box is tapped turns that into one tap. Because searches can be private, each line needs an × and there should be a Clear all.",
+  "usageContext": "Use it in search bars for journeys, shops, recipes, music and settings. Keep 5 or so, newest first, no duplicates; hide it once typing starts; and always let people remove entries or turn it off.",
+  "domainSlug": "ui-components",
+  "importanceScore": 30,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Query",
+      "definition": "The words someone searched for.",
+      "aiPromptCue": "Store the last five queries."
+    },
+    {
+      "term": "Focus",
+      "definition": "When a field is selected and ready for typing.",
+      "aiPromptCue": "Show recent searches on focus."
+    },
+    {
+      "term": "Clear All",
+      "definition": "An action that removes every saved entry.",
+      "aiPromptCue": "Add a Clear all link above the list."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "trending-searches",
+      "title": "Trending Searches",
+      "description": "Popular searches shown when the box is empty.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "saved-searches",
+      "title": "Saved Searches",
+      "description": "Searches kept on purpose, often with alerts.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

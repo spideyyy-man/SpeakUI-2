@@ -1,0 +1,78 @@
+{
+  "slug": "hero-section",
+  "title": "Hero Section",
+  "shortDescription": "The big first block at the top of a home page: one promise, one button and a picture.",
+  "plainIntent": "I want a big opening at the top of the home page that says what we do and has one button.",
+  "fullExplanation": "A hero section is the first thing visitors see, so it has seconds to say what this is and what to do next. One clear promise, one main button and a picture that shows the product work better than a welcome or a list of everything.",
+  "usageContext": "Use it at the top of home and landing pages. Not in help centres or checkouts. Keep the headline short, make it about three quarters of the screen so the next section peeks out, and avoid carousels.",
+  "domainSlug": "layout-principles",
+  "importanceScore": 76,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Headline",
+      "definition": "The short, large line that states the offer.",
+      "aiPromptCue": "Write a headline under eight words that says what people get."
+    },
+    {
+      "term": "Primary Button",
+      "definition": "The one main action in the block.",
+      "aiPromptCue": "Give the hero one primary button, “Book a first session”."
+    },
+    {
+      "term": "Peek",
+      "definition": "Letting the next section show at the bottom of the first screen.",
+      "aiPromptCue": "Size the hero so the next section peeks out below it."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "split-hero",
+      "title": "Split Hero",
+      "description": "Words on one side, a picture on the other.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "full-bleed",
+      "title": "Full-bleed Hero",
+      "description": "A picture across the whole width with words on top.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

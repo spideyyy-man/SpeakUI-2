@@ -1,0 +1,78 @@
+{
+  "slug": "aspect-ratio",
+  "title": "Aspect Ratio",
+  "shortDescription": "The shape of a box written as width to height, set so space is ready before a picture loads.",
+  "plainIntent": "I want space kept for each photo so the page doesn’t jump while they load.",
+  "fullExplanation": "An aspect ratio fixes the shape of a box, such as 4:5 or 16:9. When it is set in advance, the browser keeps the right space before the picture arrives, so text and buttons stay where people aim. Inside the box, the picture fills and trims rather than stretching.",
+  "usageContext": "Use it for every image, video and embed. Set width and height or the aspect-ratio property, fill with object-fit cover, and show a neutral placeholder while loading.",
+  "domainSlug": "layout-principles",
+  "importanceScore": 70,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Layout Shift",
+      "definition": "Content jumping when something above it loads late.",
+      "aiPromptCue": "Prevent layout shift by giving every image a fixed aspect ratio."
+    },
+    {
+      "term": "Object Fit",
+      "definition": "How a picture fills a box of a different shape: cover, contain or stretch.",
+      "aiPromptCue": "Use object-fit cover so images fill their box without distortion."
+    },
+    {
+      "term": "Placeholder",
+      "definition": "The neutral colour or blurred preview shown while the real picture loads.",
+      "aiPromptCue": "Show a placeholder in the image’s shape until it loads."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "product-photo",
+      "title": "Product Photo",
+      "description": "A fixed 4:5 box that photos fill and trim.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "video-embed",
+      "title": "Video Embed",
+      "description": "A 16:9 box that keeps its space before the player loads.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

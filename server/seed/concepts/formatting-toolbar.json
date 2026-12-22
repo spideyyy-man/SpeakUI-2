@@ -1,0 +1,78 @@
+{
+  "slug": "formatting-toolbar",
+  "title": "Formatting Toolbar",
+  "shortDescription": "The row of buttons like bold, italic and link for styling text as you write.",
+  "plainIntent": "I want a few formatting buttons to pop up over the text I select, like bold and link.",
+  "fullExplanation": "A formatting toolbar should offer the few formats people actually need and be where their attention already is. Five buttons appearing above the selected words beat forty icons fixed at the top of a long page.",
+  "usageContext": "Use it where people write formatted text: posts, docs, emails. Not in plain fields like names or search. Keep it to five or so buttons, support Ctrl/Cmd+B, I and K, and mark active formats.",
+  "domainSlug": "ui-components",
+  "importanceScore": 56,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Selection Toolbar",
+      "definition": "Buttons that appear next to selected text.",
+      "aiPromptCue": "Show the toolbar floating just above the current selection."
+    },
+    {
+      "term": "Active State",
+      "definition": "How a button shows its format is already applied.",
+      "aiPromptCue": "Mark active formats with aria-pressed and a filled background."
+    },
+    {
+      "term": "Keyboard Shortcut",
+      "definition": "Keys that apply a format without the mouse.",
+      "aiPromptCue": "Support Ctrl/Cmd+B for bold, I for italic and K for link."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "floating-toolbar",
+      "title": "Floating Toolbar",
+      "description": "Appears over the selection, hides when nothing is selected.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "fixed-toolbar",
+      "title": "Fixed Toolbar",
+      "description": "Always visible at the top of the editor.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "pull-to-refresh",
+  "title": "Pull to Refresh",
+  "shortDescription": "Dragging a list down from the top to reload it, with an arrow that shows when to let go.",
+  "plainIntent": "I want to pull the list down to refresh it, with an arrow that tells me when I’ve pulled far enough.",
+  "fullExplanation": "Pull to refresh lets people ask for new data where they expect it: at the top. An arrow that changes to “Let go to refresh” confirms the pull is working, and a pull of a thumb’s stretch avoids accidental reloads.",
+  "usageContext": "Use it for lists that change: mail, news, reports. Not for settings or maps. Add resistance, trigger around 80px, show a spinner while loading, update the “updated at” time, and give mouse and keyboard users a refresh button.",
+  "domainSlug": "motion-animation",
+  "importanceScore": 48,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Pull Threshold",
+      "definition": "How far the list must be pulled to refresh.",
+      "aiPromptCue": "Trigger the refresh once the list is pulled 80px."
+    },
+    {
+      "term": "Resistance",
+      "definition": "The list moving less than the finger, so the pull feels elastic.",
+      "aiPromptCue": "Move the list at half the finger distance while pulling."
+    },
+    {
+      "term": "Last Updated",
+      "definition": "The time of the latest data.",
+      "aiPromptCue": "Show “updated 06:10” in the header and change it after each refresh."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "spinner-refresh",
+      "title": "Spinner Refresh",
+      "description": "A spinner appears above the list while it reloads.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "new-items-pill",
+      "title": "New Items Pill",
+      "description": "A “3 new” pill appears; tap it to load them.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

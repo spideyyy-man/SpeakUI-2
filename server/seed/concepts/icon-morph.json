@@ -1,0 +1,78 @@
+{
+  "slug": "icon-morph",
+  "title": "Icon Morph",
+  "shortDescription": "An icon that smoothly changes shape into another, like ☰ into ✕, to show a button has switched state.",
+  "plainIntent": "I want the menu icon to turn into an X when it opens, with the lines moving, not just swapping.",
+  "fullExplanation": "An icon morph shows that one button has changed its job, rather than a new button appearing. Kept to about 150–300 milliseconds, the movement is noticed without slowing anything down.",
+  "usageContext": "Use it for two-state buttons: menu/close, play/pause, add/remove. Not on every icon for decoration. Animate transforms only, keep it under 300ms, update aria-expanded and the label, and swap instantly for reduced motion.",
+  "domainSlug": "motion-animation",
+  "importanceScore": 40,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Transform Origin",
+      "definition": "The point a shape rotates or scales around.",
+      "aiPromptCue": "Rotate both lines around the icon’s centre."
+    },
+    {
+      "term": "State Toggle",
+      "definition": "A button that flips between two states.",
+      "aiPromptCue": "Treat the menu button as a state toggle with aria-expanded."
+    },
+    {
+      "term": "Duration",
+      "definition": "How long the animation takes.",
+      "aiPromptCue": "Use a 220ms duration with ease-out."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "line-morph",
+      "title": "Line Morph",
+      "description": "Lines rotate and fade into the new shape.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "path-morph",
+      "title": "Path Morph",
+      "description": "One SVG path interpolates into another.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

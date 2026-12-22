@@ -1,0 +1,78 @@
+{
+  "slug": "inline-edit",
+  "title": "Inline Editing",
+  "shortDescription": "Changing text right where it’s shown: click, type, and it saves.",
+  "plainIntent": "I want to click a name and change it right there, without opening a form.",
+  "fullExplanation": "Inline editing lets people fix short text without leaving their place. The text turns into a box of the same size; Enter or clicking away saves, Esc cancels, and a small tick confirms it.",
+  "usageContext": "Use it for names and titles people change often. Not for many fields at once or text that needs review. Keep the box the same size, select the text on entry, reject empty values, and roll back with a message if saving fails.",
+  "domainSlug": "ui-components",
+  "importanceScore": 58,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Edit Mode",
+      "definition": "The moment the text becomes a box you can type in.",
+      "aiPromptCue": "Swap the label for an input of the same size in edit mode."
+    },
+    {
+      "term": "Save on Blur",
+      "definition": "Saving when the person clicks or tabs away.",
+      "aiPromptCue": "Save on Enter and on blur, cancel on Escape."
+    },
+    {
+      "term": "Optimistic Save",
+      "definition": "Showing the new value at once and undoing it if the server fails.",
+      "aiPromptCue": "Show the new name immediately and roll back if the save fails."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "click-to-edit",
+      "title": "Click to Edit",
+      "description": "The text itself turns into a box when clicked.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "pencil-trigger",
+      "title": "Pencil Trigger",
+      "description": "A small pencil next to the text starts editing.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

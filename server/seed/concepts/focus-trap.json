@@ -1,0 +1,78 @@
+{
+  "slug": "focus-trap",
+  "title": "Focus Trap",
+  "shortDescription": "Keeping keyboard focus inside an open dialog, looping round its controls, and returning it on close.",
+  "plainIntent": "I want Tab to stay inside the pop-up while it’s open, and go back to the button when it closes.",
+  "fullExplanation": "Keyboard users move with Tab. If a dialog lets focus slip onto the page behind, they end up somewhere invisible and can’t get back. A focus trap loops Tab round the dialog’s controls, Escape closes it, and focus returns to whatever opened it so nobody loses their place.",
+  "usageContext": "Use it for dialogs, menus, drawers and sheets that sit over the page. Move focus in on open, support Escape, restore focus on close, and never trap focus on a normal page.",
+  "domainSlug": "ui-components",
+  "importanceScore": 38,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Focus",
+      "definition": "Where keyboard input currently goes.",
+      "aiPromptCue": "Move focus to the email field on open."
+    },
+    {
+      "term": "Tab Order",
+      "definition": "The order elements receive focus with Tab.",
+      "aiPromptCue": "Keep the tab order inside the dialog."
+    },
+    {
+      "term": "Inert",
+      "definition": "Making part of the page ignore focus and clicks.",
+      "aiPromptCue": "Set the page behind to inert."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "focus-restore",
+      "title": "Focus Restore",
+      "description": "Returning focus to the trigger when something closes.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "roving-focus",
+      "title": "Roving Focus",
+      "description": "Arrow keys moving focus within a group like a toolbar.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

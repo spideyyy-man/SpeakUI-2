@@ -1,0 +1,20 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-11T22:57:31.886Z",
+        "reason": "User's SpeakUI rebuild brief and project CLAUDE.md require Space Grotesk, Inter and IBM Plex Mono"
+      },
+      {
+        "rule": "overused-font",
+        "value": "space grotesk",
+        "createdAt": "2026-12-11T22:57:32.862Z",
+        "reason": "User's SpeakUI rebuild brief and project CLAUDE.md require Space Grotesk, Inter and IBM Plex Mono"
+      }
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "section-divider",
+  "title": "Section Divider",
+  "shortDescription": "A shaped edge, like a wave, slant or drip, where one big section of a page meets the next.",
+  "plainIntent": "I want a wavy edge between the sections instead of a hard straight line.",
+  "fullExplanation": "A section divider replaces the hard edge between two big sections with a shape: a slant, a wave, or a drip of icing. When the shape echoes the brand and stays small, it gives a long page rhythm and character and leads the eye downward.",
+  "usageContext": "Use one or two on a playful landing page, between big sections. Not between table rows or every paragraph. Draw it as an inline SVG in the colour of the section above, keep it 20–50px tall, and never let it cover headings.",
+  "domainSlug": "visual-effects",
+  "importanceScore": 48,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Shape Divider",
+      "definition": "An SVG shape at the edge of a section, filled with the next colour.",
+      "aiPromptCue": "Add an SVG shape divider at the top of the dark section."
+    },
+    {
+      "term": "preserveAspectRatio",
+      "definition": "The SVG setting that lets the shape stretch to the full width.",
+      "aiPromptCue": "Set preserveAspectRatio=\"none\" so the divider stretches edge to edge."
+    },
+    {
+      "term": "Section Rhythm",
+      "definition": "The repeating change between light and dark sections down a page.",
+      "aiPromptCue": "Alternate light and dark sections and shape only the biggest change."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "wave",
+      "title": "Wave",
+      "description": "A gentle curve, calm and friendly.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "slant",
+      "title": "Slant",
+      "description": "A straight diagonal, quick and modern.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "language-switcher",
+  "title": "Language Switcher",
+  "shortDescription": "A header control listing each language in its own name, changing language while keeping you on the page.",
+  "plainIntent": "I want a language menu in the header with each language written in its own words, not flags.",
+  "fullExplanation": "Visitors who can’t read the current language need to find the switch without reading. Writing each language in itself, like Deutsch or Português, makes it findable, and flags fail because countries aren’t languages. Switching should keep people on the same page and remember their choice.",
+  "usageContext": "Use it on any site with visitors who read different languages. Put it in the header, mark each name with its lang, map pages across languages, remember the choice, and don’t force redirects by location.",
+  "domainSlug": "ui-components",
+  "importanceScore": 30,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Locale",
+      "definition": "A language plus regional formats.",
+      "aiPromptCue": "Store the chosen locale in a cookie."
+    },
+    {
+      "term": "Endonym",
+      "definition": "A language’s name in its own language.",
+      "aiPromptCue": "List languages by their endonyms."
+    },
+    {
+      "term": "Hreflang",
+      "definition": "A tag telling search engines about other language versions.",
+      "aiPromptCue": "Add hreflang links for each language."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "region-picker",
+      "title": "Region Picker",
+      "description": "Choosing a country for prices, delivery and currency.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "auto-translate-banner",
+      "title": "Auto-translate Banner",
+      "description": "A banner offering the page in the browser’s language.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

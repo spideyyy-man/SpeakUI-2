@@ -1,0 +1,78 @@
+{
+  "slug": "testimonials",
+  "title": "Testimonials",
+  "shortDescription": "Short quotes from real customers, with name, photo and a specific result, placed beside the decision they support.",
+  "plainIntent": "I want a real customer quote with their photo next to the Book button to reassure people.",
+  "fullExplanation": "Praise only persuades when it’s believable and seen at the right moment. A real name, face, role and specific outcome beats “Amazing!”; placed beside the price or button, it answers “could someone like me do this?” just as people hesitate.",
+  "usageContext": "Use them on booking, pricing, sign-up and checkout pages. Only real quotes with permission, one strong quote per decision point, specific results over adjectives, and a link to more.",
+  "domainSlug": "ui-components",
+  "importanceScore": 36,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Social Proof",
+      "definition": "Evidence that other people chose and liked something.",
+      "aiPromptCue": "Add social proof next to the Book button."
+    },
+    {
+      "term": "Attribution",
+      "definition": "The name, role and photo of the person quoted.",
+      "aiPromptCue": "Show full attribution under each quote."
+    },
+    {
+      "term": "Decision Point",
+      "definition": "The moment someone decides to act, like a pay button.",
+      "aiPromptCue": "Place the quote at the decision point."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "case-study",
+      "title": "Case Study",
+      "description": "A longer story of one customer’s result.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "review-stars",
+      "title": "Review Stars",
+      "description": "Average star rating with the number of reviews.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

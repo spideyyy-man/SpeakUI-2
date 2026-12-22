@@ -1,0 +1,78 @@
+{
+  "slug": "hover-preview",
+  "title": "Hover Preview",
+  "shortDescription": "A video thumbnail that plays a few silent seconds when the pointer rests on it.",
+  "plainIntent": "I want video thumbnails to play a short silent clip when I rest the mouse on them.",
+  "fullExplanation": "A still thumbnail hides what a video is really like. Playing a few muted seconds in place lets people judge style and quality before committing. Waiting until the pointer rests for about half a second stops clips flashing on as the pointer passes.",
+  "usageContext": "Use it on grids of videos, animations and GIFs on desktop. Keep clips short, muted and lightweight, play one at a time, skip it on touch screens, and respect reduced motion.",
+  "domainSlug": "motion-animation",
+  "importanceScore": 32,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Hover Intent",
+      "definition": "A short delay that tells resting from passing over.",
+      "aiPromptCue": "Use 500ms hover intent before playing."
+    },
+    {
+      "term": "Preview Clip",
+      "definition": "A short, muted, looping excerpt of the video.",
+      "aiPromptCue": "Encode a 5-second preview clip per video."
+    },
+    {
+      "term": "Preload",
+      "definition": "Loading media before it’s needed.",
+      "aiPromptCue": "Set preload=\"none\" on preview clips."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "scrub-preview",
+      "title": "Scrub Preview",
+      "description": "Moving the pointer across a thumbnail scrubs through the video.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "autoplay-in-view",
+      "title": "Autoplay in View",
+      "description": "Muted video that plays when scrolled into view on phones.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

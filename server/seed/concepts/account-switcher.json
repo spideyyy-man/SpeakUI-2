@@ -1,0 +1,78 @@
+{
+  "slug": "account-switcher",
+  "title": "Account Switcher",
+  "shortDescription": "A panel, opened from your profile picture, that lists every account you’re signed into and switches in one tap.",
+  "plainIntent": "I want to switch between my personal and business accounts without logging out.",
+  "fullExplanation": "People who post for work and for themselves log out and in all day, or post from the wrong account. Keeping several accounts signed in, one tap apart, saves the hassle, and always showing which one is active prevents embarrassing mistakes.",
+  "usageContext": "Use it in social, email and work tools people use for home and work. Show the active account’s picture everywhere, say who you’re posting as, and keep sensitive apps like banking out of it.",
+  "domainSlug": "ui-components",
+  "importanceScore": 34,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Active Account",
+      "definition": "The account currently in use.",
+      "aiPromptCue": "Show the active account’s avatar in the header."
+    },
+    {
+      "term": "Session",
+      "definition": "A signed-in state kept by the app.",
+      "aiPromptCue": "Keep a separate session for each account."
+    },
+    {
+      "term": "Avatar",
+      "definition": "The small picture that stands for an account.",
+      "aiPromptCue": "Tap the avatar to open the switcher."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "workspace-switcher",
+      "title": "Workspace Switcher",
+      "description": "Moving between teams or workspaces in one app.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "posting-as-label",
+      "title": "Posting As Label",
+      "description": "A line on compose screens naming the active account.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

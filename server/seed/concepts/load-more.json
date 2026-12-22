@@ -1,0 +1,78 @@
+{
+  "slug": "load-more",
+  "title": "Load More Button",
+  "shortDescription": "A button at the end of a long list that adds the next batch when people ask for it.",
+  "plainIntent": "I want a “show more” button under the list instead of pages or endless scrolling, and Back should return to my spot.",
+  "fullExplanation": "A load more button lets people browse a long catalogue at their own pace while keeping the footer reachable. Keeping what’s loaded and the scroll position means Back returns people exactly where they were.",
+  "usageContext": "Use it for browsing catalogues, galleries and comment threads. Not for search results people compare and share, where numbered pages work better. Show how many are loaded, keep focus on the button, and restore position on Back.",
+  "domainSlug": "ui-components",
+  "importanceScore": 58,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Batch Size",
+      "definition": "How many items each press adds.",
+      "aiPromptCue": "Load 24 items per press of “Show more”."
+    },
+    {
+      "term": "Scroll Restoration",
+      "definition": "Returning to the same position after Back.",
+      "aiPromptCue": "Store the loaded count and scroll position so Back restores them."
+    },
+    {
+      "term": "Loaded Count",
+      "definition": "The note saying how many of the total are showing.",
+      "aiPromptCue": "Show “Showing 72 of 2,140” above the button."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "show-more-button",
+      "title": "Show More Button",
+      "description": "People press for the next batch.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "auto-load",
+      "title": "Auto Load",
+      "description": "The next batch loads near the end, for feeds without a footer.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

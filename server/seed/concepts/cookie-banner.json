@@ -1,0 +1,78 @@
+{
+  "slug": "cookie-banner",
+  "title": "Cookie Banner",
+  "shortDescription": "The box that asks whether a site may use tracking cookies, with yes and no equally easy.",
+  "plainIntent": "I want a small bar at the bottom asking about cookies, with Accept and Reject the same size.",
+  "fullExplanation": "A cookie banner asks for permission before a site uses cookies that count visits or follow people for ads. Placed along the bottom it lets people read first. Equal Accept and Reject buttons make the choice honest, which European regulators expect.",
+  "usageContext": "Use it when the site sets non-essential cookies. Cookies the site needs to work don’t need asking. Ask once, remember the answer, set nothing until people agree, and put a link in the footer to change it later.",
+  "domainSlug": "ui-components",
+  "importanceScore": 58,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Reject All",
+      "definition": "A button that turns down every optional cookie in one click.",
+      "aiPromptCue": "Give Reject all the same size and style as Accept all."
+    },
+    {
+      "term": "Cookie Categories",
+      "definition": "Groups like analytics and ads that can be switched on one by one.",
+      "aiPromptCue": "Add a Choose link that opens switches per cookie category."
+    },
+    {
+      "term": "Consent Record",
+      "definition": "The stored answer, so the banner doesn’t ask again.",
+      "aiPromptCue": "Store the consent record for 6 months and add a footer link to change it."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "bottom-bar",
+      "title": "Bottom Bar",
+      "description": "A slim bar along the bottom that leaves the page readable.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "preference-centre",
+      "title": "Preference Centre",
+      "description": "A panel with a switch for each kind of cookie.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

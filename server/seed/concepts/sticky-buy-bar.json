@@ -1,0 +1,78 @@
+{
+  "slug": "sticky-buy-bar",
+  "title": "Sticky Buy Bar",
+  "shortDescription": "A slim bar pinned to the bottom of a phone product page with the price and buy button.",
+  "plainIntent": "I want a little bar with the price and Add to basket to stick to the bottom once I scroll past the main button.",
+  "fullExplanation": "A sticky buy bar lets people act the moment they decide, wherever they are on a long product page. Showing it only after the main button scrolls away avoids two buttons for the same thing.",
+  "usageContext": "Use it on long product pages on phones. Not on short pages or across a whole site. Watch the main button with IntersectionObserver, keep the bar slim, pad the page so it never covers content, and respect safe areas.",
+  "domainSlug": "ui-components",
+  "importanceScore": 48,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Trigger Element",
+      "definition": "The main button whose visibility controls the bar.",
+      "aiPromptCue": "Show the bar when the main Add to basket button leaves the viewport."
+    },
+    {
+      "term": "Safe Area",
+      "definition": "The part of the screen clear of the phone’s notch and home bar.",
+      "aiPromptCue": "Pad the bar with env(safe-area-inset-bottom)."
+    },
+    {
+      "term": "Bottom Padding",
+      "definition": "Space added under the page so the bar never hides content.",
+      "aiPromptCue": "Add 64px of bottom padding while the bar is visible."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "bottom-bar",
+      "title": "Bottom Bar",
+      "description": "A full-width bar fixed to the bottom.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "floating-pill",
+      "title": "Floating Pill",
+      "description": "A rounded button floating above the content.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "masonry",
+  "title": "Masonry Layout",
+  "shortDescription": "Columns where each item keeps its own height and the next one fills the space below.",
+  "plainIntent": "I want a gallery where pictures of different heights fit together without gaps.",
+  "fullExplanation": "A masonry layout keeps every item at its natural height and packs them into columns, like stones in a wall. Nothing is cropped and no space is wasted. Placing each new item in the shortest column keeps the newest along the top, where people start reading.",
+  "usageContext": "Use it for photos, ideas and notes people browse rather than read in order. Not for steps, tables or anything people compare. Reserve each image’s shape before it loads, and keep the reading order the same for keyboards.",
+  "domainSlug": "layout-principles",
+  "importanceScore": 62,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Column Count",
+      "definition": "How many columns there are, changing with the screen width.",
+      "aiPromptCue": "Use 3 columns on desktop, 2 on tablets and 1 on small phones."
+    },
+    {
+      "term": "Shortest Column First",
+      "definition": "Placing each new item in whichever column is shortest so far.",
+      "aiPromptCue": "Place items shortest column first so reading order runs across the top."
+    },
+    {
+      "term": "Natural Height",
+      "definition": "The height an item has at its own shape, without cropping.",
+      "aiPromptCue": "Keep every image at its natural height, with no cropping."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "photo-wall",
+      "title": "Photo Wall",
+      "description": "Pictures of every shape packed into columns.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "note-board",
+      "title": "Note Board",
+      "description": "Cards of different lengths, such as notes or quotes.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

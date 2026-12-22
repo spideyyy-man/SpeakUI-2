@@ -1,0 +1,78 @@
+{
+  "slug": "safe-area",
+  "title": "Safe Area",
+  "shortDescription": "The part of a phone screen not covered by the notch, rounded corners or swipe bar, where content belongs.",
+  "plainIntent": "I want my buttons and text to stay clear of the phone’s notch and the swipe bar at the bottom.",
+  "fullExplanation": "Modern phones put a camera notch, rounded corners and a gesture bar over the screen. Content that touches the edges gets hidden or steals taps. The safe area marks the clear region: keep content inside it, and let backgrounds run past it to fill the screen.",
+  "usageContext": "Use it for fixed tab bars, headers, bottom buttons, full-screen layouts and landscape views. Opt in with viewport-fit=cover, pad with env(safe-area-inset-*), and test on a notched phone in both orientations.",
+  "domainSlug": "layout-principles",
+  "importanceScore": 40,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Inset",
+      "definition": "The space to keep clear on one side of the screen.",
+      "aiPromptCue": "Pad the bottom bar by the bottom inset."
+    },
+    {
+      "term": "Notch",
+      "definition": "The camera cutout at the top of many phones.",
+      "aiPromptCue": "Keep text clear of the notch in landscape."
+    },
+    {
+      "term": "Gesture Bar",
+      "definition": "The swipe-home line at the bottom of the screen.",
+      "aiPromptCue": "Lift buttons above the gesture bar."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "viewport-fit-cover",
+      "title": "Viewport Fit Cover",
+      "description": "Letting a page draw under the notch so it can fill the screen.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "gesture-bar-padding",
+      "title": "Gesture Bar Padding",
+      "description": "Space kept clear above the phone’s swipe-home bar.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

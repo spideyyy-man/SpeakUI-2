@@ -1,0 +1,78 @@
+{
+  "slug": "optimistic-update",
+  "title": "Optimistic Update",
+  "shortDescription": "Showing the result of an action immediately, before the server confirms it, and undoing it clearly if the server says no.",
+  "plainIntent": "I want the heart to fill the moment I tap it, even on slow internet, and put things right if it fails.",
+  "fullExplanation": "Waiting for the server makes every tap feel slow and invites double taps. An optimistic update changes the screen at once, sends the request in the background, and rolls back with a clear message and a retry if it fails, so the screen never claims something that didn’t happen.",
+  "usageContext": "Use it for small, frequent, reversible actions that almost always succeed: likes, saves, ticks, reordering, sending chat messages. Never for payments, bookings or deletions.",
+  "domainSlug": "ui-components",
+  "importanceScore": 50,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Rollback",
+      "definition": "Putting the screen back as it was when a change fails.",
+      "aiPromptCue": "Roll back the heart and show a toast if the save fails."
+    },
+    {
+      "term": "Latency",
+      "definition": "The delay between an action and the server’s reply.",
+      "aiPromptCue": "Hide latency for likes with an optimistic update."
+    },
+    {
+      "term": "Retry",
+      "definition": "A one-tap way to try a failed action again.",
+      "aiPromptCue": "Offer Retry in the failure message."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "rollback-toast",
+      "title": "Rollback Toast",
+      "description": "A message that appears when an instant change is undone.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "offline-queue",
+      "title": "Offline Queue",
+      "description": "Actions kept on the device and sent when back online.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "tilt-card",
+  "title": "3D Tilt Card",
+  "shortDescription": "A card that leans gently toward the pointer in 3D, with a glint that follows.",
+  "plainIntent": "I want the card to tilt toward my mouse with a little shine, like holding a real card.",
+  "fullExplanation": "A 3D tilt card makes one special object feel physical: it leans toward the pointer and a soft glint slides across it. Kept under about ten degrees, it adds depth without making text hard to read.",
+  "usageContext": "Use it for one special object: a membership, ticket or collectible. Not for every card in a grid or for forms. Use perspective, at most 8–10°, ease back on leave, ignore touch, and turn it off for reduced motion.",
+  "domainSlug": "motion-animation",
+  "importanceScore": 40,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Perspective",
+      "definition": "The depth setting that makes rotation look 3D.",
+      "aiPromptCue": "Wrap the card in perspective: 700px."
+    },
+    {
+      "term": "Max Tilt",
+      "definition": "How far the card rotates at the edge.",
+      "aiPromptCue": "Limit the tilt to 8° at the card’s edges."
+    },
+    {
+      "term": "Glare",
+      "definition": "A soft highlight that moves with the pointer.",
+      "aiPromptCue": "Add a radial glare that follows the pointer at 30% opacity."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "pointer-tilt",
+      "title": "Pointer Tilt",
+      "description": "Follows the mouse on desktop.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "gyro-tilt",
+      "title": "Gyro Tilt",
+      "description": "Follows the phone’s angle using its motion sensor.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "stacking-cards",
+  "title": "Stacking Cards",
+  "shortDescription": "Cards that pin as you scroll while the next slides over them, leaving a pile with titles still showing.",
+  "plainIntent": "I want each card to stick at the top while the next one slides over it as I scroll.",
+  "fullExplanation": "A long column of big cards means the earlier ones scroll away before people can compare them. Pinning each card and sliding the next over it turns the scroll into a pile you flick through. Shrinking older cards slightly, titles showing, keeps the whole set in view.",
+  "usageContext": "Use them for a few rich cards: features, classes, projects, pricing tiers. Keep it to 3–6 cards, keep titles visible, make it smooth with transforms, and turn the scaling off for reduced motion.",
+  "domainSlug": "motion-animation",
+  "importanceScore": 32,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Sticky Position",
+      "definition": "An element that scrolls, then pins at a set point.",
+      "aiPromptCue": "Give each card position: sticky."
+    },
+    {
+      "term": "Offset",
+      "definition": "The extra distance each pinned card sits lower.",
+      "aiPromptCue": "Offset each card by 1.5rem."
+    },
+    {
+      "term": "Scroll Progress",
+      "definition": "How far through a section the page has scrolled.",
+      "aiPromptCue": "Scale cards with scroll progress."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "card-deck-swipe",
+      "title": "Card Deck Swipe",
+      "description": "A pile of cards swiped away one at a time.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "horizontal-card-scroll",
+      "title": "Horizontal Card Scroll",
+      "description": "Cards that move sideways as the page scrolls down.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

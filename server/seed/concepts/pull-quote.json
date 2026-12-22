@@ -1,0 +1,78 @@
+{
+  "slug": "pull-quote",
+  "title": "Pull Quote",
+  "shortDescription": "A striking line from an article repeated in large type between paragraphs to break up long text.",
+  "plainIntent": "I want a big quote in the middle of the article that pulls out an interesting line.",
+  "fullExplanation": "Long text on a phone is a grey wall, and skimmers leave. A pull quote lifts one surprising line out in large type, giving the eye a resting point and a reason to keep reading. It works best when it teases something further on.",
+  "usageContext": "Use it in long articles, interviews, essays and case studies. One per screen or two at most, from later in the piece, styled clearly apart from body text, and marked up so screen readers don’t read it twice.",
+  "domainSlug": "layout-principles",
+  "importanceScore": 28,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Body Text",
+      "definition": "The main running text of an article.",
+      "aiPromptCue": "Set the pull quote at 1.5× the body text size."
+    },
+    {
+      "term": "Scannability",
+      "definition": "How easily a page can be skimmed.",
+      "aiPromptCue": "Improve scannability with one pull quote per 800 words."
+    },
+    {
+      "term": "Aside",
+      "definition": "An HTML element for content related to, but outside, the main flow.",
+      "aiPromptCue": "Wrap the pull quote in an aside."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "block-quote",
+      "title": "Block Quote",
+      "description": "A quotation from another source, set apart and indented.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "highlight-box",
+      "title": "Highlight Box",
+      "description": "A boxed key fact or summary inside an article.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

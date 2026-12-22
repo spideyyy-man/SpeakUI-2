@@ -1,0 +1,78 @@
+{
+  "slug": "one-time-code",
+  "title": "One-Time Code Input",
+  "shortDescription": "A row of small boxes for a short number you were just sent, which moves on by itself and accepts a paste.",
+  "plainIntent": "I want separate boxes for the number we text people, where pasting just works.",
+  "fullExplanation": "A one-time code input gives each digit its own box, so a missing digit is obvious. It moves forward after each one, spreads a pasted code over all the boxes, and submits when the last is filled. Underneath it should still be a single field, so phones can fill it in.",
+  "usageContext": "Use it for short codes of a known length, sent by text, email or an app. Do not use it for passwords or phone numbers. Never block pasting, and always offer a new code.",
+  "domainSlug": "ui-components",
+  "importanceScore": 70,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Auto-Advance",
+      "definition": "Moving to the next box as soon as a digit is typed.",
+      "aiPromptCue": "Auto-advance after each digit, and step back on Backspace."
+    },
+    {
+      "term": "Autofill",
+      "definition": "The phone offering the code from a text message above the keyboard.",
+      "aiPromptCue": "Set autocomplete=\"one-time-code\" so the phone can offer the code."
+    },
+    {
+      "term": "Two-Step Verification",
+      "definition": "Asking for something you have, like your phone, as well as your password.",
+      "aiPromptCue": "Add two-step verification with a six-digit code that expires after ten minutes."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "six-digit-code",
+      "title": "Six-Digit Code",
+      "description": "Two groups of three boxes, for codes sent by text or an app.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "four-digit-pin",
+      "title": "Four-Digit PIN",
+      "description": "Four masked boxes for a number the person chose themselves.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

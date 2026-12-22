@@ -1,0 +1,78 @@
+{
+  "slug": "image-cropper",
+  "title": "Image Cropper",
+  "shortDescription": "A tool for choosing which part of a photo is kept, with a still frame and a draggable photo.",
+  "plainIntent": "I want people to drag and zoom their photo inside a round frame before it’s saved.",
+  "fullExplanation": "An image cropper with a still frame in the final shape shows exactly what will be kept. People drag and zoom the photo underneath until the subject fills it, and a live preview at real size confirms it.",
+  "usageContext": "Use it for profile photos, ID cards and covers with a fixed shape. Not for chat photos or scanned documents. Dim outside the frame, never leave gaps, support keys as well as dragging, and export a square crop.",
+  "domainSlug": "ui-components",
+  "importanceScore": 54,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Crop Frame",
+      "definition": "The fixed outline in the final shape.",
+      "aiPromptCue": "Show a fixed circular crop frame with the outside dimmed."
+    },
+    {
+      "term": "Zoom Slider",
+      "definition": "The control that scales the photo under the frame.",
+      "aiPromptCue": "Add a zoom slider from 100% to 300%."
+    },
+    {
+      "term": "Live Preview",
+      "definition": "The result shown at its real size as you adjust.",
+      "aiPromptCue": "Show a live preview at the real avatar size next to the cropper."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "fixed-frame",
+      "title": "Fixed Frame",
+      "description": "The frame stays still; the photo moves underneath.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "free-crop",
+      "title": "Free Crop",
+      "description": "Drag the corners of a box to any shape, for editing photos.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

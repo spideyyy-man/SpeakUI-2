@@ -1,0 +1,78 @@
+{
+  "slug": "drag-reorder",
+  "title": "Drag to Reorder",
+  "shortDescription": "Picking an item up and dropping it in a new place in a list, with the others moving aside.",
+  "plainIntent": "I want people to drag items in the list to put them in their own order.",
+  "fullExplanation": "Drag to reorder lets people arrange a list by hand. The others slide aside while an item is carried, so it is clear where it will land. Because not everyone can drag, the same moves must work with buttons and the keyboard.",
+  "usageContext": "Use it for lists whose order belongs to the person: playlists, priorities, menus. Not for search results or anything ordered by time. Give every row a handle, move buttons, and an announcement of the new position.",
+  "domainSlug": "motion-animation",
+  "importanceScore": 66,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Drag Handle",
+      "definition": "The grip on a row that starts the drag.",
+      "aiPromptCue": "Add a drag handle with a grip icon on each row."
+    },
+    {
+      "term": "Drop Indicator",
+      "definition": "The gap or line that shows where the item will land.",
+      "aiPromptCue": "Open a gap as the drop indicator while a row is carried."
+    },
+    {
+      "term": "Keyboard Reordering",
+      "definition": "Moving an item with keys or buttons instead of dragging.",
+      "aiPromptCue": "Support keyboard reordering: Space to pick up, arrows to move, Space to drop."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "vertical-list",
+      "title": "Vertical List",
+      "description": "Rows that move up and down, like a playlist.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "card-grid",
+      "title": "Card Grid",
+      "description": "Tiles that rearrange in a grid, like apps on a home screen.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "dot-pattern",
+  "title": "Dot & Grid Patterns",
+  "shortDescription": "Fine repeating dots or lines laid behind content to give a plain area texture.",
+  "plainIntent": "I want a faint grid of dots behind the hero so it doesn’t look so flat.",
+  "fullExplanation": "A background pattern gives a large plain area depth without adding meaning. It works when it is faint, evenly spaced and stays behind the words, so people feel it more than see it. Too strong or too tight, it competes with the text.",
+  "usageContext": "Use it behind heroes, empty canvases and large plain sections. Not behind long text or on every component. Fade it out towards edges and behind headlines, and keep text contrast at 4.5:1 or more.",
+  "domainSlug": "visual-effects",
+  "importanceScore": 50,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Dot Grid",
+      "definition": "Small dots repeated at equal distances in rows and columns.",
+      "aiPromptCue": "Add a dot grid of 1.5px dots every 20px at 12% opacity."
+    },
+    {
+      "term": "Mask Fade",
+      "definition": "Hiding a pattern gradually towards edges or behind content.",
+      "aiPromptCue": "Use a radial mask fade so the pattern disappears behind the headline."
+    },
+    {
+      "term": "Texture",
+      "definition": "A fine surface detail that adds depth without meaning.",
+      "aiPromptCue": "Add subtle texture to the hero background, never behind body text."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "dot-grid",
+      "title": "Dot Grid",
+      "description": "Evenly spaced dots, like engineering paper.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "line-grid",
+      "title": "Line Grid",
+      "description": "Thin crossing lines, like a cutting mat or graph paper.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

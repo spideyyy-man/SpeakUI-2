@@ -1,0 +1,78 @@
+{
+  "slug": "outline-text",
+  "title": "Outline Text",
+  "shortDescription": "Letters drawn as their edges only, with a see-through fill, used big and bold for display words.",
+  "plainIntent": "I want the giant word in the background to be just the outline of the letters.",
+  "fullExplanation": "A huge solid word competes with the real headline. Drawing it as edges only gives scale and texture without the weight. Hollow letters need heavy shapes and a thick enough stroke, or they break up on small screens, and they should never carry text people must read.",
+  "usageContext": "Use it for giant display words, background type and posters. Use heavy weights with a stroke of at least 1.5px, hide decorative words from screen readers, and keep body text solid.",
+  "domainSlug": "visual-effects",
+  "importanceScore": 22,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Stroke",
+      "definition": "The line drawn along the edge of a shape.",
+      "aiPromptCue": "Give the letters a 1.5px stroke."
+    },
+    {
+      "term": "Fill",
+      "definition": "The colour inside a shape.",
+      "aiPromptCue": "Make the fill transparent."
+    },
+    {
+      "term": "Display Type",
+      "definition": "Very large type for headlines and impact.",
+      "aiPromptCue": "Use outline only for display type."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "outline-fill-on-hover",
+      "title": "Outline Fill on Hover",
+      "description": "Hollow letters that fill in as the pointer passes.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "layered-type",
+      "title": "Layered Type",
+      "description": "Solid and outline copies of a word stacked with an offset.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "bottom-sheet",
+  "title": "Bottom Sheet",
+  "shortDescription": "A panel that slides up from the bottom of a phone screen, stopping partway so the page behind stays in view.",
+  "plainIntent": "I want the details to slide up from the bottom over the map, halfway, and pull down to close.",
+  "fullExplanation": "A bottom sheet brings extra detail up from the bottom edge, where the thumb already is, without leaving the screen underneath. Stopping about halfway keeps the map or list in view, and a handle you pull down, or a tap outside, puts it away.",
+  "usageContext": "Use it on phones for details over a map or list, share menus and quick options. Not for long forms or for questions that must be answered. Show a drag handle, snap to set heights, and become a side panel on wide screens.",
+  "domainSlug": "ui-components",
+  "importanceScore": 70,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Drag Handle",
+      "definition": "The short bar at the top of the sheet that shows it can be pulled.",
+      "aiPromptCue": "Show a 36×4px drag handle centred at the top of the sheet."
+    },
+    {
+      "term": "Snap Point",
+      "definition": "A height the sheet settles at after a drag, like half or nearly full.",
+      "aiPromptCue": "Give the sheet snap points at 50% and 90% of the screen height."
+    },
+    {
+      "term": "Scrim",
+      "definition": "The dim layer over the page behind, which closes the sheet when tapped.",
+      "aiPromptCue": "Dim the page behind with a light scrim that closes the sheet on tap."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "modal-sheet",
+      "title": "Modal Sheet",
+      "description": "Dims the page and must be closed before going back to it.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "persistent-sheet",
+      "title": "Persistent Sheet",
+      "description": "Stays docked at the bottom while the page behind still works.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

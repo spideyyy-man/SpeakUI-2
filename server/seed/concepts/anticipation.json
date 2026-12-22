@@ -1,0 +1,78 @@
+{
+  "slug": "anticipation",
+  "title": "Anticipation",
+  "shortDescription": "A small movement in the opposite direction just before the main one, preparing the eye for it.",
+  "plainIntent": "I want the card to pull back slightly before it flies off, so the send feels clear.",
+  "fullExplanation": "A big movement that starts from nowhere is easy to miss, and people doubt it happened. A tiny move the opposite way first, like an arm drawing back before a throw, readies the eye so the main motion reads clearly. It must stay small and quick or it becomes a second action.",
+  "usageContext": "Use it on one big, meaningful motion: sending, dismissing, launching, opening. Keep it to a few pixels and about 100ms, never on every hover, and skip it for reduced motion.",
+  "domainSlug": "motion-animation",
+  "importanceScore": 26,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Keyframe",
+      "definition": "A point in an animation where a value is set.",
+      "aiPromptCue": "Add a keyframe at −8px before the throw."
+    },
+    {
+      "term": "Ease In",
+      "definition": "Starting slowly, then speeding up.",
+      "aiPromptCue": "Ease in as the card leaves."
+    },
+    {
+      "term": "Follow-through",
+      "definition": "Motion that carries on after the main action.",
+      "aiPromptCue": "Pair the dip with a little follow-through."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "follow-through",
+      "title": "Follow-through",
+      "description": "Parts that keep moving and settle after the main motion stops.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "overshoot",
+      "title": "Overshoot",
+      "description": "Going slightly past the target, then settling back.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

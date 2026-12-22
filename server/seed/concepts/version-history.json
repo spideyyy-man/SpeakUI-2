@@ -1,0 +1,78 @@
+{
+  "slug": "version-history",
+  "title": "Version History",
+  "shortDescription": "A list of every saved version of a document, with who and when, where any one can be viewed and restored.",
+  "plainIntent": "I want to see older versions of the document and who changed what, and bring one back.",
+  "fullExplanation": "When several people edit the same thing, someone always overwrites something. Version history keeps each saved state with its author and time, shows what changed, and restores an old one by adding it as the newest version, so even restoring can be undone.",
+  "usageContext": "Use it for shared documents, designs, wikis, settings that matter and code. Save automatically, group small edits, let people name important versions, and never delete newer versions on restore.",
+  "domainSlug": "ui-components",
+  "importanceScore": 44,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Revision",
+      "definition": "One saved state of a document.",
+      "aiPromptCue": "Save a revision every few minutes of editing."
+    },
+    {
+      "term": "Restore",
+      "definition": "Bringing an earlier version back as the current one.",
+      "aiPromptCue": "Restore as a new version; never delete newer ones."
+    },
+    {
+      "term": "Diff",
+      "definition": "The marked differences between two versions.",
+      "aiPromptCue": "Highlight the diff when viewing an old version."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "named-versions",
+      "title": "Named Versions",
+      "description": "Versions saved with a label like “Sent to client”.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "compare-versions",
+      "title": "Compare Versions",
+      "description": "Two versions side by side with the changes marked.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

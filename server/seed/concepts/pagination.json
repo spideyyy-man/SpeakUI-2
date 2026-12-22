@@ -1,0 +1,78 @@
+{
+  "slug": "pagination",
+  "title": "Pagination",
+  "shortDescription": "Splitting a long list into numbered pages, with the current one marked and arrows either side.",
+  "plainIntent": "I want page numbers under the results so people know where they are and can go back.",
+  "fullExplanation": "Pagination breaks a long list into pages people can count, jump between and return to. Showing the current page among its neighbours tells people where they are and how far there is to go, and keeping the page in the address makes Back, refresh and shared links work.",
+  "usageContext": "Use it for search results, archives and shop categories people come back to. Not for casual feeds or short lists. Mark the current page, keep it in the URL, and keep buttons large enough to tap.",
+  "domainSlug": "ui-components",
+  "importanceScore": 66,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Current Page",
+      "definition": "The page you’re on, marked so it stands out.",
+      "aiPromptCue": "Mark the current page with a filled box and aria-current=\"page\"."
+    },
+    {
+      "term": "Ellipsis",
+      "definition": "The “…” standing in for skipped page numbers.",
+      "aiPromptCue": "Show the first, last and two neighbours, with an ellipsis between."
+    },
+    {
+      "term": "Page in the URL",
+      "definition": "Keeping the page number in the web address.",
+      "aiPromptCue": "Keep the page in the URL as ?page=7 so Back and shared links work."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "numbered",
+      "title": "Numbered Pages",
+      "description": "Page numbers with arrows either side.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "load-more",
+      "title": "Load More Button",
+      "description": "One button that adds the next batch below.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "progress-ring",
+  "title": "Progress Ring",
+  "shortDescription": "A circle that fills toward a goal, with the amount in the middle.",
+  "plainIntent": "I want a ring around the number that fills as I get closer to my goal, and keeps going past it.",
+  "fullExplanation": "A progress ring shows how close someone is to a goal at a glance, with the exact number framed in the middle. Starting a second, darker lap past 100% shows how far beyond the goal they went.",
+  "usageContext": "Use it for one goal on its own: steps, storage, a download. Not for comparing several amounts or tasks with no known end. Fill clockwise from 12 o’clock, round the caps, and expose it as a progressbar with a text value.",
+  "domainSlug": "ui-components",
+  "importanceScore": 48,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Track",
+      "definition": "The faint full circle behind the fill.",
+      "aiPromptCue": "Draw a light grey 12px track behind the ring."
+    },
+    {
+      "term": "Stroke Dash",
+      "definition": "The SVG technique that draws part of a circle.",
+      "aiPromptCue": "Fill the ring with stroke-dasharray based on the percentage."
+    },
+    {
+      "term": "Overflow Lap",
+      "definition": "A second lap that shows progress past 100%.",
+      "aiPromptCue": "Draw an overflow lap in a darker colour past the goal."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "single-ring",
+      "title": "Single Ring",
+      "description": "One goal in one ring.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "nested-rings",
+      "title": "Nested Rings",
+      "description": "Several goals as rings inside each other.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "badge",
+  "title": "Badge",
+  "shortDescription": "A small mark on something that shows its state in a number or a word, and goes away when there is nothing to say.",
+  "plainIntent": "I want a little number on the icon so people can see something new is waiting.",
+  "fullExplanation": "A badge adds one fact to something already on the screen: three unread, new, overdue. It lets people decide whether to open it without opening it. Because it draws the eye, it only works when most things don’t have one.",
+  "usageContext": "Use a count for things that pile up, and a word for a state such as New or Paid. Cap large numbers, and remove the badge at zero. Do not put one on every item, and do not use it to advertise.",
+  "domainSlug": "ui-components",
+  "importanceScore": 82,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Overflow Count",
+      "definition": "A capped number such as 99+ that says “a lot” without growing wider.",
+      "aiPromptCue": "Cap the count at 99+ and remove the badge completely at zero."
+    },
+    {
+      "term": "Dot Badge",
+      "definition": "A mark without a number, for when only “something is new” matters.",
+      "aiPromptCue": "Use a plain dot when the exact number would not change what people do."
+    },
+    {
+      "term": "Status Badge",
+      "definition": "A short word on a tinted shape that names a state, such as Paid or Overdue.",
+      "aiPromptCue": "Show the order state as a status badge with a word, not just a colour."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "count-badge",
+      "title": "Count Badge",
+      "description": "A number on the corner of an icon, capped so it never hides what it sits on.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "status-badge",
+      "title": "Status Badge",
+      "description": "A word in a small shape beside an item, naming its current state.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

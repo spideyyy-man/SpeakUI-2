@@ -1,0 +1,78 @@
+{
+  "slug": "highlighter-effect",
+  "title": "Highlighter Effect",
+  "shortDescription": "A pen-like stroke of colour behind one key phrase, so people skimming catch the idea.",
+  "plainIntent": "I want one phrase in each paragraph marked like a yellow highlighter pen.",
+  "fullExplanation": "A highlighter effect guides skimmers to the phrase that carries each paragraph. It works when it’s rare, one phrase per paragraph, and looks hand-drawn: a slightly tilted band over the lower half of the letters.",
+  "usageContext": "Use it on explainers, landing pages and study material. Not on links, whole paragraphs or every important word. Draw it with a background gradient, and if it sweeps in, show it fully drawn for reduced motion.",
+  "domainSlug": "visual-effects",
+  "importanceScore": 44,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Marker Band",
+      "definition": "The coloured stripe behind the lower part of the text.",
+      "aiPromptCue": "Cover the lower 55% of the text with a marker band."
+    },
+    {
+      "term": "Highlight Sweep",
+      "definition": "The band drawing in from left to right.",
+      "aiPromptCue": "Sweep the highlight in over 600ms when the paragraph enters the view."
+    },
+    {
+      "term": "Emphasis Budget",
+      "definition": "Keeping marks rare so each one means something.",
+      "aiPromptCue": "Highlight at most one phrase per paragraph."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "marker-stroke",
+      "title": "Marker Stroke",
+      "description": "A tilted band like a real highlighter pen.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "underline-sweep",
+      "title": "Underline Sweep",
+      "description": "A thick underline that draws in under the phrase.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

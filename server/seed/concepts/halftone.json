@@ -1,0 +1,78 @@
+{
+  "slug": "halftone",
+  "title": "Halftone",
+  "shortDescription": "An image made of dots that are bigger in dark areas and smaller in light ones, printable in one colour.",
+  "plainIntent": "I want the photo turned into dots, bigger in the dark parts, so it fits our two-colour poster.",
+  "fullExplanation": "Halftone breaks shades into a grid of dots whose size follows the darkness of the image, so a photo can be shown in a single ink. It gives a bold, printed, graphic feel. The dot size decides everything: too fine and it turns grey again, too coarse and the image breaks up.",
+  "usageContext": "Use it on posters, album art, editorial images and brand textures. Pick a dot size that reads at a glance, render it once as an image, and avoid it on product photos and screenshots.",
+  "domainSlug": "visual-effects",
+  "importanceScore": 22,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Dot Grid",
+      "definition": "The regular grid the dots sit on.",
+      "aiPromptCue": "Use a 6px dot grid."
+    },
+    {
+      "term": "Tone",
+      "definition": "How light or dark part of an image is.",
+      "aiPromptCue": "Map each tone to a dot size."
+    },
+    {
+      "term": "Spot Colour",
+      "definition": "A single flat ink colour.",
+      "aiPromptCue": "Print the halftone in one spot colour."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "duotone-halftone",
+      "title": "Duotone Halftone",
+      "description": "Two dot layers in two colours, slightly offset.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "line-screen",
+      "title": "Line Screen",
+      "description": "Shading made from lines of varying thickness.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

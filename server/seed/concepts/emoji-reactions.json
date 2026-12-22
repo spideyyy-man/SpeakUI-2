@@ -1,0 +1,78 @@
+{
+  "slug": "emoji-reactions",
+  "title": "Emoji Reactions",
+  "shortDescription": "Small icons people tap onto a message instead of replying, grouped with counts.",
+  "plainIntent": "I want people to react to a message with a heart or a laugh instead of replying.",
+  "fullExplanation": "Emoji reactions let a group agree, applaud or laugh without burying the conversation in tiny messages. Grouping each icon with a count shows the mood at a glance, and marking your own lets you take it back.",
+  "usageContext": "Use them for quick feelings on messages, posts and comments. Not for questions that need answers or for ratings. Offer about six common icons, group with counts, highlight your own, and show who reacted.",
+  "domainSlug": "ui-components",
+  "importanceScore": 50,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Reaction Pill",
+      "definition": "One icon with its count under a message.",
+      "aiPromptCue": "Show each reaction as a pill with its count."
+    },
+    {
+      "term": "Own Reaction",
+      "definition": "The pill marked because you added it, tap again to remove.",
+      "aiPromptCue": "Highlight the user’s own reaction and toggle it on tap."
+    },
+    {
+      "term": "Reaction Picker",
+      "definition": "The small bar of icons that appears on long press or hover.",
+      "aiPromptCue": "Open a reaction picker with six common emoji on long press."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "counted-pills",
+      "title": "Counted Pills",
+      "description": "Each emoji once, with a count, under the message.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "corner-tapback",
+      "title": "Corner Tapback",
+      "description": "A small icon pinned to the corner of the bubble.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

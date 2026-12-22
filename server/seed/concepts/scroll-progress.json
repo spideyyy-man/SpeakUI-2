@@ -1,0 +1,78 @@
+{
+  "slug": "scroll-progress",
+  "title": "Scroll Progress Bar",
+  "shortDescription": "A thin line at the top of a long page that fills as you scroll.",
+  "plainIntent": "I want a thin line at the top that shows how far through the article I am.",
+  "fullExplanation": "A scroll progress bar answers “how much is left?” without interrupting the reading. A thin line is visible when you look for it and forgettable when you don’t; a ticking number or a thick band pulls the eye away.",
+  "usageContext": "Use it on long articles and guides. Not on short pages or endless feeds. Keep it 2–4px, base it on the article rather than the whole page, and mark it aria-hidden.",
+  "domainSlug": "motion-animation",
+  "importanceScore": 46,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Progress Line",
+      "definition": "The bar that fills from left to right.",
+      "aiPromptCue": "Show a 3px progress line under the header."
+    },
+    {
+      "term": "Scroll-Driven Animation",
+      "definition": "CSS that ties an animation to scroll position.",
+      "aiPromptCue": "Use animation-timeline: scroll() to scale the bar from 0 to 1."
+    },
+    {
+      "term": "Reading Position",
+      "definition": "How far through the article the reader is.",
+      "aiPromptCue": "Measure reading position from the article’s top to its bottom."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "top-line",
+      "title": "Top Line",
+      "description": "A thin bar across the top of the page.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "progress-ring",
+      "title": "Progress Ring",
+      "description": "A small circle that fills, often around a back-to-top button.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

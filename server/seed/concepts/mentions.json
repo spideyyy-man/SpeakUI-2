@@ -1,0 +1,78 @@
+{
+  "slug": "mentions",
+  "title": "@Mentions",
+  "shortDescription": "Typing @ and picking a person, which links their name in the message and notifies them.",
+  "plainIntent": "I want to type @ and pick someone from a list so they get a notification about my message.",
+  "fullExplanation": "An @mention makes sure one person sees a message in a busy group. A list showing photo, full name and role tells people with the same name apart, and the name becomes a highlighted link.",
+  "usageContext": "Use it in chats, comments and shared documents. Not in private one-to-one messages or email fields. Filter as people type, support arrow keys and Enter, insert a token, store the user id, and notify on send.",
+  "domainSlug": "ui-components",
+  "importanceScore": 54,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Mention Token",
+      "definition": "The highlighted name inserted into the text.",
+      "aiPromptCue": "Insert the person as a non-editable highlighted token."
+    },
+    {
+      "term": "Suggestion List",
+      "definition": "The people that match what’s typed after @.",
+      "aiPromptCue": "Show up to 5 matches with avatar, full name and role."
+    },
+    {
+      "term": "Notification",
+      "definition": "The alert the mentioned person receives.",
+      "aiPromptCue": "Notify the mentioned person when the message is sent."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "person-mention",
+      "title": "Person Mention",
+      "description": "Names one person and notifies them.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "group-mention",
+      "title": "Group Mention",
+      "description": "@here or @team notifies a whole group.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

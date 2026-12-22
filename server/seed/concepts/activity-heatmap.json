@@ -1,0 +1,78 @@
+{
+  "slug": "activity-heatmap",
+  "title": "Activity Heatmap",
+  "shortDescription": "A grid with a small square per day, shaded by how much happened, showing habits over months.",
+  "plainIntent": "I want a grid of little squares for each day, darker when I did more, like the GitHub one.",
+  "fullExplanation": "An activity heatmap shows months of habits in one glance: streaks, rests and gaps become shapes. Four or five clearly different shades with a key are easier to read than a smooth run of similar ones.",
+  "usageContext": "Use it for habits over months: training, commits, practice. Not for exact values or a single week. Weeks as columns, four steps with a “Less … More” key, a tooltip with the exact value, and a text summary for screen readers.",
+  "domainSlug": "ui-components",
+  "importanceScore": 50,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Cell",
+      "definition": "The small square for one day.",
+      "aiPromptCue": "Draw each day as a 14px cell with a 3px gap."
+    },
+    {
+      "term": "Shade Steps",
+      "definition": "The few levels of darkness that encode the amount.",
+      "aiPromptCue": "Use four shade steps: none, light, medium, heavy."
+    },
+    {
+      "term": "Legend",
+      "definition": "The small key showing what each shade means.",
+      "aiPromptCue": "Add a “Less … More” legend under the grid."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "year-grid",
+      "title": "Year Grid",
+      "description": "52 weeks of days, like a contribution graph.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "month-calendar",
+      "title": "Month Calendar",
+      "description": "A normal calendar month with shaded days.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

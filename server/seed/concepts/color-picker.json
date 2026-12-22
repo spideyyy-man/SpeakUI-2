@@ -1,0 +1,78 @@
+{
+  "slug": "color-picker",
+  "title": "Color Picker",
+  "shortDescription": "A way to choose a colour by looking at it, from a few ready-made ones or the full range.",
+  "plainIntent": "I want people to choose a colour and see it on the real thing before they decide.",
+  "fullExplanation": "A color picker should match how exact the choice has to be. Most people want a handful of good options and a look at the result. A few need one exact colour, so they get the full range and a box for its code. Checking that text stays readable belongs here too.",
+  "usageContext": "Use named swatches for labels, themes and products. Add the full range only where an exact colour matters. Show the choice on the real thing, and warn when text on it becomes hard to read.",
+  "domainSlug": "ui-components",
+  "importanceScore": 66,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Swatch",
+      "definition": "A small sample of one colour that can be chosen.",
+      "aiPromptCue": "Offer eight named swatches first, each at least 44 pixels."
+    },
+    {
+      "term": "Hex Code",
+      "definition": "A colour written as six characters, such as F5E642.",
+      "aiPromptCue": "Add a field that accepts a hex code and updates the preview."
+    },
+    {
+      "term": "Contrast Ratio",
+      "definition": "How far apart two colours are in lightness. Text needs at least 4.5 to 1.",
+      "aiPromptCue": "Show the contrast ratio with the text colour, and suggest the nearest shade that passes."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "swatch-row",
+      "title": "Swatch Row",
+      "description": "A few named colours to tap, for labels and themes.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "full-range",
+      "title": "Full Range",
+      "description": "An area, a slider and a code field, for matching one exact colour.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

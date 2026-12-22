@@ -1,0 +1,78 @@
+{
+  "slug": "colour-swatches",
+  "title": "Colour Swatches",
+  "shortDescription": "Small chips filled with each colour a product comes in, updating the photo when tapped.",
+  "plainIntent": "I want round colour chips instead of a drop-down, so I can see each colour and the photo changes.",
+  "fullExplanation": "Colour swatches let people see a colour instead of guessing from a name like “Stone”. Keeping sold-out colours visible but crossed out, with a back-in-stock link, explains the gap and keeps the sale.",
+  "usageContext": "Use them when colour is part of the choice: clothes, paint, phones. Not for long lists of near-identical shades or non-colour options. Use a radiogroup, label each by name, outline pale colours, and cross out sold-out ones.",
+  "domainSlug": "ui-components",
+  "importanceScore": 48,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Selected Ring",
+      "definition": "The outline that marks the chosen colour.",
+      "aiPromptCue": "Draw a 2px selected ring around the chosen swatch."
+    },
+    {
+      "term": "Sold-out State",
+      "definition": "How an unavailable colour looks.",
+      "aiPromptCue": "Show a sold-out state: faded with a diagonal line."
+    },
+    {
+      "term": "Back-in-stock Link",
+      "definition": "A way to be told when it returns.",
+      "aiPromptCue": "Add a back-in-stock link under a sold-out swatch."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "flat-swatch",
+      "title": "Flat Swatch",
+      "description": "A solid chip of the colour.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "image-swatch",
+      "title": "Image Swatch",
+      "description": "A tiny photo of the pattern or fabric.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

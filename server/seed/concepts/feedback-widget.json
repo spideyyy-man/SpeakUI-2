@@ -1,0 +1,78 @@
+{
+  "slug": "feedback-widget",
+  "title": "Feedback Widget",
+  "shortDescription": "A small Yes or No at the end of a help page, then one quick question after a No.",
+  "plainIntent": "I want a little “Did this help?” with Yes and No at the end of each article, and a quick reason if No.",
+  "fullExplanation": "A feedback widget asks at the moment people know the answer, for the cost of one tap. A short follow-up after a No, with likely reasons to tap, tells writers what to fix, not just that something failed.",
+  "usageContext": "Use it on help articles, guides and docs. Not mid-checkout or on every product page. Never as a pop-up survey over content. Keep it to Yes / No plus one optional question, and save the article id with each answer.",
+  "domainSlug": "ui-components",
+  "importanceScore": 48,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Helpfulness Score",
+      "definition": "The share of Yes answers for a page.",
+      "aiPromptCue": "Sort articles by helpfulness score to find the worst."
+    },
+    {
+      "term": "Follow-up Question",
+      "definition": "The one question shown after a No.",
+      "aiPromptCue": "Ask a follow-up question only after a No."
+    },
+    {
+      "term": "Reason Chips",
+      "definition": "Likely answers people can tap instead of typing.",
+      "aiPromptCue": "Offer three reason chips plus a text box."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "thumbs",
+      "title": "Thumbs",
+      "description": "Yes / No or thumbs up and down.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "emoji-scale",
+      "title": "Emoji Scale",
+      "description": "Three to five faces from sad to happy.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "table-of-contents",
+  "title": "Table of Contents",
+  "shortDescription": "A list of the parts of a long page, kept beside the text, highlighting the part being read.",
+  "plainIntent": "I want a list of the sections down the side that stays put and highlights where I am.",
+  "fullExplanation": "A table of contents kept beside a long page lets people jump to any part from anywhere and shows where they are. Highlighting the current section helps people who leave and come back.",
+  "usageContext": "Use it on long guides, docs and reports. Not on short articles or home pages. Build it from the h2 headings, make it sticky on wide screens and collapsible on phones, and mark the current section with aria-current.",
+  "domainSlug": "layout-principles",
+  "importanceScore": 52,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Sticky Sidebar",
+      "definition": "A side panel that stays in view while the page scrolls.",
+      "aiPromptCue": "Make the contents a sticky sidebar from 1024px up."
+    },
+    {
+      "term": "Active Section",
+      "definition": "The part of the page currently being read.",
+      "aiPromptCue": "Highlight the active section using IntersectionObserver."
+    },
+    {
+      "term": "Anchor Link",
+      "definition": "A link that jumps to a heading on the same page.",
+      "aiPromptCue": "Give each h2 an id and link to it from the contents."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "sticky-sidebar-toc",
+      "title": "Sticky Sidebar",
+      "description": "Stays beside the text on wide screens.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "inline-toc",
+      "title": "Inline Contents",
+      "description": "A box of links at the top of the page.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

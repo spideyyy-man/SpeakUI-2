@@ -1,0 +1,78 @@
+{
+  "slug": "product-tour",
+  "title": "Product Tour",
+  "shortDescription": "A few stops shown one at a time the first time someone opens something new.",
+  "plainIntent": "I want a short guided intro that points at the main parts the first time someone signs in.",
+  "fullExplanation": "A product tour points at one thing at a time, dims the rest and explains it in a sentence, so a newcomer builds a picture step by step. Kept to a few stops with a count and a skip, it helps without standing in the way.",
+  "usageContext": "Use it on first launch or after a big change. Not on every visit, and never to explain a confusing button. Keep it to three to five steps, let people skip and replay it, and move focus into each step.",
+  "domainSlug": "ui-components",
+  "importanceScore": 52,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Spotlight",
+      "definition": "Dimming everything except the element being explained.",
+      "aiPromptCue": "Use a spotlight that dims the page except the highlighted element."
+    },
+    {
+      "term": "Step Count",
+      "definition": "Text like “2 of 4” showing how far through the tour you are.",
+      "aiPromptCue": "Show a step count and dots so people know how long it is."
+    },
+    {
+      "term": "Skip",
+      "definition": "A way to leave the tour at any point.",
+      "aiPromptCue": "Add a Skip link on every step and remember that it was skipped."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "spotlight-tour",
+      "title": "Spotlight Tour",
+      "description": "Each stop highlights one element with the rest dimmed.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "hint-dots",
+      "title": "Hint Dots",
+      "description": "Small pulsing dots people open when they’re curious.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

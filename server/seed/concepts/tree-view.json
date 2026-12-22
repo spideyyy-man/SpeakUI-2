@@ -1,0 +1,78 @@
+{
+  "slug": "tree-view",
+  "title": "Tree View",
+  "shortDescription": "A list where items can hold other items, opened one branch at a time.",
+  "plainIntent": "I want folders inside folders that people can open and close in one list.",
+  "fullExplanation": "A tree view shows what belongs inside what. Each level moves a little to the right, and branches stay closed until someone needs them, so thousands of items fit in a short list. It also keeps the way there visible, which a plain search result does not.",
+  "usageContext": "Use it for files, nested categories and page structures that are three or more levels deep. For a handful of links, show them all. When search finds something deep inside, open its parents and show it in place.",
+  "domainSlug": "ui-components",
+  "importanceScore": 70,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Node",
+      "definition": "One item in the tree. It can hold other nodes or stand alone at the end.",
+      "aiPromptCue": "Give every node that can open a chevron, and leave the others without one."
+    },
+    {
+      "term": "Indentation",
+      "definition": "The step to the right that shows an item sits inside the one above.",
+      "aiPromptCue": "Indent each level by 16 to 20 pixels with a faint guide line."
+    },
+    {
+      "term": "Lazy Loading",
+      "definition": "Fetching what is inside a branch only when it is opened.",
+      "aiPromptCue": "Load the contents of large branches when they are opened, with a small loading row."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "file-explorer",
+      "title": "File Explorer",
+      "description": "Folders and files with icons, for browsing a project.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "checkbox-tree",
+      "title": "Checkbox Tree",
+      "description": "A tick box on every item, where ticking a parent ticks everything inside it.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "split-flap",
+  "title": "Split-Flap Text",
+  "shortDescription": "Letters that flip through other characters before settling, like an old station board.",
+  "plainIntent": "I want the text to flip letter by letter like a departure board when it changes.",
+  "fullExplanation": "A split-flap effect makes a change impossible to miss: the letters clatter through other characters and settle into the new word. It works when it’s short, quick and only on the text that changed. Animating constantly turns it into noise.",
+  "usageContext": "Use it for short values that change: a status, a countdown, a headline on a launch page. Not for paragraphs or text people are typing. Keep each letter to about 80ms, stagger left to right, and swap instantly for reduced motion.",
+  "domainSlug": "motion-animation",
+  "importanceScore": 46,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Character Cycle",
+      "definition": "Each letter running through random glyphs before landing.",
+      "aiPromptCue": "Cycle each character through random letters for 80ms before it settles."
+    },
+    {
+      "term": "Stagger",
+      "definition": "Starting each letter a little after the one before it.",
+      "aiPromptCue": "Stagger the letters left to right by 30ms."
+    },
+    {
+      "term": "Monospace Tiles",
+      "definition": "Fixed-width letters on dark tiles, so nothing shifts while flipping.",
+      "aiPromptCue": "Set the text in a monospace font on dark tiles with a hairline across the middle."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "flip-board",
+      "title": "Flip Board",
+      "description": "Each letter on its own tile with a fold line, like a station board.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "text-scramble",
+      "title": "Text Scramble",
+      "description": "Plain letters that shuffle and settle, without tiles.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

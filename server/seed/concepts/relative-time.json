@@ -1,0 +1,78 @@
+{
+  "slug": "relative-time",
+  "title": "Relative Time",
+  "shortDescription": "Showing when something happened as “12 min ago” or “Yesterday”, switching to a date for older things.",
+  "plainIntent": "I want posts to say “12 min ago” instead of a full timestamp, and show the date for old ones.",
+  "fullExplanation": "An exact timestamp makes people work out today’s date, the time zone and the gap before they know if something is fresh. Relative time answers “how recent?” at a glance. After about a week, counting days stops helping, so it switches to the date, with the exact time on hover.",
+  "usageContext": "Use it in feeds, comments, chats, notifications and activity logs. Use exact dates for invoices, bookings and legal records, refresh visible times every minute, and keep the full time in a tooltip.",
+  "domainSlug": "ui-components",
+  "importanceScore": 30,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Timestamp",
+      "definition": "The exact date and time something happened.",
+      "aiPromptCue": "Keep the full timestamp in a tooltip."
+    },
+    {
+      "term": "Threshold",
+      "definition": "The point where the display switches format.",
+      "aiPromptCue": "Switch to the date after a 7-day threshold."
+    },
+    {
+      "term": "Locale",
+      "definition": "A person’s language and regional formats.",
+      "aiPromptCue": "Format dates in the reader’s locale."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "absolute-date",
+      "title": "Absolute Date",
+      "description": "The full date and time, for records that need precision.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "live-updating-time",
+      "title": "Live-updating Time",
+      "description": "Relative times that refresh as the minutes pass.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "skip-link",
+  "title": "Skip Link",
+  "shortDescription": "A “Skip to main content” link that comes first on the page and appears when focused, letting keyboard users jump past the menu.",
+  "plainIntent": "I want keyboard users to be able to jump straight past the menu to the main content.",
+  "fullExplanation": "Keyboard and screen reader users move through a page one element at a time. Without a skip link they Tab through every menu link on every page. A skip link is the first thing focus lands on; it stays out of sight until then, then shows clearly, and Enter moves focus to the main content.",
+  "usageContext": "Put one on every page of any site with a header menu. Make it the first focusable element, show it on focus with strong contrast, and point it at the main element with tabindex=\"-1\" so focus really moves.",
+  "domainSlug": "ui-components",
+  "importanceScore": 52,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Focus Order",
+      "definition": "The order elements receive focus when pressing Tab.",
+      "aiPromptCue": "Make the skip link first in the focus order."
+    },
+    {
+      "term": "Visually Hidden",
+      "definition": "Off screen for sighted users but still reachable and readable.",
+      "aiPromptCue": "Keep it visually hidden until it has focus."
+    },
+    {
+      "term": "Main Landmark",
+      "definition": "The main element that marks the page’s primary content.",
+      "aiPromptCue": "Point the skip link at the main landmark."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "skip-to-search",
+      "title": "Skip to Search",
+      "description": "A second skip link straight to the search box.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "landmark-navigation",
+      "title": "Landmark Navigation",
+      "description": "Screen readers jumping between header, main and footer regions.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

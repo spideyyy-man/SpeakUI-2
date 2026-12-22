@@ -1,0 +1,78 @@
+{
+  "slug": "lightbox",
+  "title": "Lightbox",
+  "shortDescription": "A view that opens a photo large over a dimmed page, with arrows to the others and easy ways to close.",
+  "plainIntent": "I want tapping a photo to open it big on top of the page, with arrows to the next ones and a way to close it.",
+  "fullExplanation": "A lightbox gives a closer look without losing the page: the photo fills the screen over a dark backdrop, with arrows, a count and a caption. Accepting ×, Esc, a backdrop tap and a swipe means nobody gets stuck.",
+  "usageContext": "Use it for photos people study: homes, products, portfolios. Not for icons or images that link elsewhere. Trap focus, support arrow keys and swipes, return focus to the thumbnail on close, and preload the next photo.",
+  "domainSlug": "ui-components",
+  "importanceScore": 48,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Backdrop",
+      "definition": "The dark layer behind the photo.",
+      "aiPromptCue": "Use a 90% dark backdrop that closes on click."
+    },
+    {
+      "term": "Photo Count",
+      "definition": "Where this photo sits in the set.",
+      "aiPromptCue": "Show a “3 / 12” photo count at the top."
+    },
+    {
+      "term": "Focus Trap",
+      "definition": "Keeping keyboard focus inside while it’s open.",
+      "aiPromptCue": "Trap focus in the lightbox and return it on close."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "single-photo",
+      "title": "Single Photo",
+      "description": "One image, no arrows.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "photo-set",
+      "title": "Photo Set",
+      "description": "Arrows, swipes and a count through a set.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

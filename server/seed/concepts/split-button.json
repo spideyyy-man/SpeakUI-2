@@ -1,0 +1,78 @@
+{
+  "slug": "split-button",
+  "title": "Split Button",
+  "shortDescription": "A button in two parts: the main part runs the usual action, and a small arrow beside it opens related alternatives.",
+  "plainIntent": "I want one main Send button with a little arrow next to it for the other ways to send.",
+  "fullExplanation": "When one action is used most of the time and a few variations occasionally, a row of equal buttons hides the usual one. A split button keeps the usual action one click away and tucks the variations behind a visibly separate arrow, which opens a menu.",
+  "usageContext": "Use it for a default action with close variations: Send / Schedule send, Merge / Squash and merge, Save / Save as. Not for unrelated actions, and never with a destructive default.",
+  "domainSlug": "ui-components",
+  "importanceScore": 38,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Default Action",
+      "definition": "What happens when the main part is clicked.",
+      "aiPromptCue": "Make Send the default action of the split button."
+    },
+    {
+      "term": "Menu Trigger",
+      "definition": "The arrow part that opens the list of alternatives.",
+      "aiPromptCue": "Give the menu trigger aria-haspopup=\"menu\"."
+    },
+    {
+      "term": "Divider",
+      "definition": "The line that separates the two parts.",
+      "aiPromptCue": "Add a 2px divider between the main part and the arrow."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "menu-button",
+      "title": "Menu Button",
+      "description": "A button that only opens a menu, with no default action.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "button-group",
+      "title": "Button Group",
+      "description": "Several related buttons joined side by side.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

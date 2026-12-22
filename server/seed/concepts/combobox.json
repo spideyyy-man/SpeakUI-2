@@ -1,0 +1,78 @@
+{
+  "slug": "combobox",
+  "title": "Combobox",
+  "shortDescription": "A text box and a list in one: type a few letters, the list narrows, and you pick.",
+  "plainIntent": "I want people to type a few letters and pick from the matches instead of scrolling.",
+  "fullExplanation": "A combobox combines typing and choosing. People type what they remember, the list shrinks to the matches, and they pick one, so the result is always valid. It should forgive small typos, because people who need it most are often unsure of the spelling.",
+  "usageContext": "Use it for long lists where people know roughly what they want: countries, cities, colleagues. With fewer than about seven options, show them all instead. It is hard to get right for keyboards and screen readers, so follow the standard pattern.",
+  "domainSlug": "ui-components",
+  "importanceScore": 74,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Filtering",
+      "definition": "Hiding the options that don’t match what has been typed so far.",
+      "aiPromptCue": "Filter on every keystroke, matching anywhere in the name and ignoring accents."
+    },
+    {
+      "term": "Fuzzy Matching",
+      "definition": "Finding close matches even when the spelling is slightly off.",
+      "aiPromptCue": "Use fuzzy matching so small typos still find the right option."
+    },
+    {
+      "term": "Empty Result",
+      "definition": "What the list says when nothing matches, and what to do next.",
+      "aiPromptCue": "When nothing matches, offer the closest options instead of an empty list."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "single-choice",
+      "title": "Single Choice",
+      "description": "One option fills the box, for a city or a country.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "several-choices",
+      "title": "Several Choices",
+      "description": "Each pick becomes a small removable tag, for people or topics.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

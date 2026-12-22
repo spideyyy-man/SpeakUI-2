@@ -1,0 +1,78 @@
+{
+  "slug": "stat-cards",
+  "title": "Stat Cards",
+  "shortDescription": "Small boxes that each show one key number, large, with its change and a tiny trend line.",
+  "plainIntent": "I want the four numbers we check every day in big boxes at the top, with how they changed.",
+  "fullExplanation": "Stat cards put the few numbers that matter most where they’re read first. The change since last time turns a figure into news, and a tiny line of the recent trend shows the direction without a full chart.",
+  "usageContext": "Use three to five at the top of a dashboard for figures checked often. Not for every number or for long reports. Use tabular numbers, say the change in words or with an arrow (not colour alone), and let each card open its full chart.",
+  "domainSlug": "ui-components",
+  "importanceScore": 72,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Delta",
+      "definition": "The change since the last period, like +2.1 kg this week.",
+      "aiPromptCue": "Show the delta under each value with an up or down arrow."
+    },
+    {
+      "term": "Sparkline",
+      "definition": "A tiny line chart with no axes, showing only the direction.",
+      "aiPromptCue": "Add a 14-day sparkline under the number with no axes or labels."
+    },
+    {
+      "term": "Tabular Numbers",
+      "definition": "Digits that are all the same width, so numbers line up and don’t jiggle.",
+      "aiPromptCue": "Use font-variant-numeric: tabular-nums for the values."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "metric-row",
+      "title": "Metric Row",
+      "description": "Three to five cards in a row across the top.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "hero-metric",
+      "title": "Hero Metric",
+      "description": "One very large number with smaller ones beside it.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

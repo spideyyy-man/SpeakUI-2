@@ -1,0 +1,78 @@
+{
+  "slug": "social-sign-in",
+  "title": "Social Sign-in",
+  "shortDescription": "“Continue with Apple” or “Continue with Google” buttons that sign people in with an account they already have.",
+  "plainIntent": "I want people to sign up with Google or Apple in one tap instead of making a new password.",
+  "fullExplanation": "Creating a password on a phone is where many sign-ups die. Signing in with an account people already have removes that step, and the device can confirm with a face or fingerprint. Marking the method used last time stops people creating a second, empty account.",
+  "usageContext": "Use them in consumer apps where quick sign-up matters. Keep an email option, follow each provider’s button rules, link accounts by verified email, and show which method someone used last.",
+  "domainSlug": "ui-components",
+  "importanceScore": 40,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "OAuth",
+      "definition": "The standard that lets one service sign you in for another.",
+      "aiPromptCue": "Use OAuth via our auth provider."
+    },
+    {
+      "term": "Identity Provider",
+      "definition": "The service that confirms who someone is, like Google.",
+      "aiPromptCue": "Offer two identity providers plus email."
+    },
+    {
+      "term": "Account Linking",
+      "definition": "Joining sign-ins that belong to the same person.",
+      "aiPromptCue": "Link accounts by verified email."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "passkey-sign-in",
+      "title": "Passkey Sign-in",
+      "description": "Signing in with the device’s face or fingerprint, no password.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "last-used-method",
+      "title": "Last Used Method",
+      "description": "A marker on the sign-in method someone used before.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

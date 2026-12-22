@@ -1,0 +1,78 @@
+{
+  "slug": "typing-indicator",
+  "title": "Typing Indicator",
+  "shortDescription": "Three moving dots in a bubble that show the other person is writing a reply.",
+  "plainIntent": "I want three bouncing dots to show while the other person is typing, and disappear when they stop.",
+  "fullExplanation": "A typing indicator makes waiting for a reply feel shorter by showing one is on the way, where it will appear. It must stay honest: dots that linger after typing stops make people wait for nothing.",
+  "usageContext": "Use it in live chats between a few people and support chats. Not in email or huge rooms. Hide it a few seconds after the last keystroke or when the message arrives, announce it once politely, and show still dots for reduced motion.",
+  "domainSlug": "ui-components",
+  "importanceScore": 48,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Typing Event",
+      "definition": "The signal sent while someone is typing.",
+      "aiPromptCue": "Send a typing event at most every 3 seconds."
+    },
+    {
+      "term": "Timeout",
+      "definition": "How long the dots stay after the last signal.",
+      "aiPromptCue": "Hide the indicator 5 seconds after the last typing event."
+    },
+    {
+      "term": "Stagger",
+      "definition": "The small delay between each dot’s bounce.",
+      "aiPromptCue": "Bounce the three dots with a 160ms stagger."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "dot-bubble",
+      "title": "Dot Bubble",
+      "description": "Three dots in a message bubble where the reply will appear.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "status-line",
+      "title": "Status Line",
+      "description": "“Dev is typing…” in small text under the conversation.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

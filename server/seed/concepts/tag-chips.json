@@ -1,0 +1,78 @@
+{
+  "slug": "tag-chips",
+  "title": "Chips",
+  "shortDescription": "Small rounded pieces that each hold one thing, easy to count and to remove one at a time.",
+  "plainIntent": "I want each thing people add to become its own little piece with a cross to remove it.",
+  "fullExplanation": "Chips turn a list inside a sentence into separate objects. Each one can be seen, counted and removed without touching the others, and a computer reads them exactly the way people do.",
+  "usageContext": "Use them for recipients, topics and active filters. Do not use them for sentences or for the main action. Keep the names short, let them wrap, and make the remove button big enough for a finger.",
+  "domainSlug": "ui-components",
+  "importanceScore": 76,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Filter Chip",
+      "definition": "A chip that is switched on or off to narrow a list.",
+      "aiPromptCue": "Show the active filters as chips above the results, each with a remove button."
+    },
+    {
+      "term": "Input Chip",
+      "definition": "A chip made from something a person typed, such as a name.",
+      "aiPromptCue": "Turn each entry into an input chip when someone presses Enter or comma."
+    },
+    {
+      "term": "Dismiss Button",
+      "definition": "The small cross that removes one chip.",
+      "aiPromptCue": "Give each dismiss button a 44 pixel touch area and a label such as “Remove saffron”."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "removable-chips",
+      "title": "Removable Chips",
+      "description": "A row of entries, each with a cross, for people and topics.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "choice-chips",
+      "title": "Choice Chips",
+      "description": "A few options side by side that switch on and off.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

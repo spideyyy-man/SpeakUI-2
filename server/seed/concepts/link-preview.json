@@ -1,0 +1,78 @@
+{
+  "slug": "link-preview",
+  "title": "Link Preview",
+  "shortDescription": "A small card that appears when a link is shared, with the page’s picture, title and site.",
+  "plainIntent": "I want pasted links to show a little card with the title and picture, and a way to remove it.",
+  "fullExplanation": "A link preview tells people where a link goes before they open it. Built from the page’s Open Graph tags, it shows a picture, title and site; a small × lets the sender drop it when it’s just noise.",
+  "usageContext": "Use it in chats, posts and comments. Not inside long paragraphs or security emails. Fetch tags server-side with a timeout, cache by URL, fall back to a plain link, never fetch private addresses, and let people remove it.",
+  "domainSlug": "ui-components",
+  "importanceScore": 52,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Open Graph Tags",
+      "definition": "The meta tags a page uses to describe itself for previews.",
+      "aiPromptCue": "Read og:title, og:description and og:image from the page."
+    },
+    {
+      "term": "Preview Card",
+      "definition": "The compact card shown under the message.",
+      "aiPromptCue": "Show a preview card with a 62px thumbnail beside the title."
+    },
+    {
+      "term": "Dismiss",
+      "definition": "Removing the preview before sending.",
+      "aiPromptCue": "Add a small × to dismiss the preview."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "compact-preview",
+      "title": "Compact Preview",
+      "description": "A small thumbnail beside the title.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "large-preview",
+      "title": "Large Preview",
+      "description": "A wide image above the title, for articles and videos.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "slug": "facepile",
+  "title": "Facepile",
+  "shortDescription": "A short row of overlapping profile pictures ending in a “+8” count, showing who’s involved in one line.",
+  "plainIntent": "I want a little row of overlapping faces with a +8 at the end to show who’s going.",
+  "fullExplanation": "A list of names takes space and has to be read. A facepile shows a handful of faces overlapping, with a count for the rest, so people sense at a glance how many and spot who they know. A ring in the background colour keeps the overlapping faces separate.",
+  "usageContext": "Use it for attendees, collaborators, viewers, members and reactions. Show 3 to 5 faces, friends first, then a count. Make it open the full list, and label it for screen readers.",
+  "domainSlug": "ui-components",
+  "importanceScore": 36,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Overflow Count",
+      "definition": "The “+8” circle standing for everyone not shown.",
+      "aiPromptCue": "End the facepile with an overflow count."
+    },
+    {
+      "term": "Avatar Ring",
+      "definition": "A border in the background colour round each picture.",
+      "aiPromptCue": "Give each avatar a 3px ring in the card colour."
+    },
+    {
+      "term": "Overlap",
+      "definition": "How far each picture slides under the next.",
+      "aiPromptCue": "Overlap the avatars by about a third."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "presence-avatars",
+      "title": "Presence Avatars",
+      "description": "Faces of the people viewing a document right now.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "reaction-facepile",
+      "title": "Reaction Facepile",
+      "description": "Small faces of the people who reacted to a post.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

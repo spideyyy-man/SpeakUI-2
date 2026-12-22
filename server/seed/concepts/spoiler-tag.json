@@ -1,0 +1,78 @@
+{
+  "slug": "spoiler-tag",
+  "title": "Spoiler Tag",
+  "shortDescription": "Text or images that are blurred, with a label saying what’s hidden, until the reader deliberately taps to see them.",
+  "plainIntent": "I want replies that give away the ending to be blurred until someone chooses to read them.",
+  "fullExplanation": "In shared spaces, one reply can ruin a story, a puzzle or a match for everyone behind. A spoiler tag blurs the content and labels it, so each reader decides. It reveals only on a deliberate tap, click or key press, never on hover.",
+  "usageContext": "Use it for plot twists, puzzle answers, quiz solutions and results people may not have seen yet. Never hide warnings or essentials, and keep the text hidden from screen readers until revealed.",
+  "domainSlug": "visual-effects",
+  "importanceScore": 30,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Blur Filter",
+      "definition": "A CSS effect that smears content past reading.",
+      "aiPromptCue": "Apply a 5px blur filter to the hidden text."
+    },
+    {
+      "term": "Reveal",
+      "definition": "The deliberate action that shows the hidden content.",
+      "aiPromptCue": "Reveal only on click, tap or Enter."
+    },
+    {
+      "term": "Label",
+      "definition": "The short note saying what’s hidden.",
+      "aiPromptCue": "Label it “Ending · tap to show”."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "content-warning",
+      "title": "Content Warning",
+      "description": "A label covering material some people may want to avoid.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "click-to-reveal",
+      "title": "Click to Reveal",
+      "description": "Hidden content that shows only on a deliberate click.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

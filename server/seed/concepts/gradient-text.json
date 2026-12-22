@@ -1,0 +1,78 @@
+{
+  "slug": "gradient-text",
+  "title": "Gradient Text",
+  "shortDescription": "Letters filled with a colour blend instead of one flat colour, used sparingly on big headlines.",
+  "plainIntent": "I want the big headline to have a colour gradient running through the letters.",
+  "fullExplanation": "A colour blend inside the letters makes one headline glow and feel special. It’s made by clipping a gradient background to the text. Used everywhere it looks cheap and hurts reading, and if one end of the blend matches the background, part of the word disappears.",
+  "usageContext": "Use it on one hero headline, a logo or one big number. Check both ends of the blend for contrast, keep body text and links plain, and give a solid colour fallback.",
+  "domainSlug": "visual-effects",
+  "importanceScore": 28,
+  "difficulty": "foundational",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Background Clip",
+      "definition": "A CSS setting that limits a background to the text shape.",
+      "aiPromptCue": "Use background-clip: text for the headline."
+    },
+    {
+      "term": "Colour Stop",
+      "definition": "A point in a gradient where a colour is set.",
+      "aiPromptCue": "Move the second colour stop to 85%."
+    },
+    {
+      "term": "Fallback",
+      "definition": "What shows when a feature isn’t supported.",
+      "aiPromptCue": "Set a solid yellow fallback."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "animated-gradient-text",
+      "title": "Animated Gradient Text",
+      "description": "A blend that slowly shifts through the letters.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "image-filled-text",
+      "title": "Image-filled Text",
+      "description": "Letters filled with a photo instead of colour.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}

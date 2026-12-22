@@ -1,0 +1,78 @@
+{
+  "slug": "share-sheet",
+  "title": "Share Sheet",
+  "shortDescription": "One Share button that opens the device’s own sharing panel, falling back to copying the link where there isn’t one.",
+  "plainIntent": "I want one Share button that opens my phone’s normal share options, not a row of logos.",
+  "fullExplanation": "A row of social logos guesses which apps people use, and usually guesses wrong. The device already knows their recent contacts and apps, so handing sharing to it is quicker and more personal. Where no panel exists, copying the link keeps the button useful.",
+  "usageContext": "Use it for anything people pass on: listings, articles, events, recipes. Use the Web Share API where supported, copy the link otherwise, confirm what happened, and give shared links a good preview.",
+  "domainSlug": "ui-components",
+  "importanceScore": 38,
+  "difficulty": "intermediate",
+  "estimatedDuration": 2,
+  "relatedConceptSlug": null,
+  "vocabulary": [
+    {
+      "term": "Web Share API",
+      "definition": "The browser feature that opens the device’s share panel.",
+      "aiPromptCue": "Call navigator.share with title and url."
+    },
+    {
+      "term": "Fallback",
+      "definition": "What happens when a feature isn’t available.",
+      "aiPromptCue": "Fall back to copying the link on desktop."
+    },
+    {
+      "term": "Link Preview",
+      "definition": "The title, image and text shown for a shared link.",
+      "aiPromptCue": "Set Open Graph tags for a good link preview."
+    }
+  ],
+  "isPublished": true,
+  "isArchived": false,
+  "playground": {
+    "rendererType": "interactive-state-lab",
+    "configuration": {
+      "specimen": "lesson"
+    },
+    "defaultProperties": {
+      "first": true,
+      "second": true
+    },
+    "supportedControls": [
+      {
+        "key": "first",
+        "label": "First variation",
+        "type": "toggle"
+      },
+      {
+        "key": "second",
+        "label": "Second variation",
+        "type": "toggle"
+      }
+    ]
+  },
+  "variations": [
+    {
+      "slug": "copy-link",
+      "title": "Copy Link",
+      "description": "A button that copies the page address with a confirmation.",
+      "variationOrder": 1,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    },
+    {
+      "slug": "share-preview",
+      "title": "Share Preview",
+      "description": "The title, image and description shown when a link is shared.",
+      "variationOrder": 2,
+      "rendererType": "interactive-state-lab",
+      "configuration": {
+        "specimen": "lesson"
+      },
+      "isActive": true
+    }
+  ]
+}
