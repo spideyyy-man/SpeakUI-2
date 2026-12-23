@@ -1,3 +1,5 @@
+import { createGuest, isGuestPath } from './guest';
+
 export class ApiRequestError extends Error {
   statusCode: number;
   code: string;
@@ -17,7 +19,34 @@ export class ApiRequestError extends Error {
   }
 }
 
+let guest: ReturnType<typeof createGuest> | undefined;
+/** The visitor's own progress in this browser. Made on first use, because guest.ts and this file import each other. */
+export function guestStore() {
+  guest ??= createGuest({ storage: () => window.localStorage, fetchJson: serverFetch });
+  return guest;
+}
+
+let settleGuestMode: (isGuest: boolean) => void;
+/** Settled by AuthContext once the server has said who is here; learning requests wait for it. */
+let guestMode = new Promise<boolean>((resolve) => {
+  settleGuestMode = resolve;
+});
+export function setGuestMode(isGuest: boolean): void {
+  settleGuestMode(isGuest);
+  guestMode = Promise.resolve(isGuest);
+}
+
+/** Every request of the app. A guest's learning is answered from their own browser, in the server's shapes. */
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  // The public library needs nothing added until this browser holds progress.
+  const plainLibrary = /^\/api\/(explore|concepts\/)/.test(path) && !guestStore().hasProgress();
+  if (isGuestPath(path) && !plainLibrary && (await guestMode)) {
+    return (await guestStore().request(path, init)) as T;
+  }
+  return serverFetch<T>(path, init);
+}
+
+async function serverFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers);
   if (init?.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');

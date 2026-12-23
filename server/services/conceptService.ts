@@ -392,7 +392,7 @@ const SEARCH_STOP_WORDS = new Set([
   'want', 'need', 'like', 'make', 'get', 'something', 'thing', 'stuff', 'way', 'can', 'does',
 ]);
 
-function extractSearchTokens(rawQuery: string): string[] {
+export function extractSearchTokens(rawQuery: string): string[] {
   const words = rawQuery
     .toLowerCase()
     .split(/[^a-z0-9]+/)
@@ -546,7 +546,7 @@ export async function explorePublishedConcepts(
       if (rawSearch.length > 0) {
         orderBy = `relevance_score DESC, c.importance_score DESC, c.title ASC`;
       } else if (options?.sort === 'alphabetical') {
-        orderBy = `c.title ASC`;
+        orderBy = `LOWER(c.title) ASC, c.title ASC`; // dictionary order, as in the inventory
       } else if (options?.sort === 'duration') {
         orderBy = `c.estimated_duration ASC, c.importance_score DESC, c.title ASC`;
       } else if (options?.sort === 'importance') {

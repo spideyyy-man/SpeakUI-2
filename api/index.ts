@@ -1,14 +1,17 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createApp } from '../server/app.js';
-import { createDatabaseAdapter, runMigrations } from '../server/db/client.js';
+import { createCatalogueApp } from '../server/catalogue.js';
 import { seedDatabaseIfEmpty } from '../server/seed/index.js';
 
 // Vercel entry: vercel.json rewrites /api/* here; each function instance builds the app once.
 let appPromise: Promise<ReturnType<typeof createApp>> | undefined;
 
 async function buildApp() {
-  // Without it the adapter falls back to PGlite on the function's read-only, throwaway disk.
-  if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is not set');
+  // No database: the lessons still open and progress stays in the visitor's browser. Only when it is unset:
+  // if a database fails, falling back would make people's saved progress seem gone.
+  if (!process.env.DATABASE_URL?.trim()) return createCatalogueApp();
+  // Loaded here so the version without a database never loads PGlite or pg.
+  const { createDatabaseAdapter, runMigrations } = await import('../server/db/client.js');
   // The seed gives the admin the public dev password and cookies skip `secure` unless this is production.
   // Not set as a Vercel variable: there it would also skip devDependencies at build time.
   process.env.NODE_ENV ??= 'production';

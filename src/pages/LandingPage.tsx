@@ -46,7 +46,7 @@ function hasWebGL(): boolean {
 }
 
 export function LandingPage() {
-  const { user } = useAuth();
+  const { user, isGuest, accountsAvailable } = useAuth();
   const reducedMotion = useSpeakMotionSafe(user?.preferences.reducedMotion);
   const [webgl] = useState(hasWebGL);
   const [sceneFailed, setSceneFailed] = useState(false);
@@ -58,7 +58,6 @@ export function LandingPage() {
 
   const showScene = webgl && !sceneFailed;
   const immersive = showScene && !reducedMotion;
-  const startHref = user ? '/discover' : '/register';
 
   useEffect(() => {
     let alive = true;
@@ -140,7 +139,7 @@ export function LandingPage() {
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
               <Link
-                to={startHref}
+                to="/discover"
                 className="inline-flex items-center gap-2.5 px-6 py-3.5 text-base font-semibold bg-[#101010] text-[#F7F7F2] hover:bg-[#F5E642] hover:text-[#101010] border-2 border-[#101010] transition-colors min-h-[52px]"
               >
                 Start discovering
@@ -150,7 +149,7 @@ export function LandingPage() {
                 Walk the exhibition
               </Link>
             </div>
-            <p className="mt-3 text-sm text-[var(--landing-fg2)]">No account needed to walk the exhibition.</p>
+            <p className="mt-3 text-sm text-[var(--landing-fg2)]">No account needed to start learning.</p>
           </div>
           {/* Portrait screens (the scene's narrow layout) put the cue under the copy, above the stage. */}
           {immersive && (
@@ -259,7 +258,7 @@ export function LandingPage() {
             </h2>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
               <Link
-                to={startHref}
+                to="/discover"
                 className="inline-flex items-center gap-2.5 px-6 py-3.5 text-base font-semibold bg-[#F5E642] text-[#101010] hover:bg-[#F7F7F2] border-2 border-[#F5E642] transition-colors min-h-[52px]"
               >
                 Start discovering
@@ -283,8 +282,8 @@ export function LandingPage() {
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
             <Link to="/explore" className="hover:text-[#F7F7F2]">Explore</Link>
             <Link to="/concept/dropdown-menu" className="hover:text-[#F7F7F2]">Example lab</Link>
-            {!user && <Link to="/login" className="hover:text-[#F7F7F2]">Sign in</Link>}
-            {!user && <Link to="/register" className="hover:text-[#F7F7F2]">Create account</Link>}
+            {isGuest && accountsAvailable && <Link to="/login" className="hover:text-[#F7F7F2]">Sign in</Link>}
+            {isGuest && accountsAvailable && <Link to="/register" className="hover:text-[#F7F7F2]">Create account</Link>}
           </nav>
         </div>
       </footer>

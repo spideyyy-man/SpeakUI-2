@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertCircle, ArrowRight, Check, Eye, EyeOff, FastForward } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -26,7 +26,7 @@ function deriveModeFromPath(pathname: string, search: string): AuthMode {
 }
 
 export function AuthStudioPage({ initialMode }: { initialMode?: AuthMode }) {
-  const { user, loading: authLoading, login, register } = useAuth();
+  const { user, isGuest, accountsAvailable, loading: authLoading, login, register } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const reducedMotion = useSpeakMotionSafe(user?.preferences.reducedMotion);
@@ -101,8 +101,26 @@ export function AuthStudioPage({ initialMode }: { initialMode?: AuthMode }) {
     }
   };
 
-  if (!authLoading && user) {
+  if (!authLoading && user && !isGuest) {
     return <Navigate to={user.onboardingCompleted ? '/discover' : '/onboarding'} replace />;
+  }
+
+  if (!accountsAvailable) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-24 space-y-5">
+        <h1 className="font-display text-3xl font-bold">You don’t need an account here.</h1>
+        <p className="text-base text-[var(--text-secondary)]">
+          This site has no accounts. Every lesson is open, and what you learn is kept in this browser.
+        </p>
+        <Link
+          to="/discover"
+          className="inline-flex items-center gap-2.5 px-6 py-3.5 text-base font-semibold bg-[#101010] text-[#F7F7F2] hover:bg-[#F5E642] hover:text-[#101010] border-2 border-[#101010] transition-colors min-h-[48px]"
+        >
+          Start discovering
+          <ArrowRight className="w-4 h-4" />
+        </Link>
+      </div>
+    );
   }
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
@@ -762,6 +780,12 @@ export function AuthStudioPage({ initialMode }: { initialMode?: AuthMode }) {
                     {mode === 'register' ? 'Sign in ↔' : 'Create account ↔'}
                   </button>
                 </div>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  {mode === 'register' && 'Anything you learned in this browser moves to your new account. '}
+                  <Link to="/discover" className="underline underline-offset-4 hover:text-[var(--ink-primary)]">
+                    Keep learning without an account
+                  </Link>
+                </p>
               </div>
             )}
           </motion.section>

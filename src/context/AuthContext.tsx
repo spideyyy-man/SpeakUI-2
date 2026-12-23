@@ -1,13 +1,18 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { DomainSlug, ExperienceLevel, UserDTO, UserPreferences } from '@shared/types';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, guestStore, setGuestMode } from '@/lib/api';
 
 type SyncMessage =
   | { type: 'AUTH_CHANGED' }
   | { type: 'PROGRESS_UPDATED'; timestamp: number };
 
 interface AuthContextValue {
+  /** The signed-in person or the guest; null only while loading or when the server cannot be reached. */
   user: UserDTO | null;
+  /** Nobody is signed in: progress is kept in this browser (src/lib/guest.ts). */
+  isGuest: boolean;
+  /** False when the server runs without a database, so nobody can sign up or in. */
+  accountsAvailable: boolean;
   loading: boolean;
   lastProgressTick: number;
   pendingVerificationToken: string | null;
@@ -46,7 +51,9 @@ function applyDocumentPreferences(prefs?: UserPreferences | null) {
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<UserDTO | null>(null);
+  const [user, setUserState] = useState<UserDTO | null>(null);
+  const [accountsAvailable, setAccountsAvailable] = useState(true);
+  const isGuest = user?.id === 'guest';
   const [loading, setLoading] = useState(true);
   const [lastProgressTick, setLastProgressTick] = useState(0);
   const [pendingVerificationToken, setPendingVerificationToken] = useState<string | null>(null);
@@ -62,23 +69,52 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  /** Every change of person goes through here, so requests and the screen always agree on who is learning. */
+  const setUser = useCallback((next: UserDTO | null) => {
+    setGuestMode(next?.id === 'guest');
+    setUserState(next);
+  }, []);
+
+  const notifyProgressUpdated = useCallback(() => {
+    const ts = Date.now();
+    setLastProgressTick(ts);
+    broadcast({ type: 'PROGRESS_UPDATED', timestamp: ts });
+  }, [broadcast]);
+
+  const moveGuestProgress = useCallback(
+    (accountId: string) => {
+      guestStore()
+        .moveTo(accountId)
+        .then((moved) => moved && notifyProgressUpdated())
+        // Everything is still in this browser; the next page load tries again.
+        .catch((err: unknown) => console.warn('Guest progress not moved yet', err));
+    },
+    [notifyProgressUpdated]
+  );
+
   const refreshUser = useCallback(async () => {
     try {
-      const data = await apiFetch<{ user: UserDTO | null }>('/api/auth/me');
-      setUser(data.user);
-      applyDocumentPreferences(data.user?.preferences);
-      return data.user;
+      const data = await apiFetch<{ user: UserDTO | null; accounts?: boolean }>('/api/auth/me');
+      setAccountsAvailable(data.accounts !== false);
+      const next = data.user ?? guestStore().user();
+      setUser(next);
+      applyDocumentPreferences(next.preferences);
+      return next;
     } catch {
+      // Not a guest: with the server unreachable it is unknown whether this person has an account.
       setUser(null);
       return null;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [setUser]);
 
   useEffect(() => {
-    void refreshUser();
-  }, [refreshUser]);
+    void refreshUser().then((person) => {
+      // A move that was cut off after registering, finished on page load only so open tabs do not repeat it together.
+      if (person && guestStore().movingTo() === person.id) moveGuestProgress(person.id);
+    });
+  }, [refreshUser, moveGuestProgress]);
 
   useEffect(() => {
     if (typeof BroadcastChannel === 'undefined') return;
@@ -111,7 +147,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       broadcast({ type: 'AUTH_CHANGED' });
       return data.user;
     },
-    [broadcast]
+    [broadcast, setUser]
   );
 
   const register = useCallback(
@@ -128,19 +164,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setPendingVerificationToken(data.verificationPreviewToken);
       }
       applyDocumentPreferences(data.user.preferences);
+      moveGuestProgress(data.user.id);
       broadcast({ type: 'AUTH_CHANGED' });
       return data.user;
     },
-    [broadcast]
+    [broadcast, setUser, moveGuestProgress]
   );
 
   const logout = useCallback(async () => {
     await apiFetch('/api/auth/logout', { method: 'POST' });
-    setUser(null);
+    const next = guestStore().user();
+    setUser(next);
     setPendingVerificationToken(null);
-    applyDocumentPreferences({ theme: 'light', reducedMotion: false, timezone: 'UTC' });
+    applyDocumentPreferences(next.preferences);
     broadcast({ type: 'AUTH_CHANGED' });
-  }, [broadcast]);
+  }, [broadcast, setUser]);
 
   const completeOnboarding = useCallback(
     async (input: {
@@ -156,7 +194,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       broadcast({ type: 'AUTH_CHANGED' });
       return data.user;
     },
-    [broadcast]
+    [broadcast, setUser]
   );
 
   const updateProfile = useCallback(
@@ -175,7 +213,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       broadcast({ type: 'AUTH_CHANGED' });
       return data.user;
     },
-    [broadcast]
+    [broadcast, setUser]
   );
 
   const verifyEmail = useCallback(
@@ -189,19 +227,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       broadcast({ type: 'AUTH_CHANGED' });
       return data.user;
     },
-    [broadcast]
+    [broadcast, setUser]
   );
-
-  const notifyProgressUpdated = useCallback(() => {
-    const ts = Date.now();
-    setLastProgressTick(ts);
-    broadcast({ type: 'PROGRESS_UPDATED', timestamp: ts });
-  }, [broadcast]);
 
   return (
     <AuthContext.Provider
       value={{
         user,
+        isGuest,
+        accountsAvailable,
         loading,
         lastProgressTick,
         pendingVerificationToken,

@@ -2,7 +2,7 @@
   "framework": "vite",
   "regions": ["bom1"],
   "functions": {
-    "api/index.ts": { "includeFiles": "server/db/migrations/**" }
+    "api/index.ts": { "includeFiles": "server/{db/migrations,seed/concepts}/**" }
   },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api" },

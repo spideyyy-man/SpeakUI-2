@@ -44,8 +44,8 @@ test.describe('SpeakUI — Complete Product E2E, Visual, Responsive & Accessibil
     const focusedText = await page.evaluate(() => document.activeElement?.textContent?.trim() ?? '');
     expect(focusedText).toContain('Skip to main content');
 
-    // The landing offers both a sign-up path and an account-free way in
-    await expect(page.getByRole('link', { name: 'Start discovering' }).first()).toHaveAttribute('href', '/register');
+    // Both ways in from the landing work without an account
+    await expect(page.getByRole('link', { name: 'Start discovering' }).first()).toHaveAttribute('href', '/discover');
     await expect(page.getByRole('link', { name: 'Walk the exhibition' }).first()).toHaveAttribute('href', '/explore');
 
     await page.screenshot({ path: path.join(SHOTS_DIR, '01-landing-1440.png'), fullPage: false });

@@ -17,7 +17,7 @@
   - **Five-Family Motion Language:** `Drop`, `Shift`, `Reveal` (`clip-path`), `Follow` (pointer-responsive), and `Settle` (`cubic-bezier(0.23, 1, 0.32, 1)`), with full `prefers-reduced-motion` & in-app Reduced Motion support.
 - **Primary Routes:**
   - Public & Auth Studio: `/`, `/auth` (`/login`, `/register`, `/forgot-password`), `/concept/:slug` (alias `/concepts/:slug`)
-  - Authenticated Core Destinations: `/discover`, `/inventory`, `/calendar`, `/insights` (`/statistics` redirects to `/insights`)
+  - Core Destinations, open to guests too: `/discover`, `/inventory`, `/calendar`, `/insights` (`/statistics` redirects to `/insights`)
   - Secondary Account & Editorial Studio: `/onboarding`, `/settings`, `/settings/profile`, `/settings/preferences`, `/admin`
 - **Backend API:** Node.js + Express 5 + Zod boundary validation + `crypto.scrypt` password hashing + HTTP-only `SameSite=Lax` server-backed session cookies (with expired-token pruning & session revocation on password change) + bounded sliding-window rate limiting.
 - **Database:** Canonical PostgreSQL (`server/db/migrations/001_initial_schema.sql`) with `UUID` primary keys, `JSONB` playground & variation configs, `event_kind` (`discovery` vs. `status_correction`) activity tracking, foreign keys, indexes, and transaction-scoped Row-Level Security (`ENABLE ROW LEVEL SECURITY`).
@@ -47,10 +47,26 @@ npm run dev
 
 ---
 
+## Learning Without an Account
+
+Nobody has to sign up. A visitor who isn't signed in is a guest: their progress lives in their own browser (`src/lib/guest.ts`, localStorage), and every learning page works. Creating an account moves that progress into it, dated the day of the move. Signing in to an existing account leaves the browser's copy where it is and does not merge it.
+
+## Deploying to Vercel
+
+`vercel.json` sends `/api/*` to `api/index.ts`. A database is optional:
+
+- **Without `DATABASE_URL`:** the lessons are served read-only from the seed files (`server/catalogue.ts`) and everyone learns as a guest. Accounts and the admin studio are off (`503 ACCOUNTS_UNAVAILABLE`).
+- **With `DATABASE_URL`:** migrations and seeding run at the first request, and accounts work. Set `SESSION_SECRET` and `ADMIN_INITIAL_PASSWORD` too. If the database can't be reached, the API answers 503 and retries; it never falls back to guest mode, which would make saved progress look lost.
+
+`GET /api/health` reports which mode is running (`accounts: true` or `false`).
+
+---
+
 ## Environment Settings
 
 | Variable | Default | Use |
 |---|---|---|
+| `DATABASE_URL` | embedded PostgreSQL locally, none on Vercel | PostgreSQL connection string. |
 | `SESSION_SECRET` | local placeholder | Required when `NODE_ENV=production`. |
 | `ADMIN_INITIAL_PASSWORD` | local dev password, random in production | Set it to be able to sign in as admin in production. |
 | `HOST` | `127.0.0.1` | Set to `0.0.0.0` on a host that must accept outside connections. |

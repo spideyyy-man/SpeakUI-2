@@ -21,7 +21,8 @@ export function SettingsPage({
 }: {
   section?: 'all' | 'profile' | 'preferences';
 }) {
-  const { user, pendingVerificationToken, verifyEmail, updateProfile, refreshUser } = useAuth();
+  const { user, isGuest, accountsAvailable, pendingVerificationToken, verifyEmail, updateProfile, refreshUser } =
+    useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -143,7 +144,7 @@ export function SettingsPage({
     e.preventDefault();
     setDeleteError(null);
     if (deleteConfirm !== 'DELETE') {
-      setDeleteError('Type DELETE in uppercase to confirm permanent account removal.');
+      setDeleteError('Type DELETE in uppercase to confirm.');
       return;
     }
     try {
@@ -168,14 +169,24 @@ export function SettingsPage({
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-[var(--text-secondary)]">
             <span className="w-2.5 h-2.5 bg-[#F5E642] border border-[#101010]" />
-            <span>Account & Studio Preferences</span>
+            <span>{isGuest ? 'Studio Preferences' : 'Account & Studio Preferences'}</span>
           </div>
           <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight uppercase">
             Settings
           </h1>
           <p className="text-sm text-[var(--text-secondary)] max-w-xl">
-            Manage your identity, visual studio palette, motion comfort, timezone, portable data export, and account security.
+            {isGuest
+              ? 'Your progress and these settings are kept in this browser. Clearing its site data removes them, and other devices do not see them.'
+              : 'Manage your identity, visual studio palette, motion comfort, timezone, portable data export, and account security.'}
           </p>
+          {isGuest && accountsAvailable && (
+            <p className="text-sm">
+              <Link to="/register" className="font-semibold underline underline-offset-4">
+                Create an account
+              </Link>{' '}
+              to keep your progress on every device.
+            </p>
+          )}
         </div>
 
         <nav
@@ -217,26 +228,28 @@ export function SettingsPage({
               <h2 className="font-display text-lg font-bold uppercase tracking-tight">
                 01 / Studio Identity
               </h2>
-              <div className="inline-flex items-center gap-2 font-mono text-[11px]">
-                <span
-                  className={`px-2 py-0.5 border ${
-                    user?.emailVerified
-                      ? 'bg-[#F5E642] text-[#101010] border-[#101010] font-semibold'
-                      : 'bg-[var(--bg-canvas)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
-                  }`}
-                >
-                  {user?.emailVerified ? 'Verified Email' : 'Unverified Email'}
-                </span>
-                {!user?.emailVerified && (
-                  <button
-                    type="button"
-                    onClick={() => void handleVerifyNow()}
-                    className="px-2.5 py-0.5 bg-[#101010] text-[#F7F7F2] font-mono text-[11px] hover:bg-[#F5E642] hover:text-[#101010] border border-[#101010] transition-colors"
+              {!isGuest && (
+                <div className="inline-flex items-center gap-2 font-mono text-[11px]">
+                  <span
+                    className={`px-2 py-0.5 border ${
+                      user?.emailVerified
+                        ? 'bg-[#F5E642] text-[#101010] border-[#101010] font-semibold'
+                        : 'bg-[var(--bg-canvas)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
+                    }`}
                   >
-                    Verify email now
-                  </button>
-                )}
-              </div>
+                    {user?.emailVerified ? 'Verified Email' : 'Unverified Email'}
+                  </span>
+                  {!user?.emailVerified && (
+                    <button
+                      type="button"
+                      onClick={() => void handleVerifyNow()}
+                      className="px-2.5 py-0.5 bg-[#101010] text-[#F7F7F2] font-mono text-[11px] hover:bg-[#F5E642] hover:text-[#101010] border border-[#101010] transition-colors"
+                    >
+                      Verify email now
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -257,21 +270,23 @@ export function SettingsPage({
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="settings-email"
-                  className="block font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]"
-                >
-                  Account email
-                </label>
-                <input
-                  id="settings-email"
-                  type="email"
-                  readOnly
-                  value={user?.email ?? ''}
-                  className="w-full px-3.5 py-2.5 text-sm font-mono bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-subtle)] min-h-[44px] cursor-not-allowed"
-                />
-              </div>
+              {!isGuest && (
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="settings-email"
+                    className="block font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]"
+                  >
+                    Account email
+                  </label>
+                  <input
+                    id="settings-email"
+                    type="email"
+                    readOnly
+                    value={user?.email ?? ''}
+                    className="w-full px-3.5 py-2.5 text-sm font-mono bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-subtle)] min-h-[44px] cursor-not-allowed"
+                  />
+                </div>
+              )}
 
               <div className="space-y-1.5 sm:col-span-2">
                 <label
@@ -404,74 +419,76 @@ export function SettingsPage({
       {/* Account Security, Export & Deletion */}
       {showProfile && (
         <>
-          <form
-            onSubmit={handlePasswordChange}
-            className="border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 sm:p-8 space-y-5"
-          >
-            <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] pb-3">
-              <ShieldCheck className="w-4 h-4 text-[var(--text-primary)]" />
-              <h2 className="font-display text-lg font-bold uppercase tracking-tight">
-                Account Security
-              </h2>
-            </div>
+          {!isGuest && (
+            <form
+              onSubmit={handlePasswordChange}
+              className="border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 sm:p-8 space-y-5"
+            >
+              <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] pb-3">
+                <ShieldCheck className="w-4 h-4 text-[var(--text-primary)]" />
+                <h2 className="font-display text-lg font-bold uppercase tracking-tight">
+                  Account Security
+                </h2>
+              </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="cur-pw"
-                  className="block font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]"
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="cur-pw"
+                    className="block font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]"
+                  >
+                    Current password
+                  </label>
+                  <input
+                    id="cur-pw"
+                    type="password"
+                    required
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-sm bg-[var(--bg-canvas)] border border-[var(--border-strong)] min-h-[44px]"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="new-pw"
+                    className="block font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]"
+                  >
+                    New password (8+ characters)
+                  </label>
+                  <input
+                    id="new-pw"
+                    type="password"
+                    required
+                    minLength={8}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-sm bg-[var(--bg-canvas)] border border-[var(--border-strong)] min-h-[44px]"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div aria-live="polite" className="text-xs font-mono">
+                  {passwordMsg && (
+                    <span className="px-2.5 py-1 bg-[#F5E642] text-[#101010] border border-[#101010] font-semibold">
+                      {passwordMsg}
+                    </span>
+                  )}
+                  {passwordError && (
+                    <span className="text-[var(--danger-text)] font-semibold">{passwordError}</span>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wider bg-[var(--bg-canvas)] border border-[var(--border-strong)] hover:bg-[#F5E642] hover:text-[#101010] hover:border-[#101010] transition-colors min-h-[42px]"
                 >
-                  Current password
-                </label>
-                <input
-                  id="cur-pw"
-                  type="password"
-                  required
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[var(--bg-canvas)] border border-[var(--border-strong)] min-h-[44px]"
-                />
+                  Update password
+                </button>
               </div>
-
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="new-pw"
-                  className="block font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]"
-                >
-                  New password (8+ characters)
-                </label>
-                <input
-                  id="new-pw"
-                  type="password"
-                  required
-                  minLength={8}
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[var(--bg-canvas)] border border-[var(--border-strong)] min-h-[44px]"
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div aria-live="polite" className="text-xs font-mono">
-                {passwordMsg && (
-                  <span className="px-2.5 py-1 bg-[#F5E642] text-[#101010] border border-[#101010] font-semibold">
-                    {passwordMsg}
-                  </span>
-                )}
-                {passwordError && (
-                  <span className="text-[var(--danger-text)] font-semibold">{passwordError}</span>
-                )}
-              </div>
-
-              <button
-                type="submit"
-                className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wider bg-[var(--bg-canvas)] border border-[var(--border-strong)] hover:bg-[#F5E642] hover:text-[#101010] hover:border-[#101010] transition-colors min-h-[42px]"
-              >
-                Update password
-              </button>
-            </div>
-          </form>
+            </form>
+          )}
 
           <div className="border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
             <div className="space-y-1">
@@ -498,10 +515,13 @@ export function SettingsPage({
           >
             <div className="space-y-1">
               <h2 className="font-display text-lg font-bold uppercase tracking-tight text-[var(--danger-text)]">
-                Delete Account
+                {isGuest ? 'Clear This Browser' : 'Delete Account'}
               </h2>
               <p className="text-xs text-[var(--text-secondary)]">
-                Permanently deletes your account, sessions, saved design memory, and activity history. Type{' '}
+                {isGuest
+                  ? 'Permanently deletes your saved design memory, activity history and settings from this browser.'
+                  : 'Permanently deletes your account, sessions, saved design memory, and activity history.'}{' '}
+                Type{' '}
                 <code className="font-mono font-semibold text-[var(--text-primary)]">DELETE</code> to confirm.
               </p>
             </div>
@@ -509,7 +529,7 @@ export function SettingsPage({
             <div className="flex flex-col sm:flex-row gap-3">
               <input
                 type="text"
-                aria-label="Type DELETE to confirm account deletion"
+                aria-label={isGuest ? 'Type DELETE to confirm' : 'Type DELETE to confirm account deletion'}
                 value={deleteConfirm}
                 onChange={(e) => setDeleteConfirm(e.target.value)}
                 placeholder="Type DELETE"
@@ -520,7 +540,7 @@ export function SettingsPage({
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider bg-[var(--danger-surface)] text-[var(--danger-text)] border border-[var(--danger-border)] min-h-[44px]"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span>Permanently delete account</span>
+                <span>{isGuest ? 'Clear my progress' : 'Permanently delete account'}</span>
               </button>
             </div>
             {deleteError && (

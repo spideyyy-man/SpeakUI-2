@@ -1,7 +1,7 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import express, { type NextFunction, type Request, type Response } from 'express';
+import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 import cookieParser from 'cookie-parser';
 import { ZodError, z } from 'zod';
 import {
@@ -137,7 +137,53 @@ function createRateLimiter(maxRequests: number, windowMs: number) {
   };
 }
 
-export function createApp(db: DatabaseAdapter) {
+/** Centralized safe error handler */
+export function handleError(err: unknown, _req: Request, res: Response, _next: NextFunction): void {
+  if (err instanceof ZodError) {
+    res.status(400).json({
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: err.issues[0]?.message ?? 'Invalid request input.',
+        issues: err.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
+      },
+    });
+    return;
+  }
+
+  const statusObj = err as { statusCode?: number; code?: string; message?: string };
+  const statusCode =
+    typeof statusObj?.statusCode === 'number' && statusObj.statusCode >= 400
+      ? statusObj.statusCode
+      : 500;
+  const code = statusObj?.code ?? (statusCode === 500 ? 'INTERNAL_ERROR' : 'REQUEST_ERROR');
+  const message =
+    statusCode === 500
+      ? 'An unexpected server error occurred. Please try again.'
+      : statusObj?.message ?? 'Request could not be completed.';
+
+  if (statusCode === 500 && process.env.NODE_ENV !== 'test') {
+    console.error('[SpeakUI Error]', err);
+  }
+
+  res.status(statusCode).json({ error: { code, message } });
+}
+
+/** Where the public library is read from: the database, or the seed files when there is none (server/catalogue.ts). */
+export interface CatalogueSource {
+  listDomains: () => ReturnType<typeof listDomains>;
+  listPublishedConcepts: (
+    filters: Parameters<typeof listPublishedConcepts>[1]
+  ) => ReturnType<typeof listPublishedConcepts>;
+  explorePublishedConcepts: (
+    options: NonNullable<Parameters<typeof explorePublishedConcepts>[1]>
+  ) => ReturnType<typeof explorePublishedConcepts>;
+  getConceptDetailBySlug: (
+    slug: string,
+    options: Parameters<typeof getConceptDetailBySlug>[2]
+  ) => ReturnType<typeof getConceptDetailBySlug>;
+}
+
+export function createBaseApp() {
   const app = express();
 
   app.disable('x-powered-by');
@@ -151,6 +197,116 @@ export function createApp(db: DatabaseAdapter) {
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     next();
   });
+
+  return app;
+}
+
+export function addCatalogueRoutes(app: Express, source: CatalogueSource): void {
+  // ================= PUBLIC DOMAINS & CONCEPTS =================
+  app.get('/api/domains', async (_req, res, next) => {
+    try {
+      res.setHeader('Cache-Control', 'public, max-age=60');
+      const domains = await source.listDomains();
+      res.json({ domains });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get('/api/concepts', async (req, res, next) => {
+    try {
+      res.setHeader('Cache-Control', 'public, max-age=30');
+      const domainParam = typeof req.query.domain === 'string' ? req.query.domain : undefined;
+      const domainSlug = domainParam ? DomainSlugSchema.parse(domainParam) : undefined;
+      const limit =
+        req.query.limit !== undefined
+          ? z.coerce.number().int().min(1).max(100).parse(req.query.limit)
+          : 60;
+      const offset =
+        req.query.offset !== undefined
+          ? z.coerce.number().int().min(0).max(10000).parse(req.query.offset)
+          : 0;
+
+      const result = await source.listPublishedConcepts({ domainSlug, limit, offset });
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get('/api/explore', async (req, res, next) => {
+    try {
+      res.vary('Cookie'); // a copy cached before signing in lacks the person's progress
+      if (req.user) {
+        res.setHeader('Cache-Control', 'no-store, private');
+      } else {
+        res.setHeader('Cache-Control', 'public, max-age=30');
+      }
+
+      const search = typeof req.query.search === 'string' ? req.query.search : undefined;
+      const rawDomain = typeof req.query.domain === 'string' ? req.query.domain : 'all';
+      const domain = rawDomain === 'all' ? 'all' : DomainSlugSchema.parse(rawDomain);
+      const rawDifficulty =
+        typeof req.query.difficulty === 'string' ? req.query.difficulty : 'all';
+      const difficulty =
+        rawDifficulty === 'all' ? 'all' : DifficultySchema.parse(rawDifficulty);
+      const rawStatus = typeof req.query.status === 'string' ? req.query.status : 'all';
+      const status = ExploreStatusFilterSchema.parse(rawStatus);
+      const rawSort = typeof req.query.sort === 'string' ? req.query.sort : 'featured';
+      const sort = ExploreSortSchema.parse(rawSort);
+      const page =
+        req.query.page !== undefined
+          ? z.coerce.number().int().min(1).max(10000).parse(req.query.page)
+          : 1;
+      const pageSize =
+        req.query.pageSize !== undefined
+          ? z.coerce.number().int().min(1).max(60).parse(req.query.pageSize)
+          : 18;
+
+      const payload = await source.explorePublishedConcepts({
+        userId: req.user?.id ?? null,
+        search,
+        domain,
+        difficulty,
+        status,
+        sort,
+        page,
+        pageSize,
+      });
+      res.json(payload);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get('/api/concepts/:slug', async (req, res, next) => {
+    try {
+      res.vary('Cookie'); // a copy cached before signing in lacks the person's progress
+      if (req.user) {
+        res.setHeader('Cache-Control', 'no-store, private');
+      } else {
+        res.setHeader('Cache-Control', 'public, max-age=30');
+      }
+      const slug = z.string().min(1).max(100).parse(req.params.slug);
+      const concept = await source.getConceptDetailBySlug(slug, {
+        userId: req.user?.id ?? null,
+        allowUnpublished: req.user?.role === 'admin',
+      });
+      if (!concept) {
+        res.status(404).json({
+          error: { code: 'NOT_FOUND', message: 'Concept not found or unpublished.' },
+        });
+        return;
+      }
+      res.json({ concept });
+    } catch (err) {
+      next(err);
+    }
+  });
+}
+
+export function createApp(db: DatabaseAdapter) {
+  const app = createBaseApp();
 
   // Attach authenticated user if session exists
   app.use(async (req, _res, next) => {
@@ -198,7 +354,7 @@ export function createApp(db: DatabaseAdapter) {
   app.get('/api/health', async (_req, res, next) => {
     try {
       await db.query('SELECT 1 AS ok');
-      res.json({ status: 'ok', timestamp: new Date().toISOString() });
+      res.json({ status: 'ok', accounts: true, timestamp: new Date().toISOString() });
     } catch (err) {
       next(err);
     }
@@ -246,7 +402,7 @@ export function createApp(db: DatabaseAdapter) {
 
   app.get('/api/auth/me', (req, res) => {
     res.setHeader('Cache-Control', 'no-store, private');
-    res.json({ user: req.user ?? null });
+    res.json({ user: req.user ?? null, accounts: true });
   });
 
   app.post('/api/auth/onboarding', requireAuth, async (req, res, next) => {
@@ -353,104 +509,11 @@ export function createApp(db: DatabaseAdapter) {
     }
   });
 
-  // ================= PUBLIC DOMAINS & CONCEPTS =================
-  app.get('/api/domains', async (_req, res, next) => {
-    try {
-      res.setHeader('Cache-Control', 'public, max-age=60');
-      const domains = await listDomains(db);
-      res.json({ domains });
-    } catch (err) {
-      next(err);
-    }
-  });
-
-  app.get('/api/concepts', async (req, res, next) => {
-    try {
-      res.setHeader('Cache-Control', 'public, max-age=30');
-      const domainParam = typeof req.query.domain === 'string' ? req.query.domain : undefined;
-      const domainSlug = domainParam ? DomainSlugSchema.parse(domainParam) : undefined;
-      const limit =
-        req.query.limit !== undefined
-          ? z.coerce.number().int().min(1).max(100).parse(req.query.limit)
-          : 60;
-      const offset =
-        req.query.offset !== undefined
-          ? z.coerce.number().int().min(0).max(10000).parse(req.query.offset)
-          : 0;
-
-      const result = await listPublishedConcepts(db, { domainSlug, limit, offset });
-      res.json(result);
-    } catch (err) {
-      next(err);
-    }
-  });
-
-  app.get('/api/explore', async (req, res, next) => {
-    try {
-      if (req.user) {
-        res.setHeader('Cache-Control', 'no-store, private');
-      } else {
-        res.setHeader('Cache-Control', 'public, max-age=30');
-      }
-
-      const search = typeof req.query.search === 'string' ? req.query.search : undefined;
-      const rawDomain = typeof req.query.domain === 'string' ? req.query.domain : 'all';
-      const domain = rawDomain === 'all' ? 'all' : DomainSlugSchema.parse(rawDomain);
-      const rawDifficulty =
-        typeof req.query.difficulty === 'string' ? req.query.difficulty : 'all';
-      const difficulty =
-        rawDifficulty === 'all' ? 'all' : DifficultySchema.parse(rawDifficulty);
-      const rawStatus = typeof req.query.status === 'string' ? req.query.status : 'all';
-      const status = ExploreStatusFilterSchema.parse(rawStatus);
-      const rawSort = typeof req.query.sort === 'string' ? req.query.sort : 'featured';
-      const sort = ExploreSortSchema.parse(rawSort);
-      const page =
-        req.query.page !== undefined
-          ? z.coerce.number().int().min(1).max(10000).parse(req.query.page)
-          : 1;
-      const pageSize =
-        req.query.pageSize !== undefined
-          ? z.coerce.number().int().min(1).max(60).parse(req.query.pageSize)
-          : 18;
-
-      const payload = await explorePublishedConcepts(db, {
-        userId: req.user?.id ?? null,
-        search,
-        domain,
-        difficulty,
-        status,
-        sort,
-        page,
-        pageSize,
-      });
-      res.json(payload);
-    } catch (err) {
-      next(err);
-    }
-  });
-
-  app.get('/api/concepts/:slug', async (req, res, next) => {
-    try {
-      if (req.user) {
-        res.setHeader('Cache-Control', 'no-store, private');
-      } else {
-        res.setHeader('Cache-Control', 'public, max-age=30');
-      }
-      const slug = z.string().min(1).max(100).parse(req.params.slug);
-      const concept = await getConceptDetailBySlug(db, slug, {
-        userId: req.user?.id ?? null,
-        allowUnpublished: req.user?.role === 'admin',
-      });
-      if (!concept) {
-        res.status(404).json({
-          error: { code: 'NOT_FOUND', message: 'Concept not found or unpublished.' },
-        });
-        return;
-      }
-      res.json({ concept });
-    } catch (err) {
-      next(err);
-    }
+  addCatalogueRoutes(app, {
+    listDomains: () => listDomains(db),
+    listPublishedConcepts: (filters) => listPublishedConcepts(db, filters),
+    explorePublishedConcepts: (options) => explorePublishedConcepts(db, options),
+    getConceptDetailBySlug: (slug, options) => getConceptDetailBySlug(db, slug, options),
   });
 
   // ================= DISCOVERY ENGINE =================
@@ -730,36 +793,7 @@ export function createApp(db: DatabaseAdapter) {
     });
   }
 
-  // Centralized safe error handler
-  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-    if (err instanceof ZodError) {
-      res.status(400).json({
-        error: {
-          code: 'VALIDATION_ERROR',
-          message: err.issues[0]?.message ?? 'Invalid request input.',
-          issues: err.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
-        },
-      });
-      return;
-    }
-
-    const statusObj = err as { statusCode?: number; code?: string; message?: string };
-    const statusCode =
-      typeof statusObj?.statusCode === 'number' && statusObj.statusCode >= 400
-        ? statusObj.statusCode
-        : 500;
-    const code = statusObj?.code ?? (statusCode === 500 ? 'INTERNAL_ERROR' : 'REQUEST_ERROR');
-    const message =
-      statusCode === 500
-        ? 'An unexpected server error occurred. Please try again.'
-        : statusObj?.message ?? 'Request could not be completed.';
-
-    if (statusCode === 500 && process.env.NODE_ENV !== 'test') {
-      console.error('[SpeakUI Error]', err);
-    }
-
-    res.status(statusCode).json({ error: { code, message } });
-  });
+  app.use(handleError);
 
   return app;
 }
