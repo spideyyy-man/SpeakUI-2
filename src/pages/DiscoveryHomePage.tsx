@@ -16,13 +16,22 @@ import { apiFetch, getBrowserTimezone } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { ConceptRenderer } from '@/components/playground/ConceptRenderer';
 import { FocusLab } from '@/components/playground/FocusLab';
+import { CodeSection } from '@/components/learn/CodeSection';
 import { LearningJourney } from '@/components/learn/LearningJourney';
 import { StageFrame } from '@/components/learn/StageFrame';
-import { getLesson } from '@/lessons';
+import { loadLesson } from '@/lessons';
+import { ReloadNotice } from '@/components/layout/ChunkBoundary';
+import { useLesson } from '@/lib/useLesson';
 import { MOTION_EASE, MOTION_TOKENS, useSpeakMotionSafe } from '@/lib/motion';
 
 function makeIdempotencyKey(conceptId: string): string {
   return `disc-${conceptId}-${Math.random().toString(36).slice(2, 10)}-${Date.now()}`;
+}
+
+/** Brings the lesson before the page changes, so it never shows an empty stage. A failure is reported by useLesson. */
+async function withLesson(data: DiscoveryPayloadDTO): Promise<DiscoveryPayloadDTO> {
+  if (data.concept) await loadLesson(data.concept.slug).catch(() => null);
+  return data;
 }
 
 type ProgressSummary = DiscoveryPayloadDTO['progressSummary'];
@@ -85,12 +94,13 @@ export function DiscoveryHomePage() {
   const location = useLocation();
   const navigate = useNavigate();
   const [playVariation, setPlayVariation] = useState('');
+  const [namedSlug, setNamedSlug] = useState<string | null>(null);
 
   const loadDiscovery = useCallback(async () => {
     setError(null);
     try {
       const tz = encodeURIComponent(user?.preferences.timezone || getBrowserTimezone());
-      const res = await apiFetch<DiscoveryPayloadDTO>(`/api/discovery/current?timezone=${tz}`);
+      const res = await withLesson(await apiFetch<DiscoveryPayloadDTO>(`/api/discovery/current?timezone=${tz}`));
       setData(res);
       if (res.concept) {
         idemKeyRef.current = makeIdempotencyKey(res.concept.id);
@@ -127,6 +137,8 @@ export function DiscoveryHomePage() {
           idempotencyKey: idemKeyRef.current || makeIdempotencyKey(activeConcept.id),
         }),
       });
+
+      await withLesson(res.nextDiscovery);
 
       // Only confirm and move on AFTER the server has persisted the acknowledgement
       setFeedbackNote(
@@ -194,7 +206,7 @@ export function DiscoveryHomePage() {
   const concept = data?.concept ?? null;
   const discoveryNumber = (summary?.totalAcknowledged ?? 0) + 1;
   const playing = Boolean(concept && searchParams.get('play') === concept.slug);
-  const lesson = concept ? getLesson(concept.slug) : null;
+  const lesson = useLesson(concept?.slug);
 
   // Motion: the user's words arrive first, the arrow draws, then the term drops in.
   const enter = (delay: number, from: Record<string, number | string>) =>
@@ -270,7 +282,7 @@ export function DiscoveryHomePage() {
         </div>
       )}
 
-      {loading ? (
+      {loading || (concept && lesson === undefined) ? (
         <StageSkeleton />
       ) : !data ? (
         /* The discovery could not be loaded: say so, never pretend the archive is finished */
@@ -293,6 +305,8 @@ export function DiscoveryHomePage() {
             Try again
           </button>
         </div>
+      ) : lesson === 'failed' ? (
+        <ReloadNotice what="Today’s word" />
       ) : data.completedAll || !concept ? (
         <div className="max-w-5xl mx-auto px-4 sm:px-8 py-16 sm:py-28 flex-1 space-y-8">
           <h1
@@ -311,6 +325,12 @@ export function DiscoveryHomePage() {
               className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#101010] text-[#F7F7F2] font-semibold min-h-[52px]"
             >
               Open your lexicon
+            </Link>
+            <Link
+              to="/practice"
+              className="inline-flex items-center gap-2 px-6 py-3.5 border-2 border-[#101010] font-semibold min-h-[52px] hover:bg-[#101010] hover:text-[#F5E642] transition-colors"
+            >
+              Say them back
             </Link>
             <Link
               to="/explore"
@@ -350,6 +370,7 @@ export function DiscoveryHomePage() {
           </AnimatePresence>
 
           {lesson ? (
+            <>
             <LearningJourney
               key={concept.id}
               concept={concept}
@@ -359,7 +380,10 @@ export function DiscoveryHomePage() {
               submitting={submittingAction}
               error={error}
               onFreePlay={() => openPlay('')}
+              onNamed={() => setNamedSlug(concept.slug)}
             />
+            <CodeSection key={concept.slug} slug={concept.slug} title={concept.title} named={namedSlug === concept.slug} />
+            </>
           ) : (
           <>
           <AnimatePresence mode="wait">
@@ -543,6 +567,12 @@ export function DiscoveryHomePage() {
                   See all {summary?.totalPublished ?? ''} in the exhibition
                   <ArrowUpRight className="w-4 h-4" />
                 </Link>
+                <p className="m-0 text-sm">
+                  Rather follow a line?{' '}
+                  <Link to="/paths" className="font-semibold underline underline-offset-4 decoration-[#F5E642]">
+                    Choose a path
+                  </Link>
+                </p>
               </div>
 
               {concept.vocabulary.length > 0 && (

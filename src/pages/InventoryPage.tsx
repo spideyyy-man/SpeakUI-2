@@ -18,7 +18,7 @@ import { useAuth } from '@/context/AuthContext';
 import { SpeakUILoader } from '@/components/brand/SpeakUIMark';
 import { LessonPlate } from '@/components/learn/LessonPlate';
 import { SpecimenPreviewThumbnail } from '@/components/playground/SpecimenCanvas';
-import { getLesson } from '@/lessons';
+import { hasLesson } from '@/lessons';
 import { MOTION_EASE, MOTION_TOKENS, useSpeakMotionSafe } from '@/lib/motion';
 import { KineticText } from '@/components/motion/KineticText';
 
@@ -194,7 +194,7 @@ function SpecimenDrawer({
   const { concept, inventoryMeta } = detail;
   const firstVariation = concept.variations[0];
   // A concept whose demo is its lesson has no playground specimen to show.
-  const lesson = concept.playground.configuration.specimen === 'lesson' ? getLesson(concept.slug) : null;
+  const lessonIsDemo = concept.playground.configuration.specimen === 'lesson' && hasLesson(concept.slug);
   const previewProps = {
     ...concept.playground.configuration,
     ...concept.playground.defaultProperties,
@@ -204,8 +204,8 @@ function SpecimenDrawer({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 pt-2 pb-8">
       <figure className="m-0 lg:col-span-7 border border-[var(--border-strong)]">
-        {lesson ? (
-          <LessonPlate lesson={lesson} title={concept.title} still={reducedMotion} className="h-full min-h-[260px] sm:min-h-[320px]" />
+        {lessonIsDemo ? (
+          <LessonPlate slug={concept.slug} title={concept.title} still={reducedMotion} className="h-full min-h-[260px] sm:min-h-[320px]" />
         ) : (
           <SpecimenPreviewThumbnail
             rendererType={firstVariation?.rendererType ?? concept.playground.rendererType}

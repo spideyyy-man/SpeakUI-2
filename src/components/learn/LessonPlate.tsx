@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { ThumbnailErrorBoundary } from '@/components/playground/SpecimenCanvas';
-import type { Lesson } from '@/lessons/types';
+import type { ExploreConceptItemDTO } from '@shared/types';
+import { SpecimenPreviewThumbnail, ThumbnailErrorBoundary } from '@/components/playground/SpecimenCanvas';
+import { hasLesson } from '@/lessons';
+import { useLesson } from '@/lib/useLesson';
 
 const noop = () => {};
 /** The size a lesson's stage is laid out at (its desktop stage) before it is shrunk to fit inside the plate. */
 const SCENE = { w: 760, h: 560 };
 
 /** The lesson's opening scene, shrunk onto the plate: the same specimen the concept opens with, untouchable. */
-export function LessonPlate({ lesson, className, title, still }: { lesson: Lesson; className: string; title: string; still: boolean }) {
+export function LessonPlate({ slug, className, title, still }: { slug: string; className: string; title: string; still: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
 
-  // Lay the scene out only once the plate nears the screen, then keep it fitted to the plate's size.
+  // Fetch the lesson and lay its scene out only once the plate nears the screen, then keep it fitted to the plate's size.
   useEffect(() => {
     const el = host.current;
     if (!el) return;
@@ -35,7 +37,7 @@ export function LessonPlate({ lesson, className, title, still }: { lesson: Lesso
   }, []);
 
   const scale = box ? Math.min(box.w / SCENE.w, box.h / SCENE.h) : 0;
-  const Stage = lesson.Stage;
+  const lesson = useLesson(box ? slug : undefined);
   return (
     <div
       ref={host}
@@ -43,7 +45,10 @@ export function LessonPlate({ lesson, className, title, still }: { lesson: Lesso
       inert
       className={`relative w-full overflow-hidden bg-[#101010] text-[#F7F7F2] pointer-events-none select-none ${className}`}
     >
-      {box && scale > 0 && (
+      {lesson === 'failed' && (
+        <span className="absolute inset-0 flex items-center justify-center p-4 text-center font-display text-xl font-bold">{title}</span>
+      )}
+      {lesson && lesson !== 'failed' && box && scale > 0 && (
         <div
           className="absolute flex items-center justify-center px-10 py-12"
           style={{
@@ -56,10 +61,31 @@ export function LessonPlate({ lesson, className, title, still }: { lesson: Lesso
           }}
         >
           <ThumbnailErrorBoundary fallbackLabel={title}>
-            <Stage beat={lesson.beats[0]?.id ?? ''} done={noop} showMe={0} reducedMotion={still} />
+            <lesson.Stage beat={lesson.beats[0]?.id ?? ''} done={noop} showMe={0} reducedMotion={still} />
           </ThumbnailErrorBoundary>
         </div>
       )}
     </div>
+  );
+}
+
+/** A concept's live specimen, untouchable: its lesson's scene, or its playground's when it has no lesson. */
+export function SpecimenPlate({
+  concept,
+  className,
+  still,
+}: {
+  concept: Pick<ExploreConceptItemDTO, 'slug' | 'title' | 'preview'>;
+  className: string;
+  still: boolean;
+}) {
+  if (hasLesson(concept.slug)) return <LessonPlate slug={concept.slug} title={concept.title} className={className} still={still} />;
+  return (
+    <SpecimenPreviewThumbnail
+      rendererType={concept.preview.rendererType}
+      props={concept.preview.props}
+      title={concept.title}
+      heightClass={className}
+    />
   );
 }

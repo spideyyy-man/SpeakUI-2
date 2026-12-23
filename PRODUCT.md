@@ -14,7 +14,9 @@ Developers, vibe coders, students, founders, and builders using AI coding agents
 ## Core Destinations
 1. **Discover** (`/discover`) — Today's editorial discovery spread & live interactive specimen.
 2. **Explore** (`/explore`) — Every published concept as a browsable exhibition with plain-language search and stacked filters. Read-only: browsing never changes Discover or progress.
-3. **Inventory** (`/inventory`) — *"Your growing collection of design knowledge."*
-4. **Calendar** (`/calendar`) — Visual activity journal without streak pressure or missed-day penalties.
-5. **Insights** (`/insights`) — Editorial report of actual exploration across the four domains.
-6. **Account & Settings** (`/settings`, `/settings/profile`, `/settings/preferences`) — Quiet, clear profile, motion/theme/timezone preferences, data export, and security.
+3. **Practice** (`/practice`) — Six short lines to say back: a plain description or definition, four terms to choose from. Learned words come first and missed ones return sooner. No streaks, no scores to keep up, nothing lost by staying away. Results stay in this browser.
+4. **Paths** (`/paths`) — Ten curated orders through the lessons, each stop saying why it comes next, with the person's own progress.
+5. **Inventory** (`/inventory`) — *"Your growing collection of design knowledge."*
+6. **Calendar** (`/calendar`) — Visual activity journal without streak pressure or missed-day penalties.
+7. **Insights** (`/insights`) — Editorial report of actual exploration across the four domains.
+8. **Account & Settings** (`/settings`, `/settings/profile`, `/settings/preferences`) — Quiet, clear profile, motion/theme/timezone preferences, data export, and security.

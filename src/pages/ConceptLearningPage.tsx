@@ -11,9 +11,12 @@ import {
 } from '@/components/playground/ConceptRenderer';
 import { SpeakUILoader } from '@/components/brand/SpeakUIMark';
 import { composeAiPrompt } from '@/lib/conceptLabIntelligence';
+import { CodeSection } from '@/components/learn/CodeSection';
 import { LearningJourney } from '@/components/learn/LearningJourney';
 import { FocusLab } from '@/components/playground/FocusLab';
-import { getLesson } from '@/lessons';
+import { ReloadNotice } from '@/components/layout/ChunkBoundary';
+import { useLesson } from '@/lib/useLesson';
+import { useTitle } from '@/lib/useTitle';
 import { MOTION_TOKENS, useSpeakMotionSafe } from '@/lib/motion';
 import { KineticText } from '@/components/motion/KineticText';
 
@@ -30,7 +33,7 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
   const { slug } = useParams<{ slug: string }>();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { user, notifyProgressUpdated } = useAuth();
+  const { user, isGuest, notifyProgressUpdated } = useAuth();
   const reducedMotion = useSpeakMotionSafe(user?.preferences.reducedMotion);
 
   const origin = searchParams.get('from');
@@ -45,6 +48,9 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
   const [copiedCue, setCopiedCue] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [freePlay, setFreePlay] = useState(false);
+  const [named, setNamed] = useState(false);
+  // Asked for by address, so the lesson and its text arrive together instead of one after the other.
+  const lesson = useLesson(concept && !loading ? concept.slug : slug);
   const [liveLabState, setLiveLabState] = useState<ConceptRendererLiveState>({
     activeVariationTitle: null,
     effectiveProps: {},
@@ -55,6 +61,7 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
     setLoading(true);
     setError(null);
     setStatusMessage(null);
+    setNamed(false);
 
     if (fromInventory) {
       void apiFetch<{ concept: ConceptDetailDTO; inventoryMeta: InventoryMeta }>(
@@ -108,8 +115,9 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
 
   const handleAcknowledge = async (action: ProgressStatus) => {
     if (!concept) return;
+    // A visitor without an account is a guest; nobody at all means the server could not be reached.
     if (!user) {
-      navigate('/register');
+      setStatusMessage('SpeakUI can’t be reached right now, so nothing was saved. Reload the page and try again.');
       return;
     }
     setSaving(action);
@@ -125,8 +133,8 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
       });
       notifyProgressUpdated();
 
-      if (fromExplore) {
-        // Keep the user inside the laboratory when exploring freely — show confirmed provenance in place
+      if (fromExplore || origin === 'path' || origin === 'practice') {
+        // Someone who came from a list goes back to it when they like: show confirmed provenance in place
         const nowIso = new Date().toISOString();
         setInventoryMeta({
           status: action,
@@ -187,6 +195,10 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
 
   const backHref = fromInventory
     ? '/inventory'
+    : origin === 'practice'
+      ? '/practice'
+    : origin === 'path'
+      ? `/paths/${encodeURIComponent(searchParams.get('path') ?? '')}`
     : fromExplore
       ? '/explore'
       : fromDiscover
@@ -197,6 +209,10 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
 
   const backLabel = fromInventory
     ? 'Back to Design Memory'
+    : origin === 'practice'
+      ? 'Back to practice'
+    : origin === 'path'
+      ? 'Back to the path'
     : fromExplore
       ? 'Back to Exhibition'
       : fromDiscover
@@ -205,7 +221,10 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
           ? 'Back to Discovery'
           : 'Back to SpeakUI';
 
-  if (loading) {
+  // The tab says no more than the page does: a lesson keeps its name back until the learner has earned it.
+  useTitle(loading ? undefined : !concept ? 'Not found' : lesson && !named && !inventoryMeta ? 'A lesson' : concept.title);
+
+  if (loading || (!error && lesson === undefined)) {
     return <SpeakUILoader label="Initializing design laboratory…" />;
   }
 
@@ -226,6 +245,8 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
       </div>
     );
   }
+
+  if (lesson === 'failed') return <ReloadNotice what="This lesson" />;
 
   const fmtFiled = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   const titleBlock: Array<[string, string]> = [
@@ -297,7 +318,6 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
   );
 
   // Concepts with a hand-built lesson are taught by it; the rest keep the bench below.
-  const lesson = getLesson(concept.slug);
   if (lesson) {
     return (
       <div className="min-h-screen text-[var(--ink-primary)]">
@@ -313,7 +333,9 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
           submitting={saving}
           error={inventoryMeta ? null : statusMessage}
           onFreePlay={() => setFreePlay(true)}
+          onNamed={() => setNamed(true)}
         />
+        <CodeSection key={concept.slug} slug={concept.slug} title={concept.title} named={named || Boolean(inventoryMeta)} />
         <AnimatePresence>
           {freePlay && <FocusLab concept={concept} reducedMotion={reducedMotion} onClose={() => setFreePlay(false)} />}
         </AnimatePresence>
@@ -471,13 +493,17 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
           <div className="pt-8 border-t-2 border-[var(--border-strong)] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-5">
             <div className="space-y-1">
               <h2 className="font-display text-2xl font-bold">
-                {user ? 'Add this concept to your design memory' : 'Start building your personal design vocabulary'}
+                Add this concept to your design memory
               </h2>
               <p className="m-0 text-sm text-[var(--text-secondary)] max-w-[60ch]">
-                {user
-                  ? 'Exploring never changes your history on its own. Record it only when you choose to.'
-                  : 'Create a free SpeakUI pass to collect discoveries and revisit every lab.'}
+                Exploring never changes your history on its own. Record it only when you choose to.
+                {isGuest && ' It is kept in this browser.'}
               </p>
+              {statusMessage && (
+                <p role="alert" className="m-0 text-sm font-semibold">
+                  {statusMessage}
+                </p>
+              )}
             </div>
             <div className="flex flex-col sm:flex-row gap-3 shrink-0">
               <button
@@ -496,12 +522,13 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold bg-[#101010] text-[#F7F7F2] hover:bg-[#F5E642] hover:text-[#101010] border-2 border-[#101010] transition-colors min-h-[48px]"
               >
                 <Check className="w-4 h-4" />
-                <span>{user ? 'Learned it' : 'Sign up & save'}</span>
+                <span>Learned it</span>
               </button>
             </div>
           </div>
         )}
       </div>
+      <CodeSection key={concept.slug} slug={concept.slug} title={concept.title} named />
     </div>
   );
 }

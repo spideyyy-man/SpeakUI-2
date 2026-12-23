@@ -1,0 +1,156 @@
+export interface LearningPath {
+  id: string;
+  title: string;
+  promise: string;
+  stops: Array<{ slug: string; why: string }>;
+}
+
+/** Curated orders through the catalogue. Each stop says why it comes where it does. */
+export const PATHS: LearningPath[] = [
+  {
+    id: 'forms',
+    title: 'Forms people finish',
+    promise: 'Ask for less, help sooner, and lose nobody on the way to the button.',
+    stops: [
+      { slug: 'text-search-input', why: 'Start with the field itself, because every form is mostly this.' },
+      { slug: 'toggle-checkbox-radio', why: 'Next, learn when tapping a choice beats typing an answer.' },
+      { slug: 'date-picker', why: 'Dates are the answer people mistype most, so they get their own control.' },
+      { slug: 'form-validation', why: 'With the fields in place, decide when and how to say something is wrong.' },
+      { slug: 'password-field', why: 'Now use that timing on the hardest field: rules people must meet but cannot see.' },
+      { slug: 'one-time-code', why: 'The code usually follows the password, and it should take one paste.' },
+      { slug: 'progress-stepper', why: 'When it is still too long for one screen, split it and show how much is left.' },
+      { slug: 'autosave-indicator', why: 'Finish by promising that leaving halfway loses nothing.' },
+    ],
+  },
+  {
+    id: 'motion',
+    title: 'Motion that explains',
+    promise: 'Movement that shows what changed and where it went, and never makes anyone wait.',
+    stops: [
+      { slug: 'hover-transitions', why: 'The smallest movement there is: one thing answers the pointer.' },
+      { slug: 'easing-curves', why: 'Then learn why the same movement can feel sharp or sluggish.' },
+      { slug: 'micro-interactions', why: 'Put both to work confirming that a press did something.' },
+      { slug: 'staggered-animation', why: 'Go from one thing moving to several, in an order the eye can follow.' },
+      { slug: 'spring-physics', why: 'Swap fixed timing for weight, so a movement can be interrupted.' },
+      { slug: 'shared-layout-morph', why: 'Now let one element travel, so people see it is still the same thing.' },
+      { slug: 'page-view-transitions', why: 'Stretch that idea across a whole change of page.' },
+      { slug: 'scroll-triggered-reveal', why: 'Last, hand the timing to the reader’s own scrolling, sparingly.' },
+    ],
+  },
+  {
+    id: 'landing-page',
+    title: 'Ship a landing page',
+    promise: 'Top to bottom, the parts of a page that explains one thing and asks for one action.',
+    stops: [
+      { slug: 'visual-hierarchy', why: 'Decide what is read first before you draw anything.' },
+      { slug: 'hero-section', why: 'Spend that order on the first screen: what it is and who it is for.' },
+      { slug: 'interactive-button', why: 'The first screen needs one obvious thing to press.' },
+      { slug: 'navigation-bar', why: 'Add a way around, kept quieter than the button.' },
+      { slug: 'before-after', why: 'Below the first screen, show the difference instead of claiming it.' },
+      { slug: 'testimonials', why: 'Then let somebody else say it worked.' },
+      { slug: 'pricing-table', why: 'Convinced readers want the price, side by side and easy to compare.' },
+      { slug: 'accordion-disclosure', why: 'Price raises questions, so answer them without burying the page.' },
+      { slug: 'site-footer', why: 'Close with everything people scroll to the bottom to find.' },
+    ],
+  },
+  {
+    id: 'accessible',
+    title: 'Accessible by default',
+    promise: 'Build so that it works with a keyboard, a screen reader, low vision or one tired hand.',
+    stops: [
+      { slug: 'color-contrast-legibility', why: 'If the words cannot be read, nothing after this matters.' },
+      { slug: 'borders-hairlines', why: 'Edges and focus rings show where you are when there is no pointer.' },
+      { slug: 'skip-link', why: 'The first thing a keyboard reaches should be a way past the menu.' },
+      { slug: 'modal-dialog', why: 'Now something that opens on top, which has to be announced and closed.' },
+      { slug: 'focus-trap', why: 'While it is open the keyboard has to stay in it, and return afterwards.' },
+      { slug: 'popover-tooltip', why: 'Lighter layers need the same care, because hover alone excludes people.' },
+      { slug: 'form-validation', why: 'Errors must be said in words and tied to their field, not only turned red.' },
+      { slug: 'alert-banner', why: 'End with messages that reach people who are looking elsewhere, or not looking.' },
+    ],
+  },
+  {
+    id: 'dashboards',
+    title: 'Dashboards',
+    promise: 'Turn a wall of numbers into an answer someone can act on.',
+    stops: [
+      { slug: 'stat-cards', why: 'Begin with the few numbers people open the page for.' },
+      { slug: 'tabular-figures', why: 'Make digits line up before you put more of them on screen.' },
+      { slug: 'sparkline', why: 'Give each number a direction without giving it a whole chart.' },
+      { slug: 'data-chart', why: 'When the shape is the point, let one chart tell it.' },
+      { slug: 'data-table', why: 'Charts raise questions that only the rows can answer.' },
+      { slug: 'filter-panel', why: 'Rows pile up, so let people narrow them.' },
+      { slug: 'content-density-balance', why: 'Now that it is all there, tune how tightly it is packed.' },
+      { slug: 'skeleton-empty-state', why: 'Finish with the day there is no data yet, which is everyone’s first day.' },
+    ],
+  },
+  {
+    id: 'layout',
+    title: 'Layout that holds together',
+    promise: 'Why some screens look settled and others look spilled, one rule at a time.',
+    stops: [
+      { slug: 'spacing-scale-rhythm', why: 'Pick a small set of gaps first; every later decision uses them.' },
+      { slug: 'proximity-grouping', why: 'Use those gaps to say what belongs together.' },
+      { slug: 'alignment-grid-edges', why: 'Then give the groups shared edges to stand on.' },
+      { slug: 'whitespace-negative-space', why: 'With order in place, leave room around what matters.' },
+      { slug: 'typography-scale-hierarchy', why: 'Text fills most of the space, so give its sizes the same discipline.' },
+      { slug: 'flexbox-one-dimensional', why: 'Now build it: one row or one column at a time.' },
+      { slug: 'css-grid-systems', why: 'When rows and columns must agree, move up to a grid.' },
+      { slug: 'responsive-breakpoints', why: 'Last, let the whole arrangement change its mind on a narrow screen.' },
+    ],
+  },
+  {
+    id: 'navigation',
+    title: 'Finding the way around',
+    promise: 'Help people know where they are, what else there is, and how to get back.',
+    stops: [
+      { slug: 'navigation-bar', why: 'Start with the handful of places everyone needs.' },
+      { slug: 'dropdown-menu', why: 'When one of those places holds several, tuck them behind it.' },
+      { slug: 'sidebar-navigation', why: 'When there are too many for the top, give them the side.' },
+      { slug: 'tabs-segmented-control', why: 'Inside a page, switch views without going anywhere.' },
+      { slug: 'breadcrumbs-pagination', why: 'Deep pages need a trail back up.' },
+      { slug: 'table-of-contents', why: 'Long pages need a map of themselves.' },
+      { slug: 'mega-menu-command', why: 'Finally, let people who know what they want just type it.' },
+    ],
+  },
+  {
+    id: 'surfaces',
+    title: 'Depth without decoration',
+    promise: 'Shadows, edges and glass used to say what sits above what.',
+    stops: [
+      { slug: 'borders-hairlines', why: 'The quietest way to separate two things is a line.' },
+      { slug: 'drop-inner-shadows', why: 'A shadow separates them too, and adds height.' },
+      { slug: 'layering-elevation-depth', why: 'Turn single shadows into a system of levels.' },
+      { slug: 'opacity-transparency', why: 'Now let one level show through another.' },
+      { slug: 'backdrop-blur-glass', why: 'Blur what shows through, so words stay readable on top.' },
+      { slug: 'color-gradients', why: 'Add light to a surface without adding another object.' },
+      { slug: 'dark-mode', why: 'Then test it all in the dark, where shadows stop working.' },
+    ],
+  },
+  {
+    id: 'phones',
+    title: 'Made for thumbs',
+    promise: 'Patterns that suit one hand, a small screen and a moving bus.',
+    stops: [
+      { slug: 'safe-area', why: 'Learn which parts of the screen the phone keeps for itself.' },
+      { slug: 'bottom-sheet', why: 'Bring choices to the bottom, where the thumb already is.' },
+      { slug: 'floating-action-button', why: 'Keep the one main action in that same reach.' },
+      { slug: 'carousel', why: 'Save height by letting content move sideways.' },
+      { slug: 'swipe-actions', why: 'Use the same sideways movement to act on a row.' },
+      { slug: 'pull-to-refresh', why: 'Then the downward one, which people try before they are told.' },
+      { slug: 'sticky-buy-bar', why: 'End by keeping the decision in view however far they scroll.' },
+    ],
+  },
+  {
+    id: 'waiting',
+    title: 'While they wait',
+    promise: 'Slow moments happen. These make them honest, and shorter than they feel.',
+    stops: [
+      { slug: 'skeleton-loading-motion', why: 'First, show that something is happening and roughly what.' },
+      { slug: 'blur-placeholder', why: 'Pictures arrive last, so hold their place with a hint of them.' },
+      { slug: 'top-loading-bar', why: 'For a whole page, one thin line is enough.' },
+      { slug: 'optimistic-update', why: 'Better still, do not wait: show the result and check afterwards.' },
+      { slug: 'toast-notification', why: 'When the answer comes back later, say so without interrupting.' },
+      { slug: 'skeleton-empty-state', why: 'And when what arrives is nothing, make it a beginning.' },
+    ],
+  },
+];

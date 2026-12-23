@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { MotionConfig, motion } from 'framer-motion';
 import {
@@ -8,6 +8,9 @@ import {
   Compass,
   Grid2x2,
   LogOut,
+  MessageCircle,
+  MoreHorizontal,
+  Route,
   Search,
   Settings,
   Shield,
@@ -15,15 +18,35 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { SpeakUIWordmark } from '@/components/brand/SpeakUIMark';
 import { MOTION_TOKENS, useSpeakMotionSafe } from '@/lib/motion';
+import { useTitle } from '@/lib/useTitle';
 import { WorldTransition } from '@/components/layout/WorldTransition';
 
 const PRIMARY_DESTINATIONS = [
   { to: '/discover', label: 'Discover', icon: Compass },
   { to: '/explore', label: 'Explore', icon: Grid2x2 },
+  { to: '/practice', label: 'Practice', icon: MessageCircle },
+  { to: '/paths', label: 'Paths', icon: Route },
   { to: '/inventory', label: 'Inventory', icon: BookMarked },
   { to: '/calendar', label: 'Calendar', icon: Calendar },
   { to: '/insights', label: 'Insights', icon: BarChart2 },
 ];
+// A phone has room for four and a way to the rest.
+const ON_BAR = ['/discover', '/explore', '/practice', '/inventory'];
+const BAR_ITEMS = PRIMARY_DESTINATIONS.filter((d) => ON_BAR.includes(d.to));
+const MORE_ITEMS = PRIMARY_DESTINATIONS.filter((d) => !ON_BAR.includes(d.to));
+
+const TITLES: Record<string, string> = {
+  '/': 'SpeakUI',
+  auth: 'Sign in',
+  settings: 'Settings',
+  '/onboarding': 'Welcome',
+  '/admin': 'Studio',
+  ...Object.fromEntries(PRIMARY_DESTINATIONS.filter((d) => d.to !== '/paths').map((d) => [d.to, d.label])),
+};
+/** Lessons and paths name themselves; everything else is named here. */
+const titleFor = (family: string) => TITLES[family] ?? (/^\/(concepts?|inventory|paths)(\/|$)/.test(family) ? undefined : 'Not found');
+
+const isAt = (pathname: string, to: string) => pathname === to || pathname.startsWith(`${to}/`);
 
 function getRouteFamily(pathname: string): string {
   if (
@@ -44,14 +67,81 @@ function getRouteFamily(pathname: string): string {
 function getWorld(pathname: string): string | undefined {
   if (pathname === '/discover') return 'discover';
   if (pathname === '/explore') return 'explore';
+  if (pathname === '/practice') return 'practice';
+  if (isAt(pathname, '/paths')) return 'paths';
   if (pathname === '/inventory') return 'inventory';
   if (pathname === '/calendar') return 'calendar';
   if (pathname.startsWith('/concept/') || pathname.startsWith('/inventory/')) return 'lab';
   return undefined;
 }
 
+/** The destinations that do not fit on the phone bar, opened above it. Remounted, so closed, on every move. */
+function MoreDestinations({ pathname }: { pathname: string }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const active = MORE_ITEMS.some((d) => isAt(pathname, d.to));
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={root}
+      className="contents"
+      onBlur={(e) => {
+        if (e.relatedTarget && !root.current?.contains(e.relatedTarget)) setOpen(false);
+      }}
+    >
+      <button
+        ref={button}
+        type="button"
+        aria-expanded={open}
+        aria-controls="more-destinations"
+        onClick={() => setOpen((o) => !o)}
+        className={`relative flex flex-col items-center justify-center gap-1 py-2 min-h-[54px] text-[10px] sm:text-[11px] transition-colors ${
+          active || open ? 'font-bold text-[var(--ink-primary)] bg-[#F5E642]/20' : 'font-medium text-[var(--text-secondary)]'
+        }`}
+      >
+        {active && <span className="absolute top-0 left-2 right-2 h-[3px] bg-[#F5E642] border-b border-x border-[#101010]" />}
+        <MoreHorizontal className="w-4 h-4" />
+        <span>More</span>
+      </button>
+      <ul
+        id="more-destinations"
+        hidden={!open}
+        className="absolute right-0 bottom-full m-0 p-0 list-none w-56 bg-[var(--bg-canvas)] border-2 border-[var(--border-strong)] divide-y divide-[var(--border-subtle)]"
+      >
+        {MORE_ITEMS.map(({ to, label, icon: Icon }) => (
+          <li key={to}>
+            <NavLink to={to} className="flex items-center gap-3 px-4 min-h-[52px] text-base font-semibold hover:bg-[var(--bg-surface)]">
+              <Icon className="w-4 h-4" />
+              {label}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { user, logout } = useAuth();
+  const { user, isGuest, accountsAvailable, loading, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const reducedMotion = useSpeakMotionSafe(user?.preferences.reducedMotion);
@@ -70,6 +160,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const isAuthPage = routeFamily === 'auth';
   const world = getWorld(location.pathname);
+  // A visitor meets the public header first; inside the app a guest gets the same navigation as anyone.
+  const isPublicPage = isAuthPage || location.pathname === '/';
+  const inApp = user !== null && !(isGuest && isPublicPage);
+  useTitle(titleFor(routeFamily));
 
   return (
     // In-app reduced motion reaches every framer animation, not only the ones that check it themselves.
@@ -77,7 +171,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div
       data-world={world}
       className={`min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors duration-500 motion-reduce:transition-none ${
-        user ? 'pb-16 lg:pb-0' : ''
+        inApp ? 'pb-16 lg:pb-0' : ''
       }`}
     >
       <a
@@ -91,24 +185,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-40 bg-[var(--bg-canvas)]/95 backdrop-blur-md border-b border-[var(--border-strong)] transition-colors duration-500 motion-reduce:transition-none">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-15 flex items-center justify-between gap-4">
           <Link
-            to={user ? '/discover' : '/'}
+            to={inApp ? '/discover' : '/'}
             aria-label="SpeakUI Home"
             className="inline-flex items-center min-h-[42px]"
           >
             <SpeakUIWordmark size="md" />
           </Link>
 
-          {user ? (
+          {inApp ? (
             <>
-              {/* Center: Four Primary Destinations with Traveling Signal Yellow Indicator */}
+              {/* Center: primary destinations with the travelling yellow marker */}
               <nav
                 aria-label="Primary navigation"
-                className="hidden lg:flex items-center gap-7 h-full"
+                className="hidden lg:flex items-center gap-4 xl:gap-7 h-full"
               >
                 {PRIMARY_DESTINATIONS.map((item) => {
-                  const active =
-                    location.pathname === item.to ||
-                    location.pathname.startsWith(`${item.to}/`);
+                  const active = isAt(location.pathname, item.to);
                   return (
                     <NavLink
                       key={item.to}
@@ -161,9 +253,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
                 <NavLink
                   to="/settings"
-                  aria-label="Account and settings"
+                  aria-label={isGuest ? 'Settings' : 'Account and settings'}
                   title={
-                    !user.emailVerified
+                    !isGuest && !user.emailVerified
                       ? 'Account & settings (email verification available)'
                       : 'Account & settings'
                   }
@@ -176,10 +268,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   }
                 >
                   <Settings className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline max-w-[115px] truncate">
-                    {user.displayName}
-                  </span>
-                  {!user.emailVerified && (
+                  {!isGuest && (
+                    <span className="hidden sm:inline lg:hidden xl:inline max-w-[115px] truncate">
+                      {user.displayName}
+                    </span>
+                  )}
+                  {!isGuest && !user.emailVerified && (
                     <span
                       aria-hidden="true"
                       className="w-2 h-2 bg-[#F5E642] border border-[#101010] shrink-0"
@@ -187,6 +281,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   )}
                 </NavLink>
 
+                {isGuest && accountsAvailable && (
+                  <Link
+                    to="/login"
+                    className="inline-flex items-center whitespace-nowrap px-3 text-xs font-semibold border border-[var(--border-strong)] hover:bg-[var(--bg-surface)] transition-colors min-h-[36px]"
+                  >
+                    Sign in
+                  </Link>
+                )}
+                {!isGuest && (
                 <button
                   type="button"
                   onClick={handleLogout}
@@ -196,9 +299,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <LogOut className="w-3.5 h-3.5" />
                   <span className="hidden xl:inline">Out</span>
                 </button>
+                )}
               </div>
             </>
-          ) : (
+          ) : loading && !isPublicPage ? null : (
             <div className="flex items-center gap-2 sm:gap-3">
               <Link
                 to="/explore"
@@ -214,14 +318,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
               {!isAuthPage && (
                 <>
+                  {accountsAvailable && (
                   <Link
                     to="/login"
                     className="inline-flex items-center whitespace-nowrap px-3.5 py-2 text-xs font-semibold text-[var(--ink-primary)] border border-[var(--border-strong)] bg-[var(--bg-canvas)] hover:bg-[var(--bg-surface)] transition-colors min-h-[40px]"
                   >
                     Sign in
                   </Link>
+                  )}
                   <Link
-                    to="/register"
+                    to="/discover"
                     className="inline-flex items-center whitespace-nowrap px-4 py-2 text-xs font-semibold bg-[#101010] text-[#F7F7F2] hover:bg-[#F5E642] hover:text-[#101010] border border-[#101010] transition-colors min-h-[40px]"
                   >
                     Start discovering
@@ -238,17 +344,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      {/* Mobile Compact Bottom Navigation (5 Primary Destinations, 54px touch targets) */}
-      {user && (
+      {/* Mobile bottom navigation: four destinations and the rest, 54px touch targets */}
+      {inApp && (
         <nav
           aria-label="Mobile navigation"
           style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
           className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--bg-canvas)] transition-colors duration-500 motion-reduce:transition-none border-t-2 border-[var(--border-strong)] grid grid-cols-5"
         >
-          {PRIMARY_DESTINATIONS.map((item) => {
+          {BAR_ITEMS.map((item) => {
             const Icon = item.icon;
-            const active =
-              location.pathname === item.to || location.pathname.startsWith(`${item.to}/`);
+            const active = isAt(location.pathname, item.to);
             return (
               <NavLink
                 key={item.to}
@@ -267,6 +372,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </NavLink>
             );
           })}
+          <MoreDestinations key={location.pathname} pathname={location.pathname} />
         </nav>
       )}
 

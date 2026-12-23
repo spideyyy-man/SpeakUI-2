@@ -26,7 +26,7 @@ import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { LessonPlate } from '@/components/learn/LessonPlate';
 import { SpecimenPreviewThumbnail } from '@/components/playground/SpecimenCanvas';
-import { getLesson } from '@/lessons';
+import { hasLesson } from '@/lessons';
 import { MOTION_EASE, MOTION_TOKENS, useSpeakMotionSafe } from '@/lib/motion';
 import { KineticText } from '@/components/motion/KineticText';
 
@@ -255,6 +255,12 @@ export function ExplorePage() {
                 ? `${facets.totalPublished} specimens · ${facets.byDomain.length} wings · looking never changes your progress`
                 : 'Hanging the specimens…'}
             </p>
+            <Link
+              to="/paths"
+              className="inline-flex items-center min-h-[44px] text-sm font-semibold underline underline-offset-4 decoration-2 decoration-[#F5E642]"
+            >
+              Or follow a path through a few of them
+            </Link>
           </div>
 
           <div className="lg:col-span-6 space-y-4">
@@ -551,7 +557,6 @@ export function ExplorePage() {
             <AnimatePresence mode="popLayout" initial={false}>
               {data?.items.map((item, idx) => {
                 const { spanClass, featured } = getExhibitionSpan(idx, data.items.length);
-                const lesson = getLesson(item.slug);
                 return (
                   <motion.div
                     key={item.id}
@@ -586,8 +591,8 @@ export function ExplorePage() {
                             viewport={{ once: true, amount: 0.2 }}
                             transition={{ duration: 1.3, ease: MOTION_EASE.editorial }}
                           >
-                            {lesson ? (
-                              <LessonPlate lesson={lesson} className={featured ? 'h-[260px] sm:h-[296px]' : 'h-[196px] sm:h-[212px]'} title={item.title} still={Boolean(reducedMotion)} />
+                            {hasLesson(item.slug) ? (
+                              <LessonPlate slug={item.slug} className={featured ? 'h-[260px] sm:h-[296px]' : 'h-[196px] sm:h-[212px]'} title={item.title} still={Boolean(reducedMotion)} />
                             ) : (
                               <SpecimenPreviewThumbnail
                                 rendererType={item.preview.rendererType}

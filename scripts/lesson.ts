@@ -15,6 +15,8 @@ import {
   loadLesson,
   newLessonFile,
   readConcept,
+  recipeFile,
+  recipeProblems,
   secretWords,
 } from './lesson-files';
 
@@ -47,7 +49,8 @@ function draftFiles(slug: string): string[] {
   if (!/^[a-z0-9-]+$/.test(slug) || !existsSync(conceptFile(slug))) throw new Stop(`No draft called "${slug}". Start one with: npm run lesson -- new`);
   const lesson = lessonSources().get(slug)?.file;
   if (!lesson) throw new Stop(`${rel(conceptFile(slug))} has no lesson file with slug: '${slug}'.`);
-  return [conceptFile(slug), lesson];
+  if (!existsSync(recipeFile(slug))) throw new Stop(`${rel(recipeFile(slug))} is missing: the lesson's idea as plain HTML to copy.`);
+  return [conceptFile(slug), lesson, recipeFile(slug)];
 }
 function fingerprint(slug: string): string {
   const hash = createHash('sha256');
@@ -103,7 +106,7 @@ async function ideas() {
 async function create(slug = '', title = '', domain = '') {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || !title || !DomainSlugSchema.safeParse(domain).success) throw new Stop(USAGE);
   const target = newLessonFile(slug);
-  if (ALL_SEED_CONCEPTS.some((c) => c.slug === slug) || existsSync(conceptFile(slug)) || existsSync(target)) {
+  if (ALL_SEED_CONCEPTS.some((c) => c.slug === slug) || existsSync(conceptFile(slug)) || existsSync(target) || existsSync(recipeFile(slug))) {
     throw new Stop(`"${slug}" already exists.`);
   }
   const refs = await references(slug);
@@ -111,13 +114,28 @@ async function create(slug = '', title = '', domain = '') {
 
   writeFileSync(conceptFile(slug), conceptDraft(slug, title, domain));
   writeFileSync(target, stageDraft(slug));
+  writeFileSync(recipeFile(slug), recipeDraft(slug, title));
   mkdirSync(path.join(WORK, slug), { recursive: true });
   writeFileSync(workFile(slug, 'brief.md'), brief(slug, title, refs.lines));
   console.log(`Draft ready. Your turn: read ${rel(workFile(slug, 'brief.md'))}, fill every TODO in
   ${rel(conceptFile(slug))}
   ${rel(target)}
+  ${rel(recipeFile(slug))}
 then run: npm run lesson -- check ${slug}`);
 }
+
+const recipeDraft = (slug: string, title: string) => `<!-- ${title}: TODO one sentence on what to notice in the code -->
+<style>
+  /* TODO only what this idea needs, with plain class names */
+  .${slug} { color: #101010; }
+</style>
+
+<div class="${slug}">TODO the smallest real example</div>
+
+<script>
+  // TODO the behaviour, or delete this script when CSS is enough
+</script>
+`;
 
 const conceptDraft = (slug: string, title: string, domainSlug: string) =>
   `${JSON.stringify(
@@ -265,7 +283,8 @@ This page is everything you need; there is no reason to survey the project first
 
 1. **The words**: every TODO in \`${rel(conceptFile(slug))}\`. Set \`importanceScore\` (1-100: 95+ is an everyday essential, under 50 a speciality) and \`difficulty\` too.
 2. **The scene and the steps**: every TODO in \`${rel(newLessonFile(slug))}\`. Change the structure freely; the draft is only a starting shape.
-3. Run \`npm run lesson -- check ${slug}\` and fix what it prints. Then look at the pictures it made.
+3. **The code to take away**: every TODO in \`${rel(recipeFile(slug))}\`. Plain HTML, CSS and JavaScript that works when pasted into any page: 120 lines at most, keyboard and reduced motion included, nothing from the network, no storage.
+4. Run \`npm run lesson -- check ${slug}\` and fix what it prints. Then look at the pictures it made.
 
 Registration, seeding, tests, screenshots and counts are automatic. Don't edit other files.
 
@@ -312,6 +331,8 @@ async function contentProblems(slug: string): Promise<string[]> {
   else if (concept.data.relatedConceptSlug && !ALL_SEED_CONCEPTS.some((c) => c.slug === concept.data.relatedConceptSlug)) {
     problems.push(`relatedConceptSlug "${concept.data.relatedConceptSlug}" is not a published concept`);
   }
+
+  problems.push(...recipeProblems(slug).map((p) => `${rel(recipeFile(slug))}: ${p}`));
 
   const lesson = await loadLesson(slug);
   const { file, source } = lessonSources().get(slug)!;

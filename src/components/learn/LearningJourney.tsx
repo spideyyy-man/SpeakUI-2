@@ -16,6 +16,8 @@ interface LearningJourneyProps {
   submitting?: ProgressStatus | null;
   error?: string | null;
   onFreePlay?: () => void;
+  /** The learner has reached the step that names the idea, so its name and code may be shown. */
+  onNamed?: () => void;
 }
 
 const nextBtn =
@@ -35,6 +37,7 @@ export function LearningJourney({
   submitting = null,
   error = null,
   onFreePlay,
+  onNamed,
 }: LearningJourneyProps) {
   const { beats, Stage } = lesson;
   const [idx, setIdx] = useState(0);
@@ -62,6 +65,7 @@ export function LearningJourney({
     setIdx(i);
     setFurthest((f) => Math.max(f, i));
     setCopyState('idle');
+    if (beats.slice(0, i + 1).some((b) => b.kind === 'name')) onNamed?.();
   };
 
   // After moving, put focus on the new question so keyboard and screen-reader users start there.
@@ -195,6 +199,15 @@ export function LearningJourney({
             </button>
             {next()}
           </div>
+          {onNamed && (
+            <button
+              type="button"
+              onClick={() => document.getElementById('take-the-code')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' })}
+              className="inline-flex items-center min-h-[44px] text-base font-semibold underline underline-offset-4 decoration-2 decoration-[#F5E642]"
+            >
+              Or take the code itself
+            </button>
+          )}
         </>
       );
       break;

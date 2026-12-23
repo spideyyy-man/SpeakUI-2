@@ -1,16 +1,39 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { RotateCcw } from 'lucide-react';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { AppShell } from '@/components/layout/AppShell';
+import { ChunkBoundary } from '@/components/layout/ChunkBoundary';
 import { SpeakUILoader } from '@/components/brand/SpeakUIMark';
 import { LandingPage } from '@/pages/LandingPage';
-import { AuthStudioPage } from '@/pages/AuthPages';
-import { OnboardingPage } from '@/pages/OnboardingPage';
-import { DiscoveryHomePage } from '@/pages/DiscoveryHomePage';
-import { ConceptLearningPage } from '@/pages/ConceptLearningPage';
 
-const ExplorePage = lazy(() =>
-  import('@/pages/ExplorePage').then((m) => ({ default: m.ExplorePage }))
+const loadDiscover = () => import('@/pages/DiscoveryHomePage');
+const loadConcept = () => import('@/pages/ConceptLearningPage');
+const loadExplore = () => import('@/pages/ExplorePage');
+const loadPractice = () => import('@/pages/PracticePage');
+const loadPaths = () => import('@/pages/PathsPage');
+
+// Ask for the opened page at once, not after the session check. A failure is shown when the page renders.
+const FIRST_PAGE: Record<string, (() => Promise<unknown>) | undefined> = {
+  discover: loadDiscover,
+  concept: loadConcept,
+  concepts: loadConcept,
+  explore: loadExplore,
+  practice: loadPractice,
+  paths: loadPaths,
+};
+FIRST_PAGE[window.location.pathname.split('/')[1] ?? '']?.().catch(() => undefined);
+
+const DiscoveryHomePage = lazy(() => loadDiscover().then((m) => ({ default: m.DiscoveryHomePage })));
+const ConceptLearningPage = lazy(() => loadConcept().then((m) => ({ default: m.ConceptLearningPage })));
+const ExplorePage = lazy(() => loadExplore().then((m) => ({ default: m.ExplorePage })));
+const PracticePage = lazy(() => loadPractice().then((m) => ({ default: m.PracticePage })));
+const PathsPage = lazy(() => loadPaths().then((m) => ({ default: m.PathsPage })));
+const AuthStudioPage = lazy(() =>
+  import('@/pages/AuthPages').then((m) => ({ default: m.AuthStudioPage }))
+);
+const OnboardingPage = lazy(() =>
+  import('@/pages/OnboardingPage').then((m) => ({ default: m.OnboardingPage }))
 );
 const InventoryPage = lazy(() =>
   import('@/pages/InventoryPage').then((m) => ({ default: m.InventoryPage }))
@@ -27,6 +50,30 @@ const SettingsPage = lazy(() =>
 const AdminStudioPage = lazy(() =>
   import('@/pages/AdminStudioPage').then((m) => ({ default: m.AdminStudioPage }))
 );
+
+/** Nobody at all, not even a guest, means the server did not answer. */
+function UnreachablePage() {
+  const { refreshUser } = useAuth();
+  const [trying, setTrying] = useState(false);
+  return (
+    <div role="alert" className="max-w-3xl mx-auto px-4 sm:px-8 py-20 space-y-6">
+      <h1 className="font-display font-bold text-4xl sm:text-5xl leading-[0.95]">SpeakUI can’t be reached.</h1>
+      <p className="text-lg max-w-[52ch]">You may be offline, or our server is resting. What you have learned is safe.</p>
+      <button
+        type="button"
+        disabled={trying}
+        onClick={() => {
+          setTrying(true);
+          void refreshUser().then(() => setTrying(false));
+        }}
+        className="inline-flex items-center gap-2 px-6 min-h-[52px] bg-[var(--ink-primary)] text-[var(--bg-canvas)] font-semibold disabled:opacity-60"
+      >
+        <RotateCcw className="w-4 h-4" />
+        {trying ? 'Trying…' : 'Try again'}
+      </button>
+    </div>
+  );
+}
 
 function ProtectedRoute({
   children,
@@ -45,7 +92,7 @@ function ProtectedRoute({
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <UnreachablePage />;
   }
 
   if (!allowUnonboarded && !user.onboardingCompleted && location.pathname !== '/onboarding') {
@@ -83,12 +130,21 @@ function NotFoundPage() {
   );
 }
 
+/** A page whose file cannot be fetched says so, and another page still opens. */
+function Pages({ children }: { children: React.ReactNode }) {
+  return (
+    <ChunkBoundary resetKey={useLocation().pathname}>
+      <Suspense fallback={<SpeakUILoader />}>{children}</Suspense>
+    </ChunkBoundary>
+  );
+}
+
 export function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
         <AppShell>
-          <Suspense fallback={<SpeakUILoader />}>
+          <Pages>
             <Routes>
               <Route path="/" element={<LandingPage />} />
 
@@ -103,6 +159,10 @@ export function App() {
 
               {/* Public & Authenticated UI Reference Exhibition */}
               <Route path="/explore" element={<ExplorePage />} />
+
+              <Route path="/practice" element={<PracticePage />} />
+              <Route path="/paths" element={<PathsPage />} />
+              <Route path="/paths/:id" element={<PathsPage />} />
 
               {/* Public & Authenticated Concept Design Laboratory */}
               <Route path="/concept/:slug" element={<ConceptLearningPage />} />
@@ -181,7 +241,7 @@ export function App() {
               />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
-          </Suspense>
+          </Pages>
         </AppShell>
       </AuthProvider>
     </BrowserRouter>

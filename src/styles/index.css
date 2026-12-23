@@ -1,4 +1,6 @@
-@import "tailwindcss";
+/* Class names are read from the app only: tests, seeds and the plain-CSS recipes would add rules nobody uses. */
+@import "tailwindcss" source("..");
+@source not "../recipes";
 
 :root,
 [data-theme="light"] {
@@ -81,6 +83,21 @@
   --border-strong: #101010;
   --ink-rgb: 16, 16, 16;
   color-scheme: light;
+}
+
+/* Practice is a prompt book: who speaks stands in an ink margin, what is said beside it. */
+@media (min-width: 768px) {
+  .prompt-book {
+    --prompt-margin: 11rem;
+    background-image: linear-gradient(90deg, #101010 var(--prompt-margin), transparent 0);
+  }
+  [data-theme="dark"] .prompt-book { background-image: linear-gradient(90deg, #262623 var(--prompt-margin), transparent 0); }
+}
+@media (min-width: 1024px) {
+  .prompt-book { --prompt-margin: 14rem; }
+}
+.practice-curtain {
+  background-image: repeating-linear-gradient(90deg, #101010 0 10px, #1C1C1A 10px 22px, #262623 22px 30px);
 }
 
 html:not([data-theme="dark"]) [data-world="calendar"] {

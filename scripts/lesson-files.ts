@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { AdminConceptUpsertInput } from '../shared/types';
@@ -12,6 +12,7 @@ const LESSONS = path.join(ROOT, 'src', 'lessons');
 
 export const conceptFile = (slug: string) => path.join(CONCEPTS, `${slug}.json`);
 export const newLessonFile = (slug: string) => path.join(LESSONS, `${camel(slug)}.tsx`);
+export const recipeFile = (slug: string) => path.join(ROOT, 'src', 'recipes', `${slug}.html`);
 export const camel = (slug: string) => slug.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase());
 
 export const addedSlugs = () =>
@@ -40,6 +41,36 @@ export async function loadLesson(slug: string): Promise<Lesson> {
   const lesson = exports.find((e): e is Lesson => typeof e === 'object' && e !== null && 'Stage' in e);
   if (!lesson) throw new Error(`${entry.file} does not export a lesson`);
   return lesson;
+}
+
+/** What stops a recipe from being pasted anywhere, or from running in the lesson's sandboxed preview. */
+export function recipeProblems(slug: string): string[] {
+  if (!existsSync(recipeFile(slug))) return ['missing'];
+  const text = readFileSync(recipeFile(slug), 'utf8').replaceAll('\r\n', '\n').trimEnd();
+  const problems: string[] = [];
+  if (!/^<!-- .+: .+ -->\n<style>/.test(text)) problems.push('must open with "<!-- Title: what to notice -->" and then <style>');
+  if (text.split('<style>').length !== 2) problems.push('must have exactly one <style>');
+  const scripts = [...text.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]!);
+  if (/<script\s/.test(text) || scripts.length > 1) problems.push('may have one plain <script>');
+  if (scripts.length === 1 && !text.endsWith('</script>')) problems.push('the <script> must come last');
+  for (const script of scripts) {
+    try {
+      new Function(script); // parsed, never called
+    } catch (err) {
+      problems.push(`script: ${(err as Error).message}`);
+    }
+  }
+  const css = /<style>([\s\S]*?)<\/style>/.exec(text)?.[1] ?? '';
+  if (css.split('{').length !== css.split('}').length) problems.push('CSS braces do not match');
+  if (text.includes('TODO')) problems.push('still has a TODO');
+  // A comment may name what a real product would use instead. An address on the network is caught by the browser test.
+  const banned = text
+    .replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|(?<!:)\/\/.*/g, '')
+    .match(/console\.|(?:local|session)Storage|document\.cookie|\b(?:alert|fetch|eval|import)\(|XMLHttp|WebSocket|sendBeacon|window\.(?:open|parent|top)|postMessage|\blocation\.|<iframe|<link|\bsrc="(?!data:|\$\{)/g);
+  if (banned) problems.push(`must not use: ${[...new Set(banned)].join(', ')}`);
+  const lines = text.split('\n').length;
+  if (lines > 120) problems.push(`${lines} lines; keep it to 120`);
+  return problems;
 }
 
 /** The names a lesson must keep back until its Name step. */

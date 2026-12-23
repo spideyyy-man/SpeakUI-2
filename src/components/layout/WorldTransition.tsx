@@ -5,6 +5,8 @@ import { motion } from 'framer-motion';
 const CARDS: Record<string, { word: string; line: string; bg: string; fg: string; grid?: boolean }> = {
   discover: { word: 'Discover', line: 'The translation', bg: '#F5E642', fg: '#101010' },
   explore: { word: 'Explore', line: 'The night gallery', bg: '#101010', fg: '#F7F7F2' },
+  practice: { word: 'Practice', line: 'Say it back', bg: '#101010', fg: '#F7F7F2' },
+  paths: { word: 'Paths', line: 'The route map', bg: '#F7F7F2', fg: '#101010' },
   inventory: { word: 'Inventory', line: 'Your lexicon', bg: '#F7F7F2', fg: '#101010' },
   calendar: { word: 'Calendar', line: 'The almanac', bg: '#E8E8E2', fg: '#101010' },
   lab: { word: 'Lab', line: 'The drafting table', bg: '#F7F7F2', fg: '#101010', grid: true },

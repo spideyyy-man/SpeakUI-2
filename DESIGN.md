@@ -49,11 +49,22 @@ Each destination is its own world, so that with the navigation and logo hidden t
 |-------|-------|--------|-----------|---------------|
 | `/discover` | **The Translation** | Signal Yellow stage (both themes) | The user's plain description, then an arrow, then the interface term, the live specimen and a vocabulary meter with one bar per concept | Drop |
 | `/explore` | **Night Gallery** | `#101010` in both themes | Plain-language search rehangs a wall of paper-matted specimen plates. Browsing never records progress | Follow |
+| `/practice` | **The Prompt Book** | Paper with an ink margin for the speakers | They describe it, you answer “That’s called ___”: the term drops into the blank and a curtain opens on the live specimen. The round ends as a script, with the lines to look at again marked in words as well as yellow | Drop, Reveal |
+| `/paths`, `/paths/:id` | **The Route Map** | Paper | Lines leaving one trunk, a square for every lesson (yellow learned, ink already knew, hollow ahead). One path is walked downwards, each stop saying why it comes next, with a live specimen only at the next one | Reveal |
 | `/inventory` | **Personal Lexicon** | Paper | A dictionary of the words the user now speaks: A–Z letter sections, headwords, an A–Z thumb index, and specimen drawers with status correction | Reveal |
 | `/calendar` | **Almanac** | Stone `#E8E8E2` | A page-a-day leaf that tears away on day change, beside a month grid whose day tiles stack like a skyline (yellow learned, ink already knew) | Shift |
 | `/concept/*`, `/inventory/:slug` | **Drafting Table** | Paper with the `--blueprint-line` measurement grid | A title block (field, level, time, revision, plain intent) above the interactive bench, then notes, the AI prompt and key terms | Settle |
 | `/` (landing) | **Words in the Air** | Paper, then a yellow and an ink panel rising in 3D | A scroll-driven WebGL ride (three.js + React Three Fiber) past 11 drawn interface objects that take their real concept names, then 48 tokens (one per concept) re-forming into the four families, the vocabulary meter and finally the SpeakUI mark | Follow (camera), Drop (today's card) |
 | `/insights`, `/auth` | Unchanged by brief | — | Insights only gained count-up numbers and a typewriter intro | — |
+
+### The code bench (`src/components/learn/CodeBench.tsx`)
+Under every lesson: the recipe from `src/recipes/<slug>.html` in an ink editor beside a running preview. It stays shut until the lesson has named the idea, because the code would give the name away; "Go straight to the code" opens it for anyone in a hurry.
+- The preview frame has `sandbox="allow-scripts"` and a policy that blocks the network. Never add `allow-same-origin`: the learner's own edits run in it.
+- The editor is a plain labelled textarea. Tab leaves it. Edits are kept per lesson in this browser until Reset.
+- A recipe is at most 120 lines of plain HTML, CSS and JavaScript that works pasted into any page; `recipeProblems` in `scripts/lesson-files.ts` holds the rules.
+
+### Loading
+Each lesson is its own file, fetched by `useLesson` for the page that teaches it, or by `LessonPlate` once the plate nears the screen. Pages other than the landing are fetched on demand. A file that cannot be fetched shows a reload notice (`ChunkBoundary`), never a blank page.
 
 ### Landing scene rules (`src/components/landing/`)
 - Drawn, not rendered: `MeshBasicMaterial` in palette colours only, a stone side wall for thickness, 1px ink outlines; no lighting, so no gradients and exact brand colours (`flat` canvas, no tone mapping).
