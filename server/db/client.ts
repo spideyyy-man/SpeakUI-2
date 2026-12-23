@@ -41,6 +41,8 @@ class PgPoolAdapter implements DatabaseAdapter {
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 8000,
     });
+    // Without a listener, an idle connection that drops would end the process; the pool opens a new one by itself.
+    this.pool.on('error', (err) => console.error('[SpeakUI Database] An idle connection dropped:', err.message));
   }
 
   async query<T = QueryResultRow>(

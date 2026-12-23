@@ -73,6 +73,23 @@ export function recipeProblems(slug: string): string[] {
   return problems;
 }
 
+/** Every other name the lessons teach, for the server's search, which cannot load the lesson files itself. */
+export const OTHER_NAMES_FILE = path.join(ROOT, 'server', 'seed', 'otherNames.ts');
+export const otherNamesModule = (names: Array<readonly [slug: string, alsoCalled: string[]]>) =>
+  `/** Every other name the lessons teach (their "alsoCalled"), so search finds them. Written by \`npm run lesson -- publish\`. */
+export const OTHER_NAMES: Record<string, string[]> = ${JSON.stringify(Object.fromEntries([...names].sort(([a], [b]) => (a < b ? -1 : 1))), null, 2)};
+`;
+
+export const SITEMAP_FILE = path.join(ROOT, 'public', 'sitemap.xml');
+export const sitemap = (slugs: string[]) =>
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${['', 'explore', 'paths', 'practice', ...[...slugs].sort().map((slug) => `concept/${slug}`)]
+    .map((page) => `  <url><loc>https://speakui-2.vercel.app/${page}</loc></url>`)
+    .join('\n')}
+</urlset>
+`;
+
 /** The names a lesson must keep back until its Name step. */
 export function secretWords(lesson: Lesson): RegExp {
   const term = lesson.name.say.replace(/^(That[’']s|Those are|This is)(\s+called)?\s+(an?\s+|the\s+)?/i, '').replace(/\.$/, '');

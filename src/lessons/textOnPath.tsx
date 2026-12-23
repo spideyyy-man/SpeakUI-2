@@ -95,7 +95,7 @@ function TextOnPathStage({ beat, done, showMe, reducedMotion }: StageProps) {
               </motion.div>
             </div>
           </div>
-          <p className="m-0 border-t border-[#C8C8C0] px-3 py-1.5 font-mono text-[9px] text-[#333333]">
+          <p className="m-0 border-t border-[#C8C8C0] px-3 py-1.5 font-mono text-[11px] leading-tight text-[#333333]">
             {straight ? 'Two tiny lines rattling round a circle' : gap ? 'The words stop short, leaving a lopsided gap' : 'Exactly once round, closed with a dot'}
           </p>
           {named && <Tag className="absolute right-2 -top-3">Words along a curve</Tag>}

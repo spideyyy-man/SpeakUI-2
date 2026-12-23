@@ -78,7 +78,7 @@ function WaveformPlayerStage({ beat, done, showMe }: StageProps) {
                 </span>
               </div>
             )}
-            <p className="m-0 font-mono text-[9px] text-[#333333]">
+            <p className="m-0 font-mono text-[11px] leading-tight text-[#333333]">
               {file ? 'Download, open, find a player app…' : filled ? 'Halfway: she taps back to the part about the tablets' : 'Playing… but where is the bit about the tablets?'}
             </p>
           </div>

@@ -97,10 +97,10 @@ function AnticipationStage({ beat, done, showMe, reducedMotion }: StageProps) {
             <span className="flex items-center justify-center gap-1.5 bg-[#F5E642] py-2 text-[11px] font-semibold">
               <Send aria-hidden="true" className="h-3.5 w-3.5" /> Send postcard
             </span>
-            <p className="m-0 mt-3 font-mono text-[9px] uppercase tracking-[0.08em] text-[#333333]">Where the card is, over time</p>
+            <p className="m-0 mt-3 font-mono text-[11px] leading-tight uppercase text-[#333333]">Where the card is, over time</p>
             <Curve back={back} />
           </div>
-          <p className="m-0 mt-auto border-t border-[#C8C8C0] px-3 py-1.5 font-mono text-[9px] text-[#333333]">
+          <p className="m-0 mt-auto border-t border-[#C8C8C0] px-3 py-1.5 font-mono text-[11px] leading-tight text-[#333333]">
             {straight
               ? 'Gone in a blink. Did it send?'
               : dipping && pull < 4

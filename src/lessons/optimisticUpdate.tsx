@@ -47,7 +47,7 @@ function OptimisticUpdateStage({ beat, done, showMe }: StageProps) {
     <div className="w-full max-w-[700px] flex flex-col items-center gap-5">
       <Train>
         <div className="relative mx-auto flex h-[360px] w-[240px] flex-col overflow-hidden rounded-[26px] border-[6px] border-[#101010] bg-[#F7F7F2] text-[#101010]">
-          <p className="m-0 flex items-center justify-between px-3 pt-2.5 font-mono text-[9px] text-[#333333]">
+          <p className="m-0 flex items-center justify-between px-3 pt-2.5 font-mono text-[11px] leading-tight text-[#333333]">
             <span>{failing ? 'In a tunnel · no signal' : 'Train Wi-Fi · 2 s to reply'}</span>
             <Wifi aria-hidden="true" className={`h-3 w-3 ${failing ? 'opacity-30' : ''}`} />
           </p>
@@ -70,7 +70,7 @@ function OptimisticUpdateStage({ beat, done, showMe }: StageProps) {
           <p className="m-0 mt-2 px-3 font-mono text-[10px]">
             {waiting ? 'Saving… (waiting for the server)' : failing ? (back ? 'Not saved' : 'Saved ✓') : 'Saved ✓ · sending in the background'}
           </p>
-          {silent && <p className="m-0 mt-1 px-3 font-mono text-[9px] text-[#A5A59D]">Behind the scenes: the save failed</p>}
+          {silent && <p className="m-0 mt-1 px-3 font-mono text-[11px] leading-tight text-[#333333]">Behind the scenes: the save failed</p>}
           {back && (
             <p className="m-0 mx-3 mt-auto mb-3 flex items-center justify-between bg-[#101010] px-2.5 py-2 text-[10px] text-[#F7F7F2]">
               Couldn’t save: no signal

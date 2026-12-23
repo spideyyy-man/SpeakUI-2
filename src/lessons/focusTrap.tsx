@@ -92,7 +92,7 @@ function FocusTrapStage({ beat, done, showMe }: StageProps) {
               </div>
             )}
           </div>
-          <p className="m-0 border-t border-[#C8C8C0] px-3 py-1.5 font-mono text-[9px] text-[#333333]">
+          <p className="m-0 border-t border-[#C8C8C0] px-3 py-1.5 font-mono text-[11px] leading-tight text-[#333333]">
             {escape
               ? 'Tab 4 slipped behind the box, onto “Bins”'
               : top

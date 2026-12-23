@@ -73,7 +73,7 @@ function DropCapStage({ beat, done, showMe }: StageProps) {
             )}
             <p className="m-0 mt-2 text-[10px] leading-[14px]">Nobody on the island remembered him ever missing a crossing.</p>
           </div>
-          <p className="m-0 border-t border-[#C8C8C0] px-3 py-1.5 font-mono text-[9px] text-[#333333]">
+          <p className="m-0 border-t border-[#C8C8C0] px-3 py-1.5 font-mono text-[11px] leading-tight text-[#333333]">
             {plain ? 'Note and story look alike. Where does it begin?' : raised ? '“E”, a gap, then “very morning”. Looks like a typo.' : 'Three lines deep; the words wrap round it'}
           </p>
           {named && <Tag className="absolute right-2 -top-3">A big first letter, set in</Tag>}

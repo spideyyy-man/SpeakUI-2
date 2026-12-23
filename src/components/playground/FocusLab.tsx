@@ -7,11 +7,12 @@ import { MOTION_TOKENS } from '@/lib/motion';
 import { ConceptRenderer } from './ConceptRenderer';
 
 /**
- * Today's word in free play: the specimen fills the screen, controls dock beside it
+ * A word in free play: the specimen fills the screen, controls dock beside it
  * (a sheet under it on phones) and the answer stays in reach at the bottom.
  */
 export function FocusLab({
   concept,
+  heading = 'Free play',
   reducedMotion,
   initialVariationSlug,
   onClose,
@@ -20,6 +21,7 @@ export function FocusLab({
   error = null,
 }: {
   concept: ConceptDetailDTO;
+  heading?: string;
   reducedMotion: boolean;
   initialVariationSlug?: string;
   onClose: () => void;
@@ -85,7 +87,7 @@ export function FocusLab({
         </button>
         <div className="min-w-0">
           <p className="m-0 font-mono text-[11px] uppercase tracking-wider text-[#333333]">
-            Today’s word · free play
+            {heading}
           </p>
           <h2
             id="focus-lab-title"

@@ -8,7 +8,7 @@ import {
 } from '../shared/types.js';
 import { type CatalogueSource, addCatalogueRoutes, createBaseApp, handleError } from './app.js';
 import { ALL_SEED_CONCEPTS, CANONICAL_DOMAINS } from './seed/index.js';
-import { extractSearchTokens } from './services/conceptService.js';
+import { correctSpelling, extractSearchTokens, namePoints, spellings, stem, wordStart, wordsOf } from './search.js';
 
 /**
  * The read-only library for a server without a database: the published lessons, straight from the seed files.
@@ -97,20 +97,6 @@ const PG_STOP_WORDS = new Set(
   ).split(' ')
 );
 
-const wordsOf = (text: string) => text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
-
-/** shortcut: strips common endings only, use a real Snowball stemmer if searches start missing word forms. */
-function stem(word: string): string {
-  if (word.length < 4 || word.endsWith('ss')) return word;
-  for (const ending of ['ations', 'ation', 'ating', 'ated', 'ates', 'ate', 'ings', 'ing', 'ies', 'ed', 'es', 's', 'e', 'y']) {
-    const base = word.slice(0, -ending.length);
-    if (word.endsWith(ending) && base.length >= (ending.startsWith('at') ? 4 : 3)) {
-      return base.replace(/([bdgklmnprt])\1$/, '$1'); // dropping -> drop
-    }
-  }
-  return word;
-}
-
 interface SearchDoc {
   title: string;
   slug: string;
@@ -156,11 +142,12 @@ function searchDocOf(c: ConceptDetailDTO): SearchDoc {
  * shortcut: several words score by how often they appear, not by how close together they stand (ts_rank_cd).
  */
 function relevance(doc: SearchDoc, rawSearch: string): number | null {
-  const phrase = rawSearch.toLowerCase();
-  let matched = doc.slug.includes(phrase);
+  const startsWord = (text: string) => new RegExp(wordStart(text, '(?<![a-z0-9_])'), 'i');
+  const phrase = startsWord(rawSearch);
+  let matched = phrase.test(doc.slug);
   let score = 0;
   for (const [text, points] of [[doc.title, 5], [doc.intent, 3.5], [doc.short, 2], [doc.vocabulary, 1.8]] as const) {
-    if (text.includes(phrase)) {
+    if (phrase.test(text)) {
       matched = true;
       score += points;
     }
@@ -187,13 +174,27 @@ function relevance(doc: SearchDoc, rawSearch: string): number | null {
 
     if (tokens.length >= 3) {
       const hits = tokens.filter(
-        (t) => doc.all.includes(t) || (!PG_STOP_WORDS.has(t) && weightOf(t, true) > 0)
+        (t) => startsWord(t).test(doc.all) || (!PG_STOP_WORDS.has(t) && weightOf(t, true) > 0)
       ).length;
       if (hits >= Math.ceil(tokens.length * 0.6)) matched = true;
       score += (hits / tokens.length) * 2.5;
     }
   }
   return matched ? score : null;
+}
+
+/** Every match with its relevance: by either spelling of the search, and by the lesson's names. */
+function matches(concepts: ConceptDetailDTO[], search: string): Map<ConceptDetailDTO, number> {
+  const named = namePoints(search, concepts);
+  const scores = new Map<ConceptDetailDTO, number>();
+  for (const c of concepts) {
+    const byText = spellings(search)
+      .map((s) => relevance(searchDocOf(c), s))
+      .filter((s) => s !== null);
+    const points = named.get(c.slug);
+    if (points !== undefined || byText.length > 0) scores.set(c, (points ?? 0) + Math.max(0, ...byText));
+  }
+  return scores;
 }
 
 const byDifficulty = (difficulty: string) => CONCEPTS.filter((c) => c.difficulty === difficulty).length;
@@ -226,11 +227,9 @@ export const seedCatalogue: CatalogueSource = {
     const rawSearch = search?.trim() ?? '';
     // CONCEPTS is already in importance, then title order, and sorting keeps that order for ties.
     if (rawSearch) {
-      const scores = new Map<ConceptDetailDTO, number>();
-      for (const c of found) {
-        const score = relevance(searchDocOf(c), rawSearch);
-        if (score !== null) scores.set(c, score);
-      }
+      let scores = matches(found, rawSearch);
+      const corrected = scores.size === 0 ? correctSpelling(rawSearch, CONCEPTS) : null;
+      if (corrected) scores = matches(found, corrected);
       found = [...scores.keys()].sort((a, b) => scores.get(b)! - scores.get(a)!);
     } else if (sort === 'alphabetical') {
       found.sort((a, b) => compare(a.title.toLowerCase(), b.title.toLowerCase()) || compare(a.title, b.title));
@@ -275,7 +274,7 @@ export function createCatalogueApp() {
     res.json({ user: null, accounts: false });
   });
 
-  addCatalogueRoutes(app, seedCatalogue);
+  addCatalogueRoutes(app, seedCatalogue, { accounts: false });
 
   app.use('/api', (_req, res) => {
     res.status(503).json({

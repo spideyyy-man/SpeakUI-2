@@ -100,7 +100,7 @@ function ImageHotspotsStage({ beat, done, showMe }: StageProps) {
               ))}
             </ul>
           ) : (
-            <p className="m-0 px-3 py-2 font-mono text-[9px] text-[#333333]">{faint ? 'Four grey dots, somewhere on a grey room' : 'Tap any dot to see what it is and what it costs'}</p>
+            <p className="m-0 px-3 py-2 font-mono text-[11px] leading-tight text-[#333333]">{faint ? 'Four grey dots, somewhere on a grey room' : 'Tap any dot to see what it is and what it costs'}</p>
           )}
           {named && <Tag className="absolute right-2 -top-3">Tap a dot, see the thing</Tag>}
         </div>

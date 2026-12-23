@@ -19,6 +19,7 @@ import {
   getPriorityBucket,
 } from '../../shared/types.js';
 import type { DatabaseAdapter, DbExecutor } from '../db/client.js';
+import { type NamedLesson, correctSpelling, extractSearchTokens, namePoints, spellings, wordStart } from '../search.js';
 
 interface RawConceptRow {
   id: string;
@@ -385,39 +386,40 @@ export async function listPublishedConcepts(
   return { items, total };
 }
 
-const SEARCH_STOP_WORDS = new Set([
-  'a', 'an', 'the', 'and', 'or', 'but', 'of', 'to', 'in', 'on', 'at', 'by', 'for', 'with',
-  'from', 'into', 'onto', 'is', 'are', 'was', 'were', 'be', 'been', 'being', 'it', 'its',
-  'that', 'this', 'these', 'those', 'which', 'what', 'when', 'where', 'how', 'who', 'i',
-  'want', 'need', 'like', 'make', 'get', 'something', 'thing', 'stuff', 'way', 'can', 'does',
-]);
-
-export function extractSearchTokens(rawQuery: string): string[] {
-  const words = rawQuery
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .map((w) => w.trim())
-    .filter((w) => w.length >= 2 && !SEARCH_STOP_WORDS.has(w));
-  return Array.from(new Set(words)).slice(0, 6);
-}
-
 /**
  * Strictly read-only database-backed Explore catalog query.
  * Supports natural-language search, full-text ranking, combined domain/difficulty/status filters,
  * scalable pagination, and authentic preview payloads without ever modifying discovery_state or progress.
  */
-export async function explorePublishedConcepts(
+export async function explorePublishedConcepts(db: DatabaseAdapter, options?: ExploreOptions): Promise<ExploreResponseDTO> {
+  const search = options?.search?.trim();
+  if (!search) return explore(db, options, []);
+
+  const lessons = await db.withTransaction(
+    async (tx) =>
+      (await tx.query<NamedLesson>('SELECT slug, title FROM concepts WHERE is_published = TRUE AND is_archived = FALSE')).rows,
+    { userId: null, role: 'system' }
+  );
+  const found = await explore(db, options, lessons);
+  const corrected = found.pagination.totalFiltered === 0 ? correctSpelling(search, lessons) : null;
+  return corrected ? explore(db, { ...options, search: corrected }, lessons) : found;
+}
+
+interface ExploreOptions {
+  userId?: string | null;
+  search?: string;
+  domain?: 'all' | DomainSlug;
+  difficulty?: 'all' | Difficulty;
+  status?: ExploreStatusFilter;
+  sort?: ExploreSort;
+  page?: number;
+  pageSize?: number;
+}
+
+async function explore(
   db: DatabaseAdapter,
-  options?: {
-    userId?: string | null;
-    search?: string;
-    domain?: 'all' | DomainSlug;
-    difficulty?: 'all' | Difficulty;
-    status?: ExploreStatusFilter;
-    sort?: ExploreSort;
-    page?: number;
-    pageSize?: number;
-  }
+  options: ExploreOptions | undefined,
+  lessons: NamedLesson[]
 ): Promise<ExploreResponseDTO> {
   const userId = options?.userId ?? null;
   const page = Math.max(options?.page ?? 1, 1);
@@ -464,10 +466,6 @@ export async function explorePublishedConcepts(
       let rankExpr = `0::double precision`;
 
       if (rawSearch.length > 0) {
-        const escaped = rawSearch.replace(/[\\%_]/g, '\\$&');
-        params.push(`%${escaped}%`);
-        const likeIdx = params.length;
-
         const docExpr = `(
           coalesce(c.title, '') || ' ' ||
           coalesce(c.slug, '') || ' ' ||
@@ -486,58 +484,73 @@ export async function explorePublishedConcepts(
           setweight(to_tsvector('english', coalesce(c.full_explanation, '') || ' ' || coalesce(c.usage_context, '')), 'C')
         )`;
 
-        const tokens = extractSearchTokens(rawSearch);
-        const searchBranches: string[] = [
-          `c.title ILIKE $${likeIdx} ESCAPE '\\'`,
-          `c.slug ILIKE $${likeIdx} ESCAPE '\\'`,
-          `c.plain_intent ILIKE $${likeIdx} ESCAPE '\\'`,
-          `c.short_description ILIKE $${likeIdx} ESCAPE '\\'`,
-          `c.vocabulary::text ILIKE $${likeIdx} ESCAPE '\\'`,
-        ];
+        const searchBranches: string[] = [];
+        const ranks: string[] = [];
+        for (const spelling of spellings(rawSearch)) {
+          params.push(wordStart(spelling, '\\m'));
+          const phraseIdx = params.length;
+          const tokens = extractSearchTokens(spelling);
+          searchBranches.push(
+            `c.title ~* $${phraseIdx}`,
+            `c.slug ~* $${phraseIdx}`,
+            `c.plain_intent ~* $${phraseIdx}`,
+            `c.short_description ~* $${phraseIdx}`,
+            `c.vocabulary::text ~* $${phraseIdx}`
+          );
 
-        const rankParts: string[] = [
-          `CASE WHEN c.title ILIKE $${likeIdx} ESCAPE '\\' THEN 5.0 ELSE 0.0 END`,
-          `CASE WHEN c.plain_intent ILIKE $${likeIdx} ESCAPE '\\' THEN 3.5 ELSE 0.0 END`,
-          `CASE WHEN c.short_description ILIKE $${likeIdx} ESCAPE '\\' THEN 2.0 ELSE 0.0 END`,
-          `CASE WHEN c.vocabulary::text ILIKE $${likeIdx} ESCAPE '\\' THEN 1.8 ELSE 0.0 END`,
-        ];
+          const rankParts: string[] = [
+            `CASE WHEN c.title ~* $${phraseIdx} THEN 5.0 ELSE 0.0 END`,
+            `CASE WHEN c.plain_intent ~* $${phraseIdx} THEN 3.5 ELSE 0.0 END`,
+            `CASE WHEN c.short_description ~* $${phraseIdx} THEN 2.0 ELSE 0.0 END`,
+            `CASE WHEN c.vocabulary::text ~* $${phraseIdx} THEN 1.8 ELSE 0.0 END`,
+          ];
 
-        // Only apply English FTS / token matching when query does not look like a raw SQL wildcard literal
-        const hasWildcardChars = /[%_\\]/.test(rawSearch);
-        if (!hasWildcardChars && tokens.length > 0) {
-          params.push(rawSearch);
-          const plainTsIdx = params.length;
-          searchBranches.push(`${ftsExpr} @@ plainto_tsquery('english', $${plainTsIdx})`);
-          rankParts.push(`ts_rank_cd(${ftsExpr}, plainto_tsquery('english', $${plainTsIdx})) * 4.0`);
+          // Only apply English FTS / token matching when query does not look like a raw SQL wildcard literal
+          const hasWildcardChars = /[%_\\]/.test(spelling);
+          if (!hasWildcardChars && tokens.length > 0) {
+            params.push(spelling);
+            const plainTsIdx = params.length;
+            searchBranches.push(`${ftsExpr} @@ plainto_tsquery('english', $${plainTsIdx})`);
+            rankParts.push(`ts_rank_cd(${ftsExpr}, plainto_tsquery('english', $${plainTsIdx})) * 4.0`);
 
-          const prefixAndQuery = tokens.map((t) => `${t}:*`).join(' & ');
-          params.push(prefixAndQuery);
-          const andTsIdx = params.length;
-          searchBranches.push(`${ftsExpr} @@ to_tsquery('english', $${andTsIdx})`);
-          rankParts.push(`ts_rank_cd(${ftsExpr}, to_tsquery('english', $${andTsIdx})) * 3.0`);
+            const prefixAndQuery = tokens.map((t) => `${t}:*`).join(' & ');
+            params.push(prefixAndQuery);
+            const andTsIdx = params.length;
+            searchBranches.push(`${ftsExpr} @@ to_tsquery('english', $${andTsIdx})`);
+            rankParts.push(`ts_rank_cd(${ftsExpr}, to_tsquery('english', $${andTsIdx})) * 3.0`);
 
-          // For conversational multi-word queries (3+ meaningful words like "The menu that opens below a button"),
-          // match concepts where at least 60% of the stemmed/prefix tokens hit so beginners find concepts even with imperfect phrasing.
-          if (tokens.length >= 3) {
-            const minHits = Math.ceil(tokens.length * 0.6);
-            const hitChecks: string[] = [];
-            for (const tok of tokens) {
-              params.push(`${tok}:*`);
-              const tokTsIdx = params.length;
-              params.push(`%${tok}%`);
-              const tokLikeIdx = params.length;
-              hitChecks.push(
-                `(CASE WHEN (${ftsExpr} @@ to_tsquery('english', $${tokTsIdx}) OR ${docExpr} ILIKE $${tokLikeIdx}) THEN 1 ELSE 0 END)`
-              );
+            // For conversational multi-word queries (3+ meaningful words like "The menu that opens below a button"),
+            // match concepts where at least 60% of the stemmed/prefix tokens hit so beginners find concepts even with imperfect phrasing.
+            if (tokens.length >= 3) {
+              const minHits = Math.ceil(tokens.length * 0.6);
+              const hitChecks: string[] = [];
+              for (const tok of tokens) {
+                params.push(`${tok}:*`);
+                const tokTsIdx = params.length;
+                params.push(wordStart(tok, '\\m'));
+                const tokStartIdx = params.length;
+                hitChecks.push(
+                  `(CASE WHEN (${ftsExpr} @@ to_tsquery('english', $${tokTsIdx}) OR ${docExpr} ~* $${tokStartIdx}) THEN 1 ELSE 0 END)`
+                );
+              }
+              const hitSumExpr = `(${hitChecks.join(' + ')})`;
+              searchBranches.push(`${hitSumExpr} >= ${minHits}`);
+              rankParts.push(`(${hitSumExpr}::double precision / ${tokens.length}.0) * 2.5`);
             }
-            const hitSumExpr = `(${hitChecks.join(' + ')})`;
-            searchBranches.push(`${hitSumExpr} >= ${minHits}`);
-            rankParts.push(`(${hitSumExpr}::double precision / ${tokens.length}.0) * 2.5`);
           }
+          ranks.push(`(${rankParts.join(' + ')})`);
+        }
+        rankExpr = `GREATEST(${ranks.join(', ')})`;
+
+        const named = namePoints(rawSearch, lessons);
+        if (named.size > 0) {
+          params.push(JSON.stringify(Object.fromEntries(named)));
+          const points = `($${params.length}::text::jsonb ->> c.slug)`;
+          searchBranches.push(`${points} IS NOT NULL`);
+          rankExpr = `(${rankExpr} + COALESCE(${points}::double precision, 0))`;
         }
 
         conditions.push(`(${searchBranches.join(' OR ')})`);
-        rankExpr = `(${rankParts.join(' + ')})`;
       }
 
       const whereClause = `WHERE ${conditions.join(' AND ')}`;

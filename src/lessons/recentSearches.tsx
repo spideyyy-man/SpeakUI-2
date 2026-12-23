@@ -83,10 +83,10 @@ function RecentSearchesStage({ beat, done, showMe }: StageProps) {
               </ul>
             </div>
           )}
-          <p className="m-0 mt-auto border-t border-[#C8C8C0] px-3 py-1.5 font-mono text-[9px] text-[#333333]">
+          <p className="m-0 mt-auto border-t border-[#C8C8C0] px-3 py-1.5 font-mono text-[11px] leading-tight text-[#333333]">
             {empty ? 'L-e-e-d-s… one thumb, coffee in the other hand' : removing && !xs ? 'No way to hide the Paris trip' : xs ? 'One tap on × and Paris is gone' : 'York is one tap away'}
           </p>
-          {named && <Tag className="absolute right-2 bottom-9">Last few, one tap away</Tag>}
+          {named && <Tag className="absolute right-2 bottom-11">Last few, one tap away</Tag>}
         </div>
       </Platform>
       {focusing && (

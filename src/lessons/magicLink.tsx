@@ -69,14 +69,14 @@ function MagicLinkStage({ beat, done, showMe }: StageProps) {
                   <span className="mt-1 flex items-center justify-center gap-1.5 bg-[#101010] py-1.5 font-semibold text-[#F7F7F2]">
                     <Mail aria-hidden="true" className="h-3.5 w-3.5" /> Email me a link to sign in
                   </span>
-                  <p className="m-0 font-mono text-[9px] text-[#333333]">No password to remember. Tap the link in the email.</p>
+                  <p className="m-0 font-mono text-[11px] leading-tight text-[#333333]">No password to remember. Tap the link in the email.</p>
                 </>
               )}
             </div>
           ) : vague ? (
             <div className="px-3 py-6 text-center">
               <p className="m-0 font-display text-[18px] font-bold">Sent!</p>
-              <p className="m-0 mt-2 font-mono text-[9px] text-[#333333]">Sent what? Where? Wanda waits. Nothing arrives; it’s in spam.</p>
+              <p className="m-0 mt-2 font-mono text-[11px] leading-tight text-[#333333]">Sent what? Where? Wanda waits. Nothing arrives; it’s in spam.</p>
             </div>
           ) : (
             <div className="flex flex-col gap-1.5 px-3 py-3 text-[10px]">

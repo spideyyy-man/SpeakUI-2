@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   Check,
   ChevronDown,
@@ -61,6 +61,7 @@ export function DropdownLabRenderer({ props }: { props: PlaygroundProperties }) 
   const [lastAction, setLastAction] = useState<string>('Inspect Design Tokens');
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const listId = useId();
 
   // Outside-click dismissal (Fixes Audit B.2!)
   useEffect(() => {
@@ -98,6 +99,11 @@ export function DropdownLabRenderer({ props }: { props: PlaygroundProperties }) 
     }
   };
 
+  const pick = (idx: number) => {
+    if (mode === 'nested' && idx === 0) setNestedOpen((v) => !v);
+    else handleSelect(visibleItems[idx]!.id, visibleItems[idx]!.label);
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (!isOpen && (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
@@ -118,10 +124,13 @@ export function DropdownLabRenderer({ props }: { props: PlaygroundProperties }) 
       setActiveIndex((prev) =>
         visibleItems.length ? (prev - 1 + visibleItems.length) % visibleItems.length : 0
       );
-    } else if (e.key === 'Enter' && visibleItems[activeIndex]) {
+    } else if (
+      e.key === 'Enter' &&
+      visibleItems[activeIndex] &&
+      (e.target as HTMLElement).getAttribute('role') === 'combobox' // other buttons in here keep their own Enter
+    ) {
       e.preventDefault();
-      const target = visibleItems[activeIndex]!;
-      handleSelect(target.id, target.label);
+      pick(activeIndex);
     }
   };
 
@@ -152,6 +161,12 @@ export function DropdownLabRenderer({ props }: { props: PlaygroundProperties }) 
           };
 
   const isMega = mode === 'mega';
+  const optionId = (id: string) => `${listId}-${id}`;
+  // Focus stays on the trigger or the filter while the arrows move, so each names the option it points at.
+  const pointsAt = {
+    'aria-controls': isOpen ? listId : undefined,
+    'aria-activedescendant': isOpen && visibleItems[activeIndex] ? optionId(visibleItems[activeIndex].id) : undefined,
+  };
 
   return (
     <div
@@ -173,8 +188,11 @@ export function DropdownLabRenderer({ props }: { props: PlaygroundProperties }) 
       <div className="flex flex-wrap items-center gap-2.5">
         <button
           type="button"
+          role="combobox"
+          aria-label={triggerLabel}
           aria-haspopup="listbox"
           aria-expanded={isOpen}
+          {...pointsAt}
           onClick={() => setIsOpen((v) => !v)}
           style={{ borderRadius: `${Math.min(borderRadius, 12)}px` }}
           className="inline-flex items-center justify-between gap-3 px-4 py-2.5 text-sm font-semibold bg-[var(--bg-elevated)] text-[var(--ink-primary)] border-2 border-[var(--border-strong)] hover:bg-[#F5E642] hover:text-[#101010] hover:border-[#101010] transition-colors min-h-[42px]"
@@ -209,7 +227,7 @@ export function DropdownLabRenderer({ props }: { props: PlaygroundProperties }) 
                   type="button"
                   aria-label={`Remove ${item.label}`}
                   onClick={() => handleSelect(item.id, item.label)}
-                  className="hover:opacity-75"
+                  className="-my-0.5 -mr-1.5 flex h-6 w-6 items-center justify-center hover:opacity-75"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -222,8 +240,6 @@ export function DropdownLabRenderer({ props }: { props: PlaygroundProperties }) 
       {/* Floating Menu Surface (Supports Multi-Column Mega Menu — Fixes Audit B.6!) */}
       {isOpen && (
         <div
-          role="listbox"
-          aria-label={triggerLabel}
           style={{
             borderRadius: `${borderRadius}px`,
             ...transitionStyle,
@@ -238,6 +254,10 @@ export function DropdownLabRenderer({ props }: { props: PlaygroundProperties }) 
               <Search className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" />
               <input
                 type="text"
+                role="combobox"
+                aria-expanded={isOpen}
+                aria-autocomplete="list"
+                {...pointsAt}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Filter commands..."
@@ -249,7 +269,7 @@ export function DropdownLabRenderer({ props }: { props: PlaygroundProperties }) 
                   type="button"
                   aria-label="Clear filter"
                   onClick={() => setQuery('')}
-                  className="text-[var(--text-secondary)] hover:text-[var(--ink-primary)]"
+                  className="-my-1 flex h-6 w-6 shrink-0 items-center justify-center text-[var(--text-secondary)] hover:text-[var(--ink-primary)]"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -262,7 +282,7 @@ export function DropdownLabRenderer({ props }: { props: PlaygroundProperties }) 
               No matching options for “{query}”
             </div>
           ) : isMega ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div id={listId} role="listbox" aria-label={triggerLabel} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {visibleItems.map((item, idx) => {
                 const Icon = item.icon;
                 const isFocused = idx === activeIndex;
@@ -271,6 +291,7 @@ export function DropdownLabRenderer({ props }: { props: PlaygroundProperties }) 
                     key={item.id}
                     type="button"
                     role="option"
+                    id={optionId(item.id)}
                     aria-selected={selectedSingle === item.id}
                     onMouseEnter={() => setActiveIndex(idx)}
                     onClick={() => handleSelect(item.id, item.label)}
@@ -296,7 +317,13 @@ export function DropdownLabRenderer({ props }: { props: PlaygroundProperties }) 
               })}
             </div>
           ) : (
-            <div className="space-y-0.5">
+            <div
+              id={listId}
+              role="listbox"
+              aria-label={triggerLabel}
+              aria-multiselectable={mode === 'multi-select' || mode === 'checkbox' || undefined}
+              className="space-y-0.5"
+            >
               {visibleItems.map((item, idx) => {
                 const Icon = item.icon;
                 const isChecked =
@@ -321,15 +348,10 @@ export function DropdownLabRenderer({ props }: { props: PlaygroundProperties }) 
                     <button
                       type="button"
                       role="option"
+                      id={optionId(item.id)}
                       aria-selected={isChecked}
                       onMouseEnter={() => setActiveIndex(idx)}
-                      onClick={() => {
-                        if (mode === 'nested' && idx === 0) {
-                          setNestedOpen((v) => !v);
-                        } else {
-                          handleSelect(item.id, item.label);
-                        }
-                      }}
+                      onClick={() => pick(idx)}
                       style={{
                         borderRadius: `${Math.max(borderRadius - 3, 2)}px`,
                         backgroundColor: isFocused ? accent.bg : 'transparent',

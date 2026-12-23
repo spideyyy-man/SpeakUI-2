@@ -85,7 +85,7 @@ function HalftoneStage({ beat, done, showMe }: StageProps) {
             <span>Doors 7pm · £12</span>
             <span>thecrane.example</span>
           </p>
-          <p className="m-0 mt-1.5 bg-[#101010] px-2 py-1 font-mono text-[9px] text-[#F7F7F2]">
+          <p className="m-0 mt-1.5 bg-[#101010] px-2 py-1 font-mono text-[11px] leading-tight text-[#F7F7F2]">
             {grey ? 'A grey photo pasted onto a two-colour poster' : sizing && cell < 5 ? 'So fine it turns back into flat grey' : sizing && cell > 8 ? 'Dots so big the face breaks up' : 'Big dots in the shadows, tiny in the light'}
           </p>
           {named && <Tag className="absolute right-2 -top-3">Shades made of dots</Tag>}

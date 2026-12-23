@@ -68,7 +68,7 @@ function SeatMapStage({ beat, done, showMe }: StageProps) {
                   ))}
                 </div>
               ))}
-              <p className="m-0 mt-3 font-mono text-[9px] text-[#333333]">Row C, seats 5 and 6. Near the front? On the aisle? Behind a pillar?</p>
+              <p className="m-0 mt-3 font-mono text-[11px] leading-tight text-[#333333]">Row C, seats 5 and 6. Near the front? On the aisle? Behind a pillar?</p>
             </div>
           ) : (
             <div className="px-3 py-2.5">
@@ -99,7 +99,7 @@ function SeatMapStage({ beat, done, showMe }: StageProps) {
                 <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-t-[4px] bg-[#A5A59D]" />Taken</span>
                 <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-t-[4px] border-2 border-[#101010]" />Free</span>
               </p>
-              <p className="m-0 mt-1.5 font-mono text-[9px] text-[#333333]">{zones ? 'C5, C6 · £28 each · £56' : 'C5, C6 · price shown at checkout'}</p>
+              <p className="m-0 mt-1.5 font-mono text-[11px] leading-tight text-[#333333]">{zones ? 'C5, C6 · £28 each · £56' : 'C5, C6 · price shown at checkout'}</p>
             </div>
           )}
           {named && <Tag className="absolute right-2 -top-3">The room, seat by seat</Tag>}

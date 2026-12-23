@@ -1,6 +1,6 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Check, Copy, RotateCcw } from 'lucide-react';
-import { PREVIEW_SANDBOX, previewDocument, recipeNote } from '@/lib/recipePreview';
+import { PREVIEW_SANDBOX, isolated, previewDocument, previewError, recipeNote } from '@/lib/recipePreview';
 import { loadRecipe } from '@/lib/recipes';
 import { readStored, writeStored } from '@/lib/storage';
 
@@ -19,6 +19,8 @@ export default function CodeBench({ slug, title }: { slug: string; title: string
   const [phone, setPhone] = useState(false);
   const [kept, setKept] = useState(true);
   const [note, setNote] = useState('');
+  const [problem, setProblem] = useState('');
+  const frame = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
     let alive = true;
@@ -46,6 +48,17 @@ export default function CodeBench({ slug, title }: { slug: string; title: string
     return () => window.clearTimeout(timer);
   }, [code]);
 
+  // Before the new frame can run, so its first error is heard.
+  useLayoutEffect(() => {
+    setProblem('');
+    const listen = (e: MessageEvent) => {
+      const found = e.source !== null && e.source === frame.current?.contentWindow ? previewError(e.data) : null;
+      if (found) setProblem((first) => first || found); // later errors mostly follow from the first
+    };
+    window.addEventListener('message', listen);
+    return () => window.removeEventListener('message', listen);
+  }, [shown]);
+
   if (state === 'none') return null;
 
   const edit = (next: string) => {
@@ -56,7 +69,7 @@ export default function CodeBench({ slug, title }: { slug: string; title: string
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(code);
+      await navigator.clipboard.writeText(isolated(code));
       setNote('Copied');
     } catch {
       setNote('Copying was blocked by the browser. Select the code and copy it by hand.');
@@ -129,6 +142,9 @@ export default function CodeBench({ slug, title }: { slug: string; title: string
               aria-describedby={`${id}-help`}
               className="block w-full h-[320px] sm:h-[420px] xl:h-auto xl:flex-1 xl:min-h-[520px] resize-none p-4 bg-transparent font-mono text-base sm:text-[13px] leading-relaxed caret-[#F5E642] focus-visible:outline-[#F5E642] focus-visible:-outline-offset-2 focus-visible:shadow-none"
             />
+            <p role="status" data-testid="code-problem" className="m-0 px-4 text-sm break-words">
+              {problem && <span className="block py-3 border-t border-[#383834] text-[#F5E642]">Script error. {problem}</span>}
+            </p>
           </div>
 
           <div className="flex flex-col min-w-0 border-t-2 xl:border-t-0 xl:border-l-2 border-[var(--border-strong)]">
@@ -153,6 +169,7 @@ export default function CodeBench({ slug, title }: { slug: string; title: string
             <div className="flex flex-1 bg-[var(--bg-surface)]">
               {/* A fresh frame per version: rewriting srcDoc in place would add a step to the Back button. */}
               <iframe
+                ref={frame}
                 key={shown}
                 title={`${title}, running`}
                 data-testid="code-preview"

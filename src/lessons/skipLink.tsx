@@ -68,7 +68,7 @@ function SkipLinkStage({ beat, done, showMe }: StageProps) {
             <p className="m-0 mt-0.5 h-6 w-[60%] border-2 border-[#101010]" />
             <p className="m-0 mt-2 inline-block bg-[#101010] px-2.5 py-1 font-semibold text-[#F7F7F2]">Find</p>
           </div>
-          <p className="m-0 border-t border-[#C8C8C0] px-2.5 py-1.5 font-mono text-[9px] text-[#333333]">
+          <p className="m-0 border-t border-[#C8C8C0] px-2.5 py-1.5 font-mono text-[11px] leading-tight text-[#333333]">
             {menu ? '39 presses of Tab to reach the form' : invisible ? 'Tab 1 · focus is on… nothing you can see' : 'Tab 1 · Enter · straight to the form'}
           </p>
           {named && <Tag className="absolute right-2 -top-3">First Tab, past the menu</Tag>}

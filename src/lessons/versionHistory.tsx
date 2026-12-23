@@ -75,7 +75,7 @@ function VersionHistoryStage({ beat, done, showMe }: StageProps) {
           </ul>
           <div className="border-t-2 border-[#101010] px-3 py-2 text-[10px]">
             {latest ? (
-              <p className="m-0 font-mono text-[9px] text-[#333333]">Only this copy exists. Nani’s amounts were typed over at 14:02.</p>
+              <p className="m-0 font-mono text-[11px] leading-tight text-[#333333]">Only this copy exists. Nani’s amounts were typed over at 14:02.</p>
             ) : (
               <>
                 <p className="m-0 font-semibold">Earlier versions</p>
@@ -94,7 +94,7 @@ function VersionHistoryStage({ beat, done, showMe }: StageProps) {
                     </li>
                   ))}
                 </ul>
-                {replaced && <p className="m-0 mt-1 font-mono text-[9px] text-[#333333]">Faisal’s changes are gone for good.</p>}
+                {replaced && <p className="m-0 mt-1 font-mono text-[11px] leading-tight text-[#333333]">Faisal’s changes are gone for good.</p>}
               </>
             )}
           </div>

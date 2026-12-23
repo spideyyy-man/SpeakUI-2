@@ -296,6 +296,17 @@ export function ConceptRenderer({
       ? 'p-2.5 -mx-2.5 bg-[#F5E642]/20 border border-[#101010] transition-colors'
       : 'transition-colors';
 
+    const resetButton = isModified && (
+      <button
+        type="button"
+        onClick={() => resetSingleProp(ctrl)}
+        aria-label={`Reset ${ctrl.label}`}
+        className="ml-auto min-h-6 px-1.5 text-[11px] font-medium text-[var(--ink-primary)] underline underline-offset-2 shrink-0 pointer-coarse:min-h-11"
+      >
+        Reset
+      </button>
+    );
+
     if (ctrl.type === 'slider') {
       const min = ctrl.min ?? 0;
       const max = ctrl.max ?? 100;
@@ -305,22 +316,11 @@ export function ConceptRenderer({
 
       return (
         <div key={ctrl.key} className={`space-y-1.5 ${wrapperClass}`}>
-          <div className="flex items-center justify-between gap-2 text-xs">
-            <label
-              htmlFor={inputId}
-              className="font-medium text-[var(--ink-primary)] inline-flex items-center gap-1.5 truncate"
-            >
-              {isModified && (
-                <button
-                  type="button"
-                  onClick={() => resetSingleProp(ctrl)}
-                  title={`Reset ${ctrl.label}`}
-                  aria-label={`Reset ${ctrl.label}`}
-                  className="w-2 h-2 bg-[#F5E642] border border-[#101010] shrink-0"
-                />
-              )}
-              <span className="truncate">{ctrl.label}</span>
+          <div className="flex min-h-6 items-center justify-between gap-2 text-xs">
+            <label htmlFor={inputId} className="font-medium text-[var(--ink-primary)] truncate">
+              {ctrl.label}
             </label>
+            {resetButton}
             <span className="px-1.5 py-0.5 bg-[var(--bg-surface)] font-mono text-[11px] font-semibold text-[var(--ink-primary)] tabular-nums shrink-0">
               {numVal}
               {ctrl.unit ?? ''}
@@ -345,16 +345,9 @@ export function ConceptRenderer({
       if (opts.length <= 3) {
         return (
           <div key={ctrl.key} className={`space-y-1.5 ${wrapperClass}`}>
-            <div className="text-xs font-medium text-[var(--ink-primary)] flex items-center gap-1.5">
-              {isModified && (
-                <button
-                  type="button"
-                  onClick={() => resetSingleProp(ctrl)}
-                  aria-label={`Reset ${ctrl.label}`}
-                  className="w-2 h-2 bg-[#F5E642] border border-[#101010] shrink-0"
-                />
-              )}
+            <div className="text-xs font-medium text-[var(--ink-primary)] flex min-h-6 items-center gap-1.5">
               <span>{ctrl.label}</span>
+              {resetButton}
             </div>
             <div
               role="group"
@@ -371,7 +364,7 @@ export function ConceptRenderer({
                     aria-pressed={active}
                     title={opt.label}
                     onClick={() => updateProp(ctrl, opt.value)}
-                    className={`px-1.5 py-1.5 text-[11px] truncate transition-colors min-h-[30px] ${
+                    className={`px-1.5 py-1.5 text-[11px] truncate transition-colors min-h-[30px] pointer-coarse:min-h-11 ${
                       active
                         ? 'bg-[#101010] text-[#F5E642] font-semibold'
                         : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] font-medium'
@@ -435,7 +428,7 @@ export function ConceptRenderer({
             role="switch"
             aria-checked={checked}
             onClick={() => updateProp(ctrl, !checked)}
-            className={`w-10 h-5.5 p-0.5 border border-[var(--border-strong)] transition-colors flex items-center shrink-0 ${
+            className={`relative after:absolute after:-inset-x-1 after:-inset-y-3 w-10 h-5.5 p-0.5 border border-[var(--border-strong)] transition-colors flex items-center shrink-0 ${
               checked ? 'bg-[#F5E642]' : 'bg-[var(--bg-surface)]'
             }`}
           >

@@ -90,10 +90,10 @@ function SquashAndStretchStage({ beat, done, showMe, reducedMotion }: StageProps
             </motion.div>
           </div>
           <div className="px-3 pt-2">
-            <p className="m-0 font-mono text-[9px] uppercase tracking-[0.08em] text-[#333333]">One bounce, frame by frame</p>
+            <p className="m-0 font-mono text-[11px] leading-tight uppercase tracking-[0.08em] text-[#333333]">One bounce, frame by frame</p>
             <Frames rigid={rigid} flat={flat} />
           </div>
-          <p className="m-0 mt-auto border-t border-[#C8C8C0] px-3 py-1.5 font-mono text-[9px] text-[#333333]">
+          <p className="m-0 mt-auto border-t border-[#C8C8C0] px-3 py-1.5 font-mono text-[11px] leading-tight text-[#333333]">
             {rigid ? 'A hard circle. It looks like a diagram.' : flat ? 'Flatter but not wider: it seems to shrink.' : 'Long as it falls, wide as it lands'}
           </p>
           {named && <Tag className="absolute right-2 top-[42px]">Stretches, squashes, same size</Tag>}

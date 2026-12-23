@@ -83,7 +83,7 @@ function NeumorphismStage({ beat, done, showMe }: StageProps) {
               <Leaf aria-hidden="true" className="h-3.5 w-3.5" /> Eco
             </span>
           </div>
-          <p className="m-0 mt-auto px-4 py-2 font-mono text-[9px] text-[#333333]">
+          <p className="m-0 mt-auto px-4 py-2 font-mono text-[11px] leading-tight text-[#333333]">
             {stickers ? 'Stickers on a toy, not the white box on the wall' : faint ? 'Is Boost on? Only a faint shadow says so.' : 'Soft and moulded, and Boost is clearly on'}
           </p>
           {named && <Tag className="absolute right-2 top-[30px]">Moulded from the surface</Tag>}

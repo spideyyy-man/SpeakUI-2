@@ -81,12 +81,12 @@ function AddressLookupStage({ beat, done, showMe }: StageProps) {
                 </ul>
                 {missingBeat || named ? (
                   stuck ? (
-                    <p className="m-0 mt-2 font-mono text-[9px] text-[#333333]">Plot 14 isn’t in the list. No other way in.</p>
+                    <p className="m-0 mt-2 font-mono text-[11px] leading-tight text-[#333333]">Plot 14 isn’t in the list. No other way in.</p>
                   ) : (
                     <p className="m-0 mt-2 font-semibold underline">Can’t see it? Type the address yourself</p>
                   )
                 ) : (
-                  <p className="m-0 mt-2 font-mono text-[9px] text-[#333333]">One tap fills in the street, town and county.</p>
+                  <p className="m-0 mt-2 font-mono text-[11px] leading-tight text-[#333333]">One tap fills in the street, town and county.</p>
                 )}
               </>
             )}

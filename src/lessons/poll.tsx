@@ -93,7 +93,7 @@ function PollStage({ beat, done, showMe }: StageProps) {
               {form && <span className="mt-2 block w-[70px] bg-[#101010] py-1 text-center text-[9px] font-semibold text-[#F7F7F2]">Submit vote</span>}
             </div>
           </div>
-          <p className="m-0 border-t border-[#C8C8C0] bg-[#F7F7F2] px-3 py-1.5 font-mono text-[9px] text-[#333333]">
+          <p className="m-0 border-t border-[#C8C8C0] bg-[#F7F7F2] px-3 py-1.5 font-mono text-[11px] leading-tight text-[#333333]">
             {form ? 'Tiny circle, then find Submit. The bus lurches.' : thanks ? 'Voted. But who’s winning?' : results ? 'Yellow’s ahead; his pick is ticked' : 'One tap on a colour and it counts'}
           </p>
           {named && <Tag className="absolute right-2 top-[42px]">Tap to vote, see the split</Tag>}

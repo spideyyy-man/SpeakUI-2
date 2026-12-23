@@ -71,7 +71,7 @@ function AutosaveIndicatorStage({ beat, done, showMe }: StageProps) {
                 <span className="bg-[#101010] px-3 py-1 font-semibold text-[#F7F7F2]">Save</span>
               </p>
             ) : (
-              <p className="m-0 mt-2.5 font-mono text-[9px] text-[#333333]">{toasts ? 'Every few seconds, while he types:' : 'Kept as he types. Nothing to press.'}</p>
+              <p className="m-0 mt-2.5 font-mono text-[11px] leading-tight text-[#333333]">{toasts ? 'Every few seconds, while he types:' : 'Kept as he types. Nothing to press.'}</p>
             )}
             {toasts && (
               <div className="absolute inset-x-3 bottom-8 flex flex-col gap-1">

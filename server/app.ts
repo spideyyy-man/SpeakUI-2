@@ -201,11 +201,24 @@ export function createBaseApp() {
   return app;
 }
 
-export function addCatalogueRoutes(app: Express, source: CatalogueSource): void {
+/** For an answer that is the same for everyone: the CDN keeps it 5 minutes, then refreshes it in the background. */
+const sharedFor = (seconds: number) => `public, max-age=${seconds}, s-maxage=300, stale-while-revalidate=3600`;
+
+/** Without accounts nothing is personal, so even answers that could carry someone's progress may be shared. */
+export function addCatalogueRoutes(app: Express, source: CatalogueSource, { accounts = true } = {}): void {
+  const setPersonalCaching = (req: Request, res: Response) => {
+    if (!accounts) {
+      res.setHeader('Cache-Control', sharedFor(30));
+      return;
+    }
+    res.vary('Cookie'); // a copy cached before signing in lacks the person's progress
+    res.setHeader('Cache-Control', req.user ? 'no-store, private' : 'public, max-age=30');
+  };
+
   // ================= PUBLIC DOMAINS & CONCEPTS =================
   app.get('/api/domains', async (_req, res, next) => {
     try {
-      res.setHeader('Cache-Control', 'public, max-age=60');
+      res.setHeader('Cache-Control', sharedFor(60));
       const domains = await source.listDomains();
       res.json({ domains });
     } catch (err) {
@@ -215,7 +228,7 @@ export function addCatalogueRoutes(app: Express, source: CatalogueSource): void 
 
   app.get('/api/concepts', async (req, res, next) => {
     try {
-      res.setHeader('Cache-Control', 'public, max-age=30');
+      res.setHeader('Cache-Control', sharedFor(30));
       const domainParam = typeof req.query.domain === 'string' ? req.query.domain : undefined;
       const domainSlug = domainParam ? DomainSlugSchema.parse(domainParam) : undefined;
       const limit =
@@ -236,12 +249,7 @@ export function addCatalogueRoutes(app: Express, source: CatalogueSource): void 
 
   app.get('/api/explore', async (req, res, next) => {
     try {
-      res.vary('Cookie'); // a copy cached before signing in lacks the person's progress
-      if (req.user) {
-        res.setHeader('Cache-Control', 'no-store, private');
-      } else {
-        res.setHeader('Cache-Control', 'public, max-age=30');
-      }
+      setPersonalCaching(req, res);
 
       const search = typeof req.query.search === 'string' ? req.query.search : undefined;
       const rawDomain = typeof req.query.domain === 'string' ? req.query.domain : 'all';
@@ -281,12 +289,7 @@ export function addCatalogueRoutes(app: Express, source: CatalogueSource): void 
 
   app.get('/api/concepts/:slug', async (req, res, next) => {
     try {
-      res.vary('Cookie'); // a copy cached before signing in lacks the person's progress
-      if (req.user) {
-        res.setHeader('Cache-Control', 'no-store, private');
-      } else {
-        res.setHeader('Cache-Control', 'public, max-age=30');
-      }
+      setPersonalCaching(req, res);
       const slug = z.string().min(1).max(100).parse(req.params.slug);
       const concept = await source.getConceptDetailBySlug(slug, {
         userId: req.user?.id ?? null,
@@ -788,7 +791,7 @@ export function createApp(db: DatabaseAdapter) {
   const distPath = path.resolve(__dirname, '../dist');
   if (fs.existsSync(distPath)) {
     app.use(express.static(distPath));
-    app.get(/^\/(?!api).*/, (_req, res) => {
+    app.get(/^\/(?!api|assets\/).*/, (_req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }

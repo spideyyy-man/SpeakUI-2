@@ -69,7 +69,7 @@ function AccountSwitcherStage({ beat, done, showMe }: StageProps) {
                 <span className="flex-1">{same ? 'Write a caption…' : 'Posting as Crumb & Co'}</span>
               </div>
               <span className="mt-2 bg-[#101010] py-1.5 text-center font-semibold text-[#F7F7F2]">Share</span>
-              <p className="m-0 mt-1 font-mono text-[9px] text-[#333333]">{same ? 'Which account is this going to?' : 'Her shop’s picture and name, right on the post'}</p>
+              <p className="m-0 mt-1 font-mono text-[11px] leading-tight text-[#333333]">{same ? 'Which account is this going to?' : 'Her shop’s picture and name, right on the post'}</p>
             </div>
           ) : signout ? (
             <div className="flex flex-1 flex-col gap-1.5 px-3 py-3 text-[10px]">
@@ -79,7 +79,7 @@ function AccountSwitcherStage({ beat, done, showMe }: StageProps) {
                   <span className="font-mono">{i + 1}.</span> {s}
                 </p>
               ))}
-              <p className="m-0 mt-auto font-mono text-[9px] text-[#333333]">…and back again for her own account. Six times a day.</p>
+              <p className="m-0 mt-auto font-mono text-[11px] leading-tight text-[#333333]">…and back again for her own account. Six times a day.</p>
             </div>
           ) : (
             <div className="relative flex-1">

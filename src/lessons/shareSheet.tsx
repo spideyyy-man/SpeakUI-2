@@ -64,7 +64,7 @@ function ShareSheetStage({ beat, done, showMe }: StageProps) {
                 </div>
               </div>
             </div>
-            <p className="m-0 border-t border-[#C8C8C0] px-3 py-1.5 font-mono text-[9px] text-[#333333]">
+            <p className="m-0 border-t border-[#C8C8C0] px-3 py-1.5 font-mono text-[11px] leading-tight text-[#333333]">
               {laptop === 'copy' ? 'Nothing to open on this laptop, so the button copies instead' : 'Clicked Share. Nothing happened.'}
             </p>
           </div>
@@ -84,7 +84,7 @@ function ShareSheetStage({ beat, done, showMe }: StageProps) {
                     </span>
                   ))}
                 </div>
-                <p className="m-0 mt-1 font-mono text-[9px] text-[#333333]">Twelve logos. Not the app she uses.</p>
+                <p className="m-0 mt-1 font-mono text-[11px] leading-tight text-[#333333]">Twelve logos. Not the app she uses.</p>
               </div>
             ) : (
               <>

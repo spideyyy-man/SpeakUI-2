@@ -81,7 +81,7 @@ function KenBurnsStage({ beat, done, showMe, reducedMotion }: StageProps) {
             </div>
           </div>
           <p className="m-0 mx-auto h-3 w-16 bg-[#333333]" />
-          <p className="m-0 mt-2 bg-[#F7F7F2] px-2 py-1 text-center font-mono text-[9px] text-[#333333]">
+          <p className="m-0 mt-2 bg-[#F7F7F2] px-2 py-1 text-center font-mono text-[11px] leading-tight text-[#333333]">
             {still ? 'Cut. Cut. Cut. Sixty still photos, five seconds each.' : `Each photo eases in and across over ${duration} s, then fades to the next`}
           </p>
           {named && <Tag className="absolute right-2 -top-3">Each photo drifts slowly</Tag>}

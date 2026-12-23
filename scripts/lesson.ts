@@ -6,7 +6,9 @@ import { ALL_SEED_CONCEPTS } from '../server/seed/index';
 import { AdminConceptUpsertSchema, DomainSlugSchema } from '../shared/types';
 import { findGaps, references, toWords } from './lesson-sources';
 import {
+  OTHER_NAMES_FILE,
   ROOT,
+  SITEMAP_FILE,
   WORK,
   addedSlugs,
   camel,
@@ -14,10 +16,12 @@ import {
   lessonSources,
   loadLesson,
   newLessonFile,
+  otherNamesModule,
   readConcept,
   recipeFile,
   recipeProblems,
   secretWords,
+  sitemap,
 } from './lesson-files';
 
 const USAGE = `Adds lessons. Everything repeatable runs by itself; it stops only where someone has to decide something.
@@ -415,11 +419,15 @@ async function check(...slugs: string[]) {
   if (failure) throw failure;
 }
 
-function publish(...slugs: string[]) {
+async function publish(...slugs: string[]) {
   if (slugs.length === 0) throw new Stop(USAGE);
   const unchecked = slugs.filter((slug) => !hasPassed(slug));
   if (unchecked.length > 0) throw new Stop(`Changed since the last check, or never checked. Run: npm run lesson -- check ${unchecked.join(' ')}`);
   for (const slug of slugs) writeFileSync(conceptFile(slug), `${JSON.stringify({ ...readConcept(slug), isPublished: true }, null, 2)}\n`);
+  const all = [...new Set([...ALL_SEED_CONCEPTS.map((c) => c.slug), ...slugs])];
+  const names = await Promise.all(all.map(async (slug) => [slug, (await loadLesson(slug)).name.alsoCalled] as const));
+  writeFileSync(OTHER_NAMES_FILE, otherNamesModule(names));
+  writeFileSync(SITEMAP_FILE, sitemap(all));
   console.log(`Published: ${slugs.join(', ')}. New lessons join the database the next time the server starts.`);
 }
 

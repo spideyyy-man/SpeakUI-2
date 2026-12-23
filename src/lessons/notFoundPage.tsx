@@ -85,7 +85,7 @@ function NotFoundPageStage({ beat, done, showMe }: StageProps) {
               </div>
             </div>
           )}
-          <p className="m-0 border-t border-[#C8C8C0] px-3 py-1.5 font-mono text-[9px] text-[#333333]">
+          <p className="m-0 border-t border-[#C8C8C0] px-3 py-1.5 font-mono text-[11px] leading-tight text-[#333333]">
             {bare ? 'Has the bakery closed down?' : homeOnly ? 'Back to the home page to hunt for it again' : 'Christmas orders, one tap away'}
           </p>
           {named && <Tag className="absolute right-2 -top-3">Missing, but still helpful</Tag>}

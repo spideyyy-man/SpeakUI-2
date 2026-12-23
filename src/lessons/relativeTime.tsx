@@ -67,7 +67,7 @@ function RelativeTimeStage({ beat, done, showMe }: StageProps) {
               </li>
             ))}
           </ul>
-          <p className="m-0 px-3 py-1.5 font-mono text-[9px] text-[#333333]">
+          <p className="m-0 px-3 py-1.5 font-mono text-[11px] leading-tight text-[#333333]">
             {stamps ? 'Is 14:02 UTC recent? What time is it now?' : counting ? '411 days: about a year? Thirteen months?' : 'Hover or press any time for the exact moment'}
           </p>
           {named && <Tag className="absolute right-2 -top-3">“12 min ago”, then a date</Tag>}

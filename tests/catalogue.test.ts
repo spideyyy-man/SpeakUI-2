@@ -62,11 +62,42 @@ describe('The library and guest learning answer as the database version does', (
     'modal dialog',
     'backdrop blur',
     'The menu that opens below a button',
+    'snackbar',
+    'kebab menu',
+    'dropdwon',
+    'color picker',
+    'c++ (or 50%)',
   ])('finds the same best match for "%s"', async (search) => {
     const query = { search, pageSize: 60 };
     const expected = await request(withDatabase).get('/api/explore').query(query);
     const actual = await request(withoutDatabase).get('/api/explore').query(query);
-    expect(actual.body.items[0].slug).toBe(expected.body.items[0].slug);
+    expect(actual.body.items[0]?.slug).toBe(expected.body.items[0]?.slug);
+  });
+
+  it('answers alike for both spellings', async () => {
+    for (const app of [withDatabase, withoutDatabase]) {
+      const found = async (search: string) => {
+        const { body } = await request(app).get('/api/explore').query({ search, pageSize: 60 });
+        return (body.items as Array<{ slug: string }>).map((i) => i.slug);
+      };
+      expect(await found('gray')).toEqual(await found('grey'));
+      expect((await found('gray')).length).toBeGreaterThan(0);
+    }
+  });
+
+  it('never lets a CDN share an answer that can hold progress', async () => {
+    const member = request.agent(withDatabase);
+    await member
+      .post('/api/auth/register')
+      .send({ email: 'caching@example.com', password: 'SecurePassword123!', displayName: 'Caching' })
+      .expect(201);
+    for (const path of ['/api/explore', '/api/concepts/dropdown-menu']) {
+      expect((await member.get(path)).headers['cache-control'], path).toBe('no-store, private');
+      const visitor = await request(withDatabase).get(path);
+      expect(visitor.headers['cache-control'], path).not.toContain('s-maxage');
+      expect(visitor.headers.vary, path).toMatch(/cookie/i);
+    }
+    expect((await request(withDatabase).get('/api/concepts')).headers['cache-control']).toContain('s-maxage');
   });
 
   it('gives every lesson its own id, the same on each server', async () => {

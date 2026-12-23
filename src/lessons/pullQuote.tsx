@@ -73,7 +73,7 @@ function PullQuoteStage({ beat, done, showMe }: StageProps) {
             <Para n={wall ? 6 : 3} />
             {wall && <Para n={5} />}
           </div>
-          <p className="m-0 mt-auto border-t border-[#C8C8C0] px-3 py-1.5 font-mono text-[9px] text-[#333333]">2,400 words · screen 1 of 9</p>
+          <p className="m-0 mt-auto border-t border-[#C8C8C0] px-3 py-1.5 font-mono text-[11px] leading-tight text-[#333333]">2,400 words · screen 1 of 9</p>
           {named && <Tag className="absolute right-2 top-[150px]">A line lifted out, big</Tag>}
         </div>
       </Corkboard>

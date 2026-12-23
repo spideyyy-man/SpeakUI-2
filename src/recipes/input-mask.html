@@ -24,7 +24,7 @@
 <section class="phone">
   <label for="mobile">Mobile number</label>
   <p id="mobile-hint">We only text you about this delivery.</p>
-  <input id="mobile" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="07700 900 123" aria-describedby="mobile-hint mobile-error">
+  <input id="mobile" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="07700 900 123" aria-describedby="mobile-hint mobile-error">
   <p class="error" id="mobile-error" role="alert"></p>
   <p class="stored">What gets saved: <code>nothing yet</code></p>
 </section>
@@ -39,7 +39,7 @@
   let digits = '';
 
   // Drops spaces, dashes and brackets, and turns +44 into 0.
-  const clean = (text) => text.replace(/^\s*\+44\s*(\(0\))?/, '0').replace(/\D/g, '').slice(0, LENGTH);
+  const clean = (text) => text.replace(/^\s*\+44\s*\(?0?\)?/, '0').replace(/\D/g, '').slice(0, LENGTH);
 
   function format(raw) {
     let start = 0;
@@ -47,6 +47,11 @@
   }
 
   input.addEventListener('input', () => {
+    if (/^\s*\+4{0,2}\s*\(?0?\)?\s*$/.test(input.value)) { // still typing +44, so leave it alone until the next digit
+      digits = '';
+      stored.textContent = 'nothing yet';
+      return;
+    }
     const beforeCaret = clean(input.value.slice(0, input.selectionStart)).length;
     digits = clean(input.value);
     input.value = format(digits);
@@ -67,6 +72,7 @@
 
   // Wait until people leave the field before saying anything is wrong.
   input.addEventListener('blur', () => {
-    showError(digits && digits.length < LENGTH ? `This number is ${LENGTH - digits.length} digits short.` : '');
+    const short = LENGTH - digits.length;
+    showError(input.value && short > 0 ? `This number is ${short} ${short === 1 ? 'digit' : 'digits'} short.` : '');
   });
 </script>

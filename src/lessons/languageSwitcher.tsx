@@ -116,10 +116,10 @@ function LanguageSwitcherStage({ beat, done, showMe }: StageProps) {
               </div>
             )}
           </div>
-          <p className="m-0 border-t border-[#C8C8C0] px-3 py-1.5 font-mono text-[9px] text-[#333333]">
+          <p className="m-0 border-t border-[#C8C8C0] px-3 py-1.5 font-mono text-[11px] leading-tight text-[#333333]">
             {flags ? 'Which flag means Portuguese?' : home ? 'Dropped on the home page. Where was Zermatt?' : pt ? 'Same timetable, now in Portuguese' : 'Português, spelled the way he reads it'}
           </p>
-          {named && <Tag className="absolute left-2 bottom-9">Languages named in themselves</Tag>}
+          {named && <Tag className="absolute left-2 bottom-11">Languages named in themselves</Tag>}
         </div>
       </Concourse>
       {labelling && (

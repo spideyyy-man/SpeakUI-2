@@ -72,7 +72,7 @@ function StickySectionHeadersStage({ beat, done, showMe }: StageProps) {
               </div>
             )}
             {!pushing && !away && <Head day="Thu 12 March" />}
-            {away && <p className="m-0 border-b border-[#C8C8C0] px-3 py-1 font-mono text-[9px] text-[#333333]">↑ The day is 3 screens up</p>}
+            {away && <p className="m-0 border-b border-[#C8C8C0] px-3 py-1 font-mono text-[11px] leading-tight text-[#333333]">↑ The day is 3 screens up</p>}
             <ul className="m-0 list-none p-0">
               {ROWS.map(([shop, cost]) => (
                 <li key={shop} className={`flex justify-between border-b border-[#C8C8C0] px-3 py-2 text-[11px] ${shop === 'Kettle & Co' ? 'bg-[#F5E642]' : ''}`}>

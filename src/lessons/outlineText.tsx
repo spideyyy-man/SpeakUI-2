@@ -64,7 +64,7 @@ function OutlineTextStage({ beat, done, showMe }: StageProps) {
               <span className="mt-2 inline-block bg-[#F5E642] px-3 py-1.5 text-[11px] font-semibold">Book a taster</span>
             </div>
           </div>
-          <p className="m-0 border-t border-[#C8C8C0] px-3 py-1.5 font-mono text-[9px] text-[#333333]">
+          <p className="m-0 border-t border-[#C8C8C0] px-3 py-1.5 font-mono text-[11px] leading-tight text-[#333333]">
             {solid ? 'Two black headlines fight. Which comes first?' : thin ? 'The hairline edge breaks up; on a phone it almost vanishes' : 'Giant edges for texture, solid headline in front'}
           </p>
           {named && <Tag className="absolute right-2 -top-3">Edges only, no fill</Tag>}

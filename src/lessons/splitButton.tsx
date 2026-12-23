@@ -97,7 +97,7 @@ function SplitButtonStage({ beat, done, showMe }: StageProps) {
                 </ul>
               )}
             </div>
-            <p className={`m-0 ${row ? 'mt-3' : one ? 'mt-[112px]' : 'mt-[90px]'} font-mono text-[9px] text-[#333333]`}>
+            <p className={`m-0 ${row ? 'mt-3' : one ? 'mt-[112px]' : 'mt-[90px]'} font-mono text-[11px] leading-tight text-[#333333]`}>
               {row ? 'Which one is the usual?' : one ? 'Every send: open the menu, then pick Send' : 'Send: one click. The arrow holds the rest.'}
             </p>
           </div>

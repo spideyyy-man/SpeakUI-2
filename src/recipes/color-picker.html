@@ -44,6 +44,11 @@
     }
     return hex;
   }
+  // Takes #ffaa00, the short #fa0, and either without the #. Empty when it is not a colour yet.
+  function fullHex(text) {
+    const hex = text.trim().toLowerCase().replace(/^#?/, '#').replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3');
+    return /^#[0-9a-f]{6}$/.test(hex) ? hex : '';
+  }
   function choose(hex) {
     const ratio = contrastWithWhite(hex);
     picker.style.setProperty('--chosen', hex);
@@ -59,8 +64,13 @@
   picker.querySelector('fieldset').insertAdjacentHTML('beforeend', Object.entries(swatches).map(([name, hex]) =>
     `<label class="swatch" style="--color:${hex}"><input type="radio" name="swatch" value="${hex}" aria-label="${name}"></label>`).join(''));
   picker.addEventListener('input', (event) => {
-    const value = event.target.value.trim().toLowerCase();
-    if (/^#[0-9a-f]{6}$/.test(value)) choose(value);
+    const hex = fullHex(event.target.value);
+    if (hex) choose(hex);
+  });
+  hexField.addEventListener('change', () => { // on leaving the box, not while typing
+    const hex = fullHex(hexField.value);
+    if (hex) hexField.value = hex;
+    else advice.textContent = 'That is not a colour code. Use one like #ffaa00 or #fa0.';
   });
   advice.addEventListener('click', (event) => {
     if (!event.target.value) return;

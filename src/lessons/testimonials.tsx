@@ -78,7 +78,7 @@ function TestimonialsStage({ beat, done, showMe }: StageProps) {
             </p>
             {near && <Quote real />}
             {!whoing && !near && (
-              <p className="m-0 font-mono text-[9px] text-[#333333]">The quotes are one click away, behind “What people say”. Imani never clicks it.</p>
+              <p className="m-0 font-mono text-[11px] leading-tight text-[#333333]">The quotes are one click away, behind “What people say”. Imani never clicks it.</p>
             )}
           </div>
           {named && <Tag className="absolute right-2 -top-3">A real person, a real result</Tag>}

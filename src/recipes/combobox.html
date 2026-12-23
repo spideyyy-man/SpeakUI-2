@@ -64,7 +64,7 @@
     const matches = cities.filter((city) => plain(city).includes(typed));
     const closest = [...cities].sort((a, b) => distance(typed, plain(a)) - distance(typed, plain(b))).slice(0, 3);
     list.innerHTML = (matches.length ? matches : closest).map((city, i) => `<li role="option" id="city-${i}">${city}</li>`).join('');
-    note.textContent = matches.length ? `${matches.length} cities` : 'No exact match. These are the closest.';
+    note.textContent = matches.length ? `${matches.length} ${matches.length === 1 ? 'city' : 'cities'}` : 'No exact match. These are the closest.';
     list.hidden = false;
     input.setAttribute('aria-expanded', 'true');
     setActive(-1);
@@ -79,7 +79,7 @@
 
   input.addEventListener('input', () => open(input.value));
   input.addEventListener('click', () => { if (list.hidden) open(''); });
-  input.addEventListener('blur', () => close());
+  input.addEventListener('blur', () => close(input.value.trim() && chosen)); // an emptied box stays empty
   input.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') return close();
     if (event.key === 'Enter' && active >= 0) return close(list.children[active].textContent);

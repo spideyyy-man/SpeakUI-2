@@ -97,10 +97,10 @@ function StackingCardsStage({ beat, done, showMe, reducedMotion }: StageProps) {
               </>
             )}
           </div>
-          <p className="m-0 border-t-2 border-[#101010] bg-[#F7F7F2] px-3 py-1.5 font-mono text-[9px] text-[#333333]">
+          <p className="m-0 border-t-2 border-[#101010] bg-[#F7F7F2] px-3 py-1.5 font-mono text-[11px] leading-tight text-[#333333]">
             {scrolling ? 'Two cards gone off the top. When was Hatha?' : peek ? 'Older cards pinned, titles peeking like folder tabs' : 'Each pins; the next slides over and hides it'}
           </p>
-          {named && <Tag className="absolute right-2 bottom-9 z-10">Cards pin and pile up</Tag>}
+          {named && <Tag className="absolute right-2 bottom-11 z-10">Cards pin and pile up</Tag>}
         </div>
       </Studio>
       {pinning && (

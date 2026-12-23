@@ -74,7 +74,7 @@ function GradientTextStage({ beat, done, showMe }: StageProps) {
               </span>
             </p>
           </div>
-          <p className="m-0 border-t border-[#333333] px-3 py-1.5 font-mono text-[9px] text-[#A5A59D]">
+          <p className="m-0 border-t border-[#333333] px-3 py-1.5 font-mono text-[11px] leading-tight text-[#A5A59D]">
             {all ? 'Every line shimmers. It reads like a sale banner.' : dark ? '“Festival” fades into the night. Half the name is gone.' : 'One bright blend, on the one line that matters'}
           </p>
           {named && <Tag className="absolute right-2 -top-3">Colour blended inside letters</Tag>}

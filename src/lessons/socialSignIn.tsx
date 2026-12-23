@@ -71,7 +71,7 @@ function SocialSignInStage({ beat, done, showMe }: StageProps) {
                 <span className="h-px flex-1 bg-[#C8C8C0]" />
               </p>
               <span className="border-2 border-[#101010] py-1.5 text-center font-normal">Use email instead</span>
-              {backing && !marked && <p className="m-0 font-mono text-[8px] font-normal text-[#333333]">Was it Apple or Google last time?</p>}
+              {backing && !marked && <p className="m-0 font-mono text-[11px] leading-tight font-normal text-[#333333]">Was it Apple or Google last time?</p>}
             </div>
           )}
           {named && <Tag className="absolute right-2 bottom-3">Use an account you already have</Tag>}

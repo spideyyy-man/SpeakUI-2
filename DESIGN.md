@@ -61,7 +61,7 @@ Each destination is its own world, so that with the navigation and logo hidden t
 Under every lesson: the recipe from `src/recipes/<slug>.html` in an ink editor beside a running preview. It stays shut until the lesson has named the idea, because the code would give the name away; "Go straight to the code" opens it for anyone in a hurry.
 - The preview frame has `sandbox="allow-scripts"` and a policy that blocks the network. Never add `allow-same-origin`: the learner's own edits run in it.
 - The editor is a plain labelled textarea. Tab leaves it. Edits are kept per lesson in this browser until Reset.
-- A recipe is at most 120 lines of plain HTML, CSS and JavaScript that works pasted into any page; `recipeProblems` in `scripts/lesson-files.ts` holds the rules.
+- A recipe is at most 120 lines of plain HTML, CSS and JavaScript that works pasted into any page (the preview and Copy wrap its script in a block, so two recipes never share a name); `recipeProblems` in `scripts/lesson-files.ts` holds the rules.
 
 ### Loading
 Each lesson is its own file, fetched by `useLesson` for the page that teaches it, or by `LessonPlate` once the plate nears the screen. Pages other than the landing are fetched on demand. A file that cannot be fetched shows a reload notice (`ChunkBoundary`), never a blank page.

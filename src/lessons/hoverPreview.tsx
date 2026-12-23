@@ -104,7 +104,7 @@ function HoverPreviewStage({ beat, done, showMe, reducedMotion }: StageProps) {
             ) : null}
             {!still && <MousePointer2 aria-hidden="true" className={`absolute h-5 w-5 fill-[#F7F7F2] ${flicker ? 'bottom-3 right-3' : 'right-[22%] top-[24%]'}`} />}
           </div>
-          <p className="m-0 border-t border-[#C8C8C0] px-3 py-1.5 font-mono text-[9px] text-[#333333]">
+          <p className="m-0 border-t border-[#C8C8C0] px-3 py-1.5 font-mono text-[11px] leading-tight text-[#333333]">
             {still ? 'Four still pictures. Which is worth 15 minutes?' : flicker ? 'Pointer crossing to the menu: three start at once' : 'Pointer resting ½ s: just this one plays, muted'}
           </p>
           {named && <Tag className="absolute right-2 -top-3">Rest the pointer, it plays</Tag>}
