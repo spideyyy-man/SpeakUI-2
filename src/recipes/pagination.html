@@ -1,0 +1,59 @@
+<!-- Pagination: the first page, the last page and the neighbours are always one press away, and every page has its own address. -->
+<style>
+  .archive { max-width: 560px; font-family: system-ui, sans-serif; color: #101010; }
+  .archive h2 { margin: 0 0 4px; font-size: 22px; }
+  .archive .address { display: block; margin-bottom: 14px; color: #575750; font: 15px ui-monospace, monospace; }
+  .archive ul { margin: 0 0 20px; padding: 0; list-style: none; border-top: 1px solid #A5A59D; }
+  .archive ul li { padding: 13px 0; border-bottom: 1px solid #E8E8E2; }
+  .pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .pages ol { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .pages :is(a, .gap) { display: grid; place-items: center; min-width: 40px; height: 44px; box-sizing: border-box; border-radius: 10px; color: #101010; font-variant-numeric: tabular-nums; text-decoration: none; }
+  .pages .gap { min-width: 24px; }
+  .pages .edge { padding: 0 16px; border: 1px solid #101010; }
+  .pages .edge:not([href]) { border-color: #A5A59D; color: #6E6E66; }
+  .pages a[href]:hover { background: #E8E8E2; }
+  .pages [aria-current="page"], .pages [aria-current="page"]:hover { background: #F5E642; font-weight: 700; box-shadow: inset 0 0 0 1px #101010; }
+  .pages a:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+  /* Too narrow for one row: numbers first, the two arrows underneath. */
+  @media (max-width: 480px) { .pages ol { order: -1; flex-basis: 100%; justify-content: center; } }
+</style>
+
+<section class="archive">
+  <h2>Letters to the editor</h2>
+  <output class="address"></output>
+  <ul></ul>
+  <nav class="pages" aria-label="Pages of letters"></nav>
+</section>
+
+<script>
+  const last = 24;
+  const topics = ['On the closing of the ferry café', 'More benches, please', 'In praise of slow trains'];
+  const nav = document.querySelector('.pages');
+
+  function pageList(page) {
+    const shown = [...new Set([1, page - 1, page, page + 1, last])].filter((n) => n >= 1 && n <= last);
+    // A gap goes wherever two shown numbers are not next to each other.
+    return shown.flatMap((n, i) => (i && n - shown[i - 1] > 1 ? ['gap', n] : [n]));
+  }
+  const edge = (label, page) => `<a class="edge" ${page < 1 || page > last ? 'aria-disabled="true"' : `href="?page=${page}"`}>${label}</a>`;
+
+  function show(page) {
+    nav.innerHTML = edge('Previous', page - 1)
+      + `<ol>${pageList(page).map((n) => n === 'gap'
+        ? '<li class="gap">…</li>'
+        : `<li><a href="?page=${n}" aria-label="Page ${n}" ${n === page ? 'aria-current="page"' : ''}>${n}</a></li>`).join('')}</ol>`
+      + edge('Next', page + 1);
+    document.querySelector('.archive ul').innerHTML = topics.map((topic, i) => `<li>No. ${(page - 1) * topics.length + i + 1}: ${topic}</li>`).join('');
+    document.querySelector('.address').textContent = `/letters?page=${page}`;
+  }
+  nav.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href]');
+    if (!link) return;
+    // These are ordinary links. Drop this handler to let the server render each page,
+    // or add history.pushState(null, '', link.href) here so Back and shared links work.
+    event.preventDefault();
+    show(Number(link.getAttribute('href').split('=')[1]));
+    nav.querySelector('[aria-current]').focus();
+  });
+  show(7);
+</script>

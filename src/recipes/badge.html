@@ -1,0 +1,84 @@
+<!-- Badge: add messages until the count stops at 99+, then mark them read; at zero the badge is removed, not shown as 0. -->
+<style>
+  .inbox {
+    --badge: #F5E642;
+    --ink: #101010;
+    max-width: 440px;
+    color: var(--ink);
+    font: 15px/1.4 system-ui, sans-serif;
+  }
+  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-bottom: 20px; }
+  .icon-button {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid #A5A59D;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: inherit;
+    cursor: pointer;
+  }
+  .icon-button svg { display: block; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+
+  .count {
+    position: absolute;
+    top: -8px;
+    left: 28px; /* grows to the right, so it never covers the icon */
+    min-width: 20px;
+    padding: 0 5px;
+    box-sizing: border-box;
+    border: 1px solid var(--ink);
+    border-radius: 10px;
+    background: var(--badge);
+    font: 700 12px/18px system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  .dot { position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; box-sizing: border-box; border: 1px solid var(--ink); border-radius: 50%; background: var(--badge); }
+  [hidden] { display: none; }
+
+  .plain { min-height: 36px; padding: 0 10px; border: 1px solid #A5A59D; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .inbox :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  .orders { margin: 0; padding: 0; list-style: none; border-top: 1px solid #A5A59D; }
+  .orders li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #A5A59D; }
+  .status { padding: 3px 9px; border-radius: 6px; background: #E8E8E2; font-size: 13px; font-weight: 600; }
+  .status-overdue { background: var(--ink); color: #F7F7F2; } /* loudest, and used the least */
+</style>
+
+<section class="inbox">
+  <div class="top">
+    <button class="icon-button" id="messages" type="button">
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 5h16v12H3zM3 6l8 6 8-6"/></svg>
+      <span class="count" aria-hidden="true"></span>
+    </button>
+    <button class="icon-button" type="button" aria-label="Updates, something new">
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M5 16V10a6 6 0 0 1 12 0v6l2 1H3zM9 19h4"/></svg>
+      <span class="dot"></span>
+    </button>
+    <button class="plain" id="add" type="button">Add 32 messages</button>
+    <button class="plain" id="read" type="button">Mark all read</button>
+  </div>
+  <ul class="orders">
+    <li>Order 2041, Hana Mori <span class="status">Paid</span></li>
+    <li>Order 2040, Tom Adeyemi <span class="status status-overdue">Overdue</span></li>
+    <li>Order 2039, Priya Nair</li>
+  </ul>
+</section>
+
+<script>
+  const button = document.querySelector('#messages');
+  const count = button.querySelector('.count');
+  let unread = 3;
+
+  function render() {
+    count.hidden = unread === 0;
+    count.textContent = unread > 99 ? '99+' : unread;
+    // The button's name carries the number for screen readers.
+    button.ariaLabel = unread ? `Messages, ${unread} unread` : 'Messages';
+  }
+  document.querySelector('#add').addEventListener('click', () => { unread += 32; render(); });
+  document.querySelector('#read').addEventListener('click', () => { unread = 0; render(); });
+  render();
+</script>

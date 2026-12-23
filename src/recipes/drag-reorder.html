@@ -1,0 +1,90 @@
+<!-- Drag to Reorder: drag the grip and a gap shows where the row will land; the arrow buttons, or Space and the arrow keys on the grip, do exactly the same. -->
+<style>
+  .playlist {
+    max-width: 460px; margin: 0; padding: 0; list-style: none;
+    border-radius: 12px; background: #E8E8E2; color: #101010; font-family: system-ui, sans-serif;
+  }
+  .playlist li {
+    display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 8px; box-sizing: border-box;
+    border: 1px solid #A5A59D; border-radius: 10px; background: #F7F7F2;
+  }
+  .playlist li.is-carried { position: relative; z-index: 1; border-color: #101010; background: #F5E642; box-shadow: 0 6px 18px rgb(16 16 16 / 0.25); }
+  .playlist span { flex: 1; }
+  .playlist button {
+    display: grid; place-items: center; width: 36px; height: 40px; padding: 0;
+    border: 0; border-radius: 6px; background: none; color: inherit; cursor: pointer;
+  }
+  .playlist button:hover { background: rgb(16 16 16 / 0.08); }
+  .playlist button:focus-visible { outline: 2px solid #101010; }
+  .playlist .grip { cursor: grab; touch-action: none; }
+  .playlist svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .announce { min-height: 1.5em; margin: 12px 0 0; color: #575750; font-family: system-ui, sans-serif; }
+</style>
+
+<ol class="playlist" aria-label="Road trip playlist"></ol>
+<p class="announce" role="status"></p>
+
+<script>
+  const list = document.querySelector('.playlist');
+  const announce = document.querySelector('.announce');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  list.innerHTML = ['Coastline', 'Paper Planes', 'Night Bus Home', 'Second Summer'].map((song) => `
+    <li data-name="${song}">
+      <button class="grip" type="button" aria-pressed="false" aria-label="Reorder ${song}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg></button>
+      <span>${song}</span>
+      <button type="button" data-step="-1" aria-label="Move ${song} up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button>
+      <button type="button" data-step="1" aria-label="Move ${song} down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6"/></svg></button>
+    </li>`).join('');
+
+  // Move the neighbour, not the row: the row then keeps focus and the pointer.
+  function step(row, direction) {
+    const neighbour = direction < 0 ? row.previousElementSibling : row.nextElementSibling;
+    if (neighbour) {
+      row[direction < 0 ? 'after' : 'before'](neighbour);
+      if (!calm.matches) neighbour.animate([{ translate: `0 ${direction * row.offsetHeight}px` }, { translate: '0 0' }], { duration: 160, easing: 'ease-out' });
+    }
+    announce.textContent = `${row.dataset.name}, position ${[...list.children].indexOf(row) + 1} of ${list.children.length}`;
+    return Boolean(neighbour);
+  }
+  function carry(row, on) {
+    row.classList.toggle('is-carried', on);
+    row.querySelector('.grip').setAttribute('aria-pressed', on);
+  }
+
+  list.addEventListener('click', ({ target }) => {
+    const button = target.closest('[data-step]');
+    if (button) step(button.closest('li'), Number(button.dataset.step));
+  });
+
+  list.addEventListener('keydown', (event) => {
+    if (!event.target.matches('.grip')) return;
+    const row = event.target.closest('li');
+    const carried = row.classList.contains('is-carried');
+    if (event.key === ' ' || event.key === 'Enter') carry(row, !carried);
+    else if (carried && event.key === 'ArrowUp') step(row, -1);
+    else if (carried && event.key === 'ArrowDown') step(row, 1);
+    else return;
+    event.preventDefault();
+  });
+  list.addEventListener('focusout', ({ target }) => { if (target.matches('.grip')) carry(target.closest('li'), false); });
+
+  list.addEventListener('pointerdown', (event) => {
+    const grip = event.target.closest('.grip');
+    if (!grip) return;
+    const row = grip.closest('li');
+    let startY = event.clientY;
+    grip.setPointerCapture(event.pointerId);
+    carry(row, true);
+    grip.onpointermove = ({ clientY }) => {
+      const offset = clientY - startY;
+      const direction = Math.sign(offset);
+      if (Math.abs(offset) > row.offsetHeight / 2 && step(row, direction)) startY += direction * row.offsetHeight;
+      row.style.translate = `0 ${clientY - startY}px`;
+    };
+    grip.onlostpointercapture = () => {
+      grip.onpointermove = null;
+      row.style.translate = '';
+      carry(row, false);
+    };
+  });
+</script>

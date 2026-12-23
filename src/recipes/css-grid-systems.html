@@ -1,0 +1,53 @@
+<!-- CSS Grid & Two-Dimensional Composition: every block sits on the same two tracks, so edges line up down the whole page; change --stage and --side to move the split. -->
+<style>
+  .workspace-frame { container-type: inline-size; font-family: system-ui, sans-serif; color: #101010; }
+  .workspace {
+    --stage: 7fr;
+    --side: 5fr;
+    --gap: 12px;
+    display: grid;
+    grid-template-columns: var(--stage) var(--side);
+    gap: var(--gap);
+  }
+  .workspace > * { min-width: 0; padding: 16px; border-radius: 12px; background: #E8E8E2; }
+  .workspace h2, .workspace h3 { margin: 0 0 6px; font-size: 17px; }
+  .workspace p { margin: 0; color: #4A4A44; font-size: 15px; line-height: 1.45; }
+
+  .bar { grid-column: 1 / -1; background: #101010; }
+  .bar h2 { margin: 0; color: #F7F7F2; }
+  .stage { grid-row: span 2; display: grid; align-content: end; min-height: 230px; background: #F5E642; }
+  .stage p { color: #101010; }
+
+  /* A second grid for items that should wrap by themselves: no breakpoints, just a smallest width. */
+  .files {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: var(--gap);
+    margin: 0;
+    padding: 0;
+    background: none;
+    list-style: none;
+  }
+  .files li { padding: 14px 16px; border: 1px solid #A5A59D; border-radius: 12px; }
+
+  @container (max-width: 520px) {
+    .workspace { grid-template-columns: 1fr; }
+    .stage { min-height: 140px; }
+  }
+</style>
+
+<div class="workspace-frame">
+  <div class="workspace">
+    <header class="bar"><h2>Harbour festival poster</h2></header>
+    <section class="stage"><h3>Canvas</h3><p>The work gets the wider track and two rows.</p></section>
+    <section><h3>Type</h3><p>Condensed bold, 96 points, set tight.</p></section>
+    <section><h3>Notes</h3><p>Print wants 3mm of bleed on every side.</p></section>
+    <ul class="files">
+      <li>Poster A2</li>
+      <li>Flyer A6</li>
+      <li>Banner</li>
+      <li>Stories set</li>
+    </ul>
+  </div>
+</div>

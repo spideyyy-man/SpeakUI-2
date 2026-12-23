@@ -1,0 +1,76 @@
+<!-- Alert Banner: each severity has its own icon and wording as well as its colour, and closing one message does not hide the next. -->
+<style>
+  .notice-demo { color: #101010; font-family: system-ui, sans-serif; line-height: 1.5; }
+  .banner {
+    display: grid; grid-template-columns: 24px 1fr auto; gap: 4px 12px; align-items: start;
+    padding: 14px 16px; border: 1px solid #101010; border-radius: 10px;
+    background: var(--surface); color: var(--text);
+  }
+  .banner[data-severity="info"]     { --surface: #E8E8E2; --text: #101010; }
+  .banner[data-severity="warning"]  { --surface: #F5E642; --text: #101010; }
+  .banner[data-severity="critical"] { --surface: #101010; --text: #F7F7F2; }
+  .banner svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .banner p { margin: 0; }
+  .close {
+    display: grid; place-items: center; width: 32px; height: 32px; margin: -4px -8px 0 0; padding: 0;
+    border: 0; border-radius: 6px; background: none; color: inherit; cursor: pointer;
+  }
+  .close:focus-visible { outline: 2px solid currentColor; }
+
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .choices button {
+    min-height: 36px; padding: 0 14px; border: 1px solid #101010; border-radius: 8px;
+    background: none; color: inherit; font: inherit; cursor: pointer;
+  }
+  .choices button:focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+</style>
+
+<div class="notice-demo">
+  <!-- The live region stays in the page, so changes inside it are read out. -->
+  <div class="live" role="status"></div>
+  <div class="choices" role="group" aria-label="Show a message">
+    <button type="button" data-id="hours">Information</button>
+    <button type="button" data-id="repair">Warning</button>
+    <button type="button" data-id="outage">Critical</button>
+    <button type="button" data-id="reset">Forget what I closed</button>
+  </div>
+</div>
+
+<script>
+  const messages = {
+    hours: { severity: 'info', icon: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+      title: 'New opening hours', text: 'From 1 June the front desk is open until 7 pm on weekdays.' },
+    repair: { severity: 'warning', icon: '<path d="M12 4 2.5 20h19zM12 10v4M12 17h.01"/>',
+      title: 'Warning: card payments pause tonight', text: 'Payments stop from 11 pm to 1 am. You can still book now and pay on arrival.' },
+    outage: { severity: 'critical', icon: '<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8zM9 9l6 6M15 9l-6 6"/>',
+      title: 'Urgent: the pool is closed today', text: 'All lessons until 6 pm are cancelled. Call the front desk to move yours for free.' },
+  };
+  const live = document.querySelector('.live');
+  const dismissed = new Set(); // in your product, keep these ids in localStorage or on the account
+
+  function show(id) {
+    const { severity, icon, title, text } = messages[id];
+    live.setAttribute('role', severity === 'critical' ? 'alert' : 'status');
+    live.innerHTML = dismissed.has(id) ? '' : `
+      <div class="banner" data-severity="${severity}" data-id="${id}">
+        <svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>
+        <p><strong>${title}</strong><br>${text}</p>
+        <button class="close" type="button" aria-label="Dismiss message">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>`;
+  }
+
+  live.addEventListener('click', (event) => {
+    if (!event.target.closest('.close')) return;
+    const { id } = event.target.closest('.banner').dataset;
+    dismissed.add(id);
+    live.innerHTML = '';
+    document.querySelector(`.choices [data-id="${id}"]`).focus(); // do not leave focus on a removed button
+  });
+  document.querySelector('.choices').addEventListener('click', ({ target }) => {
+    if (target.dataset.id === 'reset') dismissed.clear();
+    else if (target.dataset.id) show(target.dataset.id);
+  });
+  show('repair');
+</script>

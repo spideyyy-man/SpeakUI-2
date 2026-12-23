@@ -1,0 +1,81 @@
+<!-- Product Tour: one thing is lit at a time with a count and a way out on every step; edit the steps list to point at your own elements. -->
+<style>
+  .app { min-height: 380px; max-width: 620px; color: #101010; font-family: system-ui, sans-serif; }
+  .app-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .app h2 { flex: 1; margin: 0; }
+  .app button, .tour button {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #101010;
+    border-radius: 8px;
+    background: #fff;
+    color: #101010;
+    font: inherit;
+    cursor: pointer;
+  }
+  .app ul { margin: 16px 0; padding: 0; border: 1px solid #a5a59d; border-radius: 12px; background: #f7f7f2; list-style: none; }
+  .app li { padding: 14px 16px; }
+  .app li + li { border-top: 1px solid #d5d5cd; }
+  .app :focus-visible, .tour :focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+
+  /* A clear box with a huge shadow: everything outside it is dimmed. */
+  .spotlight {
+    position: fixed;
+    border-radius: 12px;
+    box-shadow: 0 0 0 3px #f5e642, 0 0 0 200vmax rgb(16 16 16 / 60%);
+    pointer-events: none;
+    transition: all 250ms ease-out;
+  }
+  .spotlight[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { .spotlight { transition: none; } }
+
+  .tour { width: min(280px, calc(100vw - 32px)); box-sizing: border-box; margin: 0; padding: 16px; border: 0; border-radius: 12px; background: #fff; color: #101010; font-family: system-ui, sans-serif; }
+  .tour::backdrop { background: none; }
+  .tour p { margin: 0 0 12px; line-height: 1.5; }
+  .tour small { color: #575750; font-size: 0.875rem; }
+  .tour-actions { display: flex; justify-content: space-between; }
+  .tour .next { background: #f5e642; font-weight: 600; }
+</style>
+
+<section class="app">
+  <div class="app-top"><h2>Shifts</h2><button type="button" id="swap">Swap a shift</button><button type="button" id="add">Add shift</button></div>
+  <ul id="week"><li>Monday, 9 to 5, front desk</li><li>Wednesday, 12 to 8, stock room</li><li>Friday, 9 to 1, front desk</li></ul>
+  <button type="button" id="replay">Show me around</button>
+</section>
+<div class="spotlight" hidden></div>
+<dialog class="tour" aria-label="Tour"><small></small><p></p>
+  <div class="tour-actions"><button type="button" class="skip">Skip</button><button type="button" class="next" autofocus>Next</button></div>
+</dialog>
+
+<script>
+  const steps = [
+    ['#week', 'Your week lives here. New shifts appear as soon as they are agreed.'],
+    ['#swap', 'Can’t make one? Offer it to the team and pick who takes it.'],
+    ['#add', 'Add extra hours yourself when a manager has asked you to.'],
+  ];
+  const tour = document.querySelector('.tour');
+  const light = document.querySelector('.spotlight');
+  let current = 0;
+
+  function show() {
+    const [selector, text] = steps[current];
+    const target = document.querySelector(selector);
+    target.scrollIntoView({ block: 'nearest' });
+    const box = target.getBoundingClientRect();
+    const pad = 6;
+    tour.querySelector('small').textContent = `${current + 1} of ${steps.length}`;
+    tour.querySelector('p').textContent = text;
+    tour.querySelector('.next').textContent = current === steps.length - 1 ? 'Done' : 'Next';
+    if (!tour.open) tour.showModal(); // Gives the focus trap, Escape and focus return.
+    light.hidden = false;
+    Object.assign(light.style, { top: `${box.top - pad}px`, left: `${box.left - pad}px`, width: `${box.width + pad * 2}px`, height: `${box.height + pad * 2}px` });
+    // Below the target, or pushed up when it would leave the screen.
+    tour.style.top = `${Math.max(16, Math.min(box.bottom + 16, innerHeight - tour.offsetHeight - 16))}px`;
+    tour.style.left = `${Math.max(16, Math.min(box.left, innerWidth - tour.offsetWidth - 16))}px`;
+  }
+  tour.querySelector('.next').addEventListener('click', () => (++current < steps.length ? show() : tour.close()));
+  tour.querySelector('.skip').addEventListener('click', () => tour.close());
+  tour.addEventListener('close', () => { light.hidden = true; }); // Remember here that the tour was seen.
+  document.querySelector('#replay').addEventListener('click', () => { current = 0; show(); });
+  addEventListener('resize', () => { if (tour.open) show(); });
+</script>

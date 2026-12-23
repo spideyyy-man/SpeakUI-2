@@ -1,0 +1,58 @@
+<!-- Alignment & Shared Plumb Lines: heading, text, rows and button all start on one left edge; tick "Break it" to feel what a few stray indents do. -->
+<style>
+  .sheet {
+    --edge: 24px;
+    position: relative;
+    max-width: 560px;
+    padding: 24px var(--edge);
+    border: 1px solid #A5A59D;
+    border-radius: 16px;
+    background: #F7F7F2;
+    font-family: system-ui, sans-serif;
+    color: #101010;
+  }
+  .sheet h2 { margin: 0 0 6px; font-size: 24px; }
+  .sheet > p { margin: 0 0 16px; color: #575750; line-height: 1.5; }
+  .sheet dl { margin: 0 0 20px; }
+  /* Rows use lines instead of boxes, so their text can sit on the same edge as the heading. */
+  .sheet dl div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid #A5A59D; }
+  .sheet dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+  .sheet button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: #F5E642; color: #101010; font: inherit; font-weight: 700; }
+
+  .sheet.lines::before {
+    content: "";
+    position: absolute;
+    inset: 0 var(--edge);
+    border-inline: 1px dashed #B3261E;
+    pointer-events: none;
+  }
+  .sheet.broken h2 { text-align: center; }
+  .sheet.broken dl { padding: 0 14px; }
+  .sheet.broken button { margin-left: 30px; }
+
+  .edge-options { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 16px; font-family: system-ui, sans-serif; color: #101010; }
+  .edge-options label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+  .edge-options input { width: 20px; height: 20px; margin: 0; accent-color: #101010; }
+  .sheet button:focus-visible, .edge-options input:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+</style>
+
+<section class="sheet lines">
+  <h2>Your order</h2>
+  <p>Arriving Thursday between 9 and 12.</p>
+  <dl>
+    <div><dt>Oak desk lamp</dt><dd>$84.00</dd></div>
+    <div><dt>Linen shade, small</dt><dd>$21.50</dd></div>
+    <div><dt>Delivery</dt><dd>Free</dd></div>
+  </dl>
+  <button type="button">Track delivery</button>
+</section>
+<div class="edge-options">
+  <label><input type="checkbox" value="lines" checked> Show the edges</label>
+  <label><input type="checkbox" value="broken"> Break it</label>
+</div>
+
+<script>
+  document.querySelector('.edge-options').addEventListener('change', (event) => {
+    document.querySelector('.sheet').classList.toggle(event.target.value, event.target.checked);
+  });
+</script>

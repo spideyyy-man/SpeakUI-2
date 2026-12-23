@@ -1,0 +1,96 @@
+<!-- Text & Search Inputs: every label stays visible while you type; leave the email half finished to see the error appear right under its field. -->
+<style>
+  .form {
+    --ink: #101010;
+    --muted: #575750;
+    --error: #A3261B;
+    --radius: 6px;
+    display: grid;
+    gap: 20px;
+    max-width: 400px;
+    font-family: system-ui, sans-serif;
+    color: var(--ink);
+  }
+  .field { display: grid; gap: 6px; }
+  .field label { font-weight: 600; font-size: 14px; }
+  .hint { margin: 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+
+  /* The box draws the border, so icons and prefixes sit inside it. */
+  .box {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    border: 1px solid var(--muted);
+    border-radius: var(--radius);
+    background: #FFFFFF;
+  }
+  .box:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .box input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: inherit;
+    font: 16px system-ui, sans-serif;
+  }
+  .box input::placeholder { color: #6B6B64; }
+  .box input::-webkit-search-cancel-button { display: none; }
+  .box svg { margin-left: 12px; flex: none; }
+  .prefix { padding: 0 0 0 12px; color: var(--muted); }
+  .prefix + input { padding-left: 2px; }
+  .clear {
+    margin-right: 6px;
+    min-height: 32px;
+    border: 0;
+    border-radius: 4px;
+    background: #E8E8E2;
+    font: 600 13px system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .clear:focus-visible { outline: 2px solid var(--ink); }
+
+  .box:has([aria-invalid="true"]) { border: 2px solid var(--error); }
+  .error { margin: 0; font-size: 13px; font-weight: 600; color: var(--error); }
+</style>
+
+<form class="form" novalidate>
+  <div class="field">
+    <label for="search">Search recipes</label>
+    <div class="box">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 4 4"/></svg>
+      <input id="search" type="search" placeholder="e.g. lentil soup">
+      <button class="clear" type="button" aria-label="Clear search" hidden>Clear</button>
+    </div>
+  </div>
+  <div class="field">
+    <label for="email">Work email</label>
+    <div class="box"><input id="email" type="email" autocomplete="email" placeholder="e.g. alex@company.com" aria-describedby="email-hint email-error"></div>
+    <p class="hint" id="email-hint">We send the invite here.</p>
+    <p class="error" id="email-error" role="alert"></p>
+  </div>
+  <div class="field">
+    <label for="slug">Workspace address</label>
+    <div class="box"><span class="prefix" id="slug-prefix">tidepool.app/</span><input id="slug" value="north-studio" aria-describedby="slug-prefix"></div>
+  </div>
+</form>
+
+<script>
+  const form = document.querySelector('.form');
+  const [search, clear, email] = ['#search', '.clear', '#email'].map((s) => form.querySelector(s));
+  form.addEventListener('submit', (event) => event.preventDefault());
+
+  search.addEventListener('input', () => { clear.hidden = !search.value; });
+  clear.addEventListener('click', () => { search.value = ''; clear.hidden = true; search.focus(); });
+
+  function checkEmail() {
+    const wrong = email.value !== '' && !email.validity.valid;
+    email.setAttribute('aria-invalid', wrong);
+    form.querySelector('#email-error').textContent =
+      wrong ? 'Error: add the full address, like alex@company.com.' : '';
+  }
+  // Complain only after the person leaves the field, then clear as soon as it is fixed.
+  email.addEventListener('blur', checkEmail);
+  email.addEventListener('input', () => { if (email.ariaInvalid === 'true') checkEmail(); });
+</script>

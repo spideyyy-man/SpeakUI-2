@@ -1,0 +1,73 @@
+<!-- Scroll-Triggered & Scrubbed Motion: the bar follows your scrolling exactly, while each step appears once when a quarter of it is visible. -->
+<style>
+  .story {
+    --rise: 24px;
+    --reveal-time: 400ms;
+    position: relative;
+    height: 360px;
+    overflow-y: auto;
+    border: 1px solid #a5a59d;
+    border-radius: 12px;
+    background: #f7f7f2;
+    color: #101010;
+    font-family: system-ui, sans-serif;
+  }
+  .story:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+  .story-bar { position: sticky; top: 0; z-index: 1; height: 8px; background: #e8e8e2; }
+  .story-bar span {
+    display: block;
+    height: 100%;
+    background: #101010;
+    transform: scaleX(var(--progress, 0));
+    transform-origin: left;
+  }
+  .story-body { display: grid; gap: 80px; max-width: 480px; margin: 0 auto; padding: 32px 24px 80px; }
+  .story-body h2, .story-body p { margin: 0; }
+  .story-step { padding: 24px; border-radius: 12px; background: #fff; line-height: 1.5; }
+  .story-step h3 { margin: 0 0 8px; }
+
+  /* Steps are only hidden once the script is running, so nothing is lost without it. */
+  .story-step.waiting { opacity: 0; transform: translateY(var(--rise)); }
+  .story-step { transition: opacity var(--reveal-time) ease-out, transform var(--reveal-time) ease-out; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .story-step { transition: none; }
+    .story-step.waiting { opacity: 1; transform: none; }
+  }
+</style>
+
+<section class="story" tabindex="0" aria-label="How a loaf is made, scrolling story">
+  <div class="story-bar" aria-hidden="true"><span></span></div>
+  <div class="story-body">
+    <h2>How our loaf is made</h2>
+    <div class="story-step"><h3>5 pm: mix</h3><p>Flour, water and salt go in the bowl with yesterday’s starter.</p></div>
+    <div class="story-step"><h3>9 pm: rest</h3><p>The dough sleeps in a cool room for ten hours. Most of the flavour arrives here.</p></div>
+    <div class="story-step"><h3>7 am: bake</h3><p>Forty minutes on hot stone. We listen for a hollow knock.</p></div>
+    <div class="story-step"><h3>8 am: open</h3><p>The first loaves reach the shelf while they are still warm.</p></div>
+  </div>
+</section>
+
+<script>
+  const story = document.querySelector('.story');
+
+  // Scrubbed: progress is always equal to the scroll position, forwards and backwards.
+  const updateProgress = () => {
+    const distance = story.scrollHeight - story.clientHeight;
+    story.style.setProperty('--progress', distance ? story.scrollTop / distance : 1);
+  };
+  story.addEventListener('scroll', updateProgress, { passive: true });
+  updateProgress();
+
+  // Triggered: runs once per step, then stops watching it.
+  const observer = new IntersectionObserver((entries) => {
+    entries.filter((entry) => entry.isIntersecting).forEach((entry) => {
+      entry.target.classList.remove('waiting');
+      observer.unobserve(entry.target);
+    });
+  }, { root: story, threshold: 0.25 });
+
+  document.querySelectorAll('.story-step').forEach((step) => {
+    step.classList.add('waiting');
+    observer.observe(step);
+  });
+</script>

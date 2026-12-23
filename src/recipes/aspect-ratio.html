@@ -1,0 +1,72 @@
+<!-- Aspect Ratio: press Load again and watch the text below the pictures; it never moves, because each box has its shape before the picture arrives. -->
+<style>
+  .shop {
+    --photo: 4 / 5;
+    --video: 16 / 9;
+    max-width: 640px;
+    color: #101010;
+    font: 15px/1.45 system-ui, sans-serif;
+  }
+  .media { display: grid; grid-template-columns: 1fr 2fr; align-items: start; gap: 20px; }
+  .frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #E8E8E2; /* the placeholder */
+  }
+  .frame.photo { aspect-ratio: var(--photo); }
+  .frame.video { aspect-ratio: var(--video); }
+  .frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* fill the box and trim the edges, never stretch */
+    transition: opacity 200ms;
+  }
+  .frame img:not([src]) { opacity: 0; }
+  .shop:has(#whole:checked) img { object-fit: contain; } /* show all of it, with space around */
+
+  .media h3 { margin: 10px 0 2px; font-size: 16px; }
+  .media p { margin: 0; color: #575750; }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 20px; }
+  .tools button { min-height: 40px; padding: 0 14px; border: 1px solid #101010; border-radius: 6px; background: #F5E642; color: #101010; font: 600 15px system-ui, sans-serif; cursor: pointer; }
+  .tools label { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+  .tools input { width: 18px; height: 18px; margin: 0; accent-color: #101010; }
+  .tools :focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+</style>
+
+<section class="shop">
+  <div class="media">
+    <article>
+      <div class="frame photo"><img alt="A round clay vase on a table"></div>
+      <h3>Clay vase</h3>
+      <p>£38, two left</p>
+    </article>
+    <article>
+      <div class="frame video"><img alt="Opening frame of the film: the vase on a potter's table"></div>
+      <h3>How it is thrown</h3>
+      <p>Film, 3 minutes</p>
+    </article>
+  </div>
+  <div class="tools">
+    <button type="button">Load again</button>
+    <label><input type="checkbox" id="whole"> Show the whole picture</label>
+  </div>
+</section>
+
+<script>
+  // A stand-in photo, 3:2, so it matches neither box. Use your own file in src.
+  const photo = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+    <rect width="600" height="400" fill="#D9D3C3"/><rect y="290" width="600" height="110" fill="#8A7B63"/>
+    <ellipse cx="300" cy="318" rx="110" ry="16" fill="#6B5E4A"/>
+    <path d="M268 110h64l-8 50c60 24 80 120 20 158h-88c-60-38-40-134 20-158z" fill="#B5613C"/><path d="M268 110h64l-3 16h-58z" fill="#8F4527"/></svg>`);
+
+  function load() {
+    document.querySelectorAll('.frame img').forEach((img, i) => {
+      img.removeAttribute('src');
+      setTimeout(() => { img.src = photo; }, 900 + i * 500); // pretend the network is slow
+    });
+  }
+  document.querySelector('.tools button').addEventListener('click', load);
+  load();
+</script>

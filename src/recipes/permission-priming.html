@@ -1,0 +1,82 @@
+<!-- Permission Priming: your own card asks first, so "Not now" can be asked again; the real browser prompt only follows a yes. -->
+<style>
+  .order { max-width: 420px; min-height: 380px; color: #101010; font-family: system-ui, sans-serif; }
+  .order h2 { margin: 0 0 4px; font-size: 1.25rem; }
+  .order p { margin: 0 0 16px; color: #575750; line-height: 1.5; }
+  .order-card, .prime { padding: 20px; border: 1px solid #a5a59d; border-radius: 14px; background: #f7f7f2; }
+  .order button {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #101010;
+    border-radius: 8px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .order button:focus-visible, .prime:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+  .order .yes { background: #f5e642; font-weight: 600; }
+
+  .prime { margin-top: 12px; background: #fff; }
+  .prime[hidden] { display: none; }
+  .prime h3 { margin: 0 0 4px; font-size: 1.0625rem; }
+  .prime-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .order [role='status'] { margin: 12px 0 0; }
+  .order-test { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 8px; }
+  .order-test input { width: 24px; height: 24px; margin: 0; accent-color: #101010; }
+</style>
+
+<section class="order">
+  <div class="order-card">
+    <h2>Your order is being packed</h2>
+    <p>Two pizzas from Forno, about 35 minutes away.</p>
+    <button type="button" id="tell-me" aria-expanded="false" aria-controls="prime">Tell me when it’s near</button>
+  </div>
+  <div class="prime" id="prime" role="group" aria-labelledby="prime-title" tabindex="-1" hidden>
+    <h3 id="prime-title">Get one message, five minutes before</h3>
+    <p>Your browser will ask to allow notifications. We send nothing else.</p>
+    <div class="prime-actions">
+      <button type="button" class="yes">Turn on</button>
+      <button type="button" class="later">Not now</button>
+    </div>
+  </div>
+  <p role="status"></p>
+  <label class="order-test"><input type="checkbox">Pretend the browser prompt is blocked</label>
+</section>
+
+<script>
+  const ask = document.querySelector('#tell-me');
+  const prime = document.querySelector('#prime');
+  const status = document.querySelector('.order [role="status"]');
+  const blocked = document.querySelector('.order-test input');
+  let permission = 'default';
+
+  // On a real site: return Notification.requestPermission();
+  const systemPrompt = async () => (blocked.checked ? 'denied' : 'granted');
+
+  function toggle(open) {
+    prime.hidden = !open;
+    ask.setAttribute('aria-expanded', open);
+    (open ? prime : ask).focus();
+  }
+  function explain() {
+    status.textContent = permission === 'granted'
+      ? 'Done. We’ll message you when it’s five minutes away.'
+      : 'Notifications are blocked. To turn them on, open the site settings next to the address bar and choose Allow.';
+  }
+
+  // Ask at the moment someone wants the feature, never when the page opens.
+  ask.addEventListener('click', () => {
+    if (permission === 'default') toggle(prime.hidden);
+    else explain();
+  });
+  prime.querySelector('.later').addEventListener('click', () => {
+    status.textContent = 'No problem. You can follow the order on this page.';
+    toggle(false);
+  });
+  prime.querySelector('.yes').addEventListener('click', async () => {
+    permission = await systemPrompt();
+    toggle(false);
+    explain();
+  });
+</script>

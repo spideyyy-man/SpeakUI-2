@@ -1,0 +1,89 @@
+<!-- @Mentions: type @ and a few letters, then use the arrow keys and Enter; the person goes in as one block that Backspace removes whole. -->
+<style>
+  .composer { max-width: 480px; color: #101010; font-family: system-ui, sans-serif; line-height: 1.5; }
+  .composer-label { display: block; margin-bottom: 6px; font-weight: 600; }
+  .message-box {
+    min-height: 72px; padding: 10px 12px; border: 1px solid #101010; border-radius: 10px;
+    background: #FFFFFF; white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .message-box:focus { outline: 2px solid #101010; outline-offset: 1px; }
+  .mention { padding: 1px 4px; border-radius: 4px; background: #F5E642; font-weight: 600; }
+  .suggestions { margin: 6px 0 0; padding: 4px; border: 1px solid #A5A59D; border-radius: 10px; background: #FFFFFF; list-style: none; box-shadow: 0 8px 24px rgb(16 16 16 / 0.12); }
+  .suggestions li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+  .suggestions li[aria-selected="true"] { background: #E8E8E2; }
+  .face { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #101010; color: #F7F7F2; font-size: 0.75rem; }
+  .suggestions small { display: block; color: #575750; font-size: 0.8125rem; }
+</style>
+
+<div class="composer">
+  <span class="composer-label" id="composer-label">Comment</span>
+  <div class="message-box" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="composer-label"
+    aria-autocomplete="list" aria-controls="people-list">Can you check the totals, @s</div>
+  <ul class="suggestions" id="people-list" role="listbox" aria-label="People" hidden></ul>
+</div>
+
+<script>
+  const people = [
+    { id: 'u1', name: 'Sam Okafor', role: 'Finance' },
+    { id: 'u2', name: 'Sam Rivera', role: 'Warehouse' },
+    { id: 'u3', name: 'Sofia Lind', role: 'Marketing' },
+    { id: 'u4', name: 'Priya Shah', role: 'Finance' },
+  ];
+  const box = document.querySelector('.message-box');
+  const list = document.querySelector('.suggestions');
+  let matches = [], active = 0;
+  // The unfinished "@name" right before the caret, if there is one.
+  function findQuery() {
+    const { anchorNode: node, anchorOffset: end } = getSelection();
+    if (!node || node.nodeType !== Node.TEXT_NODE || !box.contains(node)) return null;
+    const found = node.data.slice(0, end).match(/(?:^|\s)@(\p{L}*)$/u);
+    return found && { node, end, start: end - found[1].length - 1, text: found[1].toLowerCase() };
+  }
+
+  function render() {
+    list.hidden = matches.length === 0;
+    list.innerHTML = matches.map(({ name, role }, i) => `
+      <li id="person-${i}" role="option" data-index="${i}" aria-selected="${i === active}">
+        <span class="face" aria-hidden="true">${name.split(' ').map((word) => word[0]).join('')}</span>
+        <span>${name}<small>${role}</small></span>
+      </li>`).join('');
+    box.setAttribute('aria-activedescendant', matches.length ? `person-${active}` : '');
+  }
+
+  const close = () => { matches = []; render(); };
+  function update() {
+    const query = findQuery();
+    matches = query ? people.filter(({ name }) => name.toLowerCase().split(' ').some((word) => word.startsWith(query.text))).slice(0, 5) : [];
+    active = 0;
+    render();
+  }
+  function insert({ id, name }) {
+    const { node, start, end } = findQuery();
+    const token = Object.assign(document.createElement('span'), { className: 'mention', contentEditable: 'false', textContent: '@' + name });
+    token.dataset.userId = id; // on send, notify these ids rather than guessing from names
+    const space = document.createTextNode('\u00a0');
+    const after = node.splitText(start); // cut "@sa" out of the text and put the person there
+    after.deleteData(0, end - start);
+    after.before(token, space);
+    getSelection().collapse(space, 1);
+    close();
+  }
+  box.addEventListener('input', update);
+  box.addEventListener('click', update);
+  box.addEventListener('blur', close);
+  box.addEventListener('keydown', (event) => {
+    if (!matches.length) return;
+    if (event.key === 'ArrowDown') active = (active + 1) % matches.length;
+    else if (event.key === 'ArrowUp') active = (active - 1 + matches.length) % matches.length;
+    else if (event.key === 'Enter' || event.key === 'Tab') { event.preventDefault(); return insert(matches[active]); }
+    else if (event.key === 'Escape') matches = [];
+    else return;
+    event.preventDefault();
+    render();
+  });
+  list.addEventListener('mousedown', (event) => {
+    event.preventDefault(); // keeps the caret in the message
+    const option = event.target.closest('li');
+    if (option) insert(matches[option.dataset.index]);
+  });
+</script>

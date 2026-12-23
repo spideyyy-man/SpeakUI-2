@@ -1,0 +1,55 @@
+<!-- Dot & Grid Patterns: one repeating gradient draws the dots and a mask clears them behind the words; try --space and --strength. -->
+<style>
+  .patterns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 20px;
+    color: #101010;
+    font-family: system-ui, sans-serif;
+  }
+  .patterned {
+    --space: 20px;
+    --strength: 28%;
+    --ink: rgb(16 16 16 / var(--strength));
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    min-height: 320px;
+    padding: 24px;
+    border: 1px solid #a5a59d;
+    border-radius: 16px;
+    background: #f7f7f2;
+    text-align: center;
+  }
+  /* The pattern has its own layer, so the mask never touches the text. */
+  .patterned::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(circle, var(--ink) 1.5px, transparent 2px) center / var(--space) var(--space);
+    mask-image: radial-gradient(ellipse 75% 65% at center, transparent 45%, black);
+  }
+  /* Variation: thin lines instead of dots. */
+  .patterned.lines { --strength: 12%; --space: 28px; }
+  .patterned.lines::before {
+    background:
+      linear-gradient(var(--ink) 1px, transparent 1px) center / var(--space) var(--space),
+      linear-gradient(to right, var(--ink) 1px, transparent 1px) center / var(--space) var(--space);
+  }
+  .patterned h2 { max-width: 12ch; margin: 0 0 12px; font-size: 1.75rem; line-height: 1.15; text-wrap: balance; }
+  .patterned p { max-width: 26ch; margin: 0; color: #575750; line-height: 1.5; }
+</style>
+
+<div class="patterns">
+  <section class="patterned">
+    <h2>Plan the room first</h2>
+    <p>Draw your walls to scale, then see what fits before you buy it.</p>
+  </section>
+  <section class="patterned lines">
+    <h2>Your board is empty</h2>
+    <p>Drop a photo here, or start with a blank note.</p>
+  </section>
+</div>

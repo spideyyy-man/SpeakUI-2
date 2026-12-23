@@ -1,0 +1,90 @@
+<!-- Stateful Micro-Interactions: the button you pressed gives the answer itself; the icon swaps inside a fixed box, so nothing around it moves. -->
+<style>
+  .invite {
+    --swap: 160ms;
+    --press: 0.96;
+    max-width: 460px; padding: 20px; border: 1px solid #A5A59D; border-radius: 12px;
+    background: #F7F7F2; color: #101010; font-family: system-ui, sans-serif;
+  }
+  .invite h2 { margin: 0 0 4px; font-size: 1.125rem; }
+  .invite p { margin: 0 0 16px; color: #575750; }
+  .invite-row { display: flex; gap: 8px; }
+  .invite input {
+    flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid #575750; border-radius: 8px;
+    background: #FFFFFF; color: inherit; font: inherit; box-sizing: border-box;
+  }
+  .icon-button {
+    display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0;
+    border: 1px solid #101010; border-radius: 8px; background: none; color: #101010; cursor: pointer;
+    transition: background-color var(--swap), transform var(--swap) ease-out;
+  }
+  .icon-button:active { transform: scale(var(--press)); }
+  .invite :focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+
+  /* Both icons share one grid cell; one fades out while the other grows in. */
+  .icon-button svg {
+    grid-area: 1 / 1; width: 20px; height: 20px;
+    fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    transition: opacity var(--swap), transform var(--swap) ease-out;
+  }
+  .icon-button .after { opacity: 0; transform: scale(0.6); }
+  .icon-button.is-done { background: #F5E642; }
+  .icon-button.is-done .before { opacity: 0; transform: scale(0.6); }
+  .icon-button.is-done .after { opacity: 1; transform: none; }
+
+  .save[aria-pressed="true"] { background: #F5E642; }
+  .save[aria-pressed="true"] svg { fill: #101010; }
+  .status { min-height: 1.5em; margin: 8px 0 0; font-size: 0.875rem; color: #575750; }
+  @media (prefers-reduced-motion: reduce) {
+    .icon-button, .icon-button svg { transition: none; }
+    .icon-button:active { transform: none; }
+  }
+</style>
+
+<section class="invite">
+  <h2>Invite your team</h2>
+  <p>Anyone with this link can join the board.</p>
+  <div class="invite-row">
+    <input value="board.example/join/7f3k" readonly aria-label="Invite link">
+    <button class="icon-button copy" type="button" aria-label="Copy link">
+      <svg class="before" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/></svg>
+      <svg class="after" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>
+    </button>
+    <button class="icon-button save" type="button" aria-label="Bookmark board" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>
+    </button>
+  </div>
+  <div class="status" role="status"></div>
+</section>
+
+<script>
+  const field = document.querySelector('.invite input');
+  const copyButton = document.querySelector('.copy');
+  const saveButton = document.querySelector('.save');
+  const status = document.querySelector('.invite .status');
+  let timer;
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(field.value);
+      return true;
+    } catch { // clipboard access can be blocked, for example inside a sandboxed frame
+      field.select();
+      return document.execCommand('copy');
+    }
+  }
+
+  copyButton.addEventListener('click', async () => {
+    const copied = await copyLink();
+    copyButton.classList.toggle('is-done', copied);
+    status.textContent = copied ? 'Link copied' : 'Link selected. Press Ctrl or Command and C to copy.';
+    clearTimeout(timer);
+    if (copied) timer = setTimeout(() => {
+      copyButton.classList.remove('is-done');
+      status.textContent = '';
+    }, 1500);
+  });
+
+  saveButton.addEventListener('click', () => {
+    saveButton.setAttribute('aria-pressed', saveButton.getAttribute('aria-pressed') === 'false');
+  });
+</script>

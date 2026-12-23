@@ -1,0 +1,63 @@
+<!-- Transparency, Scrims & Tinted Alpha: see-through ink picks up the colour beneath it; use it for quiet text, tints and scrims, but keep menus solid. -->
+<style>
+  .alpha-demo {
+    --ink-quiet: rgb(16 16 16 / 0.75);
+    --tint: rgb(245 230 66 / 0.3);
+    --tint-border: rgb(16 16 16 / 0.3);
+    --scrim: rgb(16 16 16 / 0.5);
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;
+    color: #101010; font-family: system-ui, sans-serif; line-height: 1.5;
+  }
+  .alpha-demo h3 { margin: 0 0 4px; font-size: 1rem; }
+  .alpha-demo p { margin: 0; }
+  .card { padding: 16px; border-radius: 12px; }
+  .paper { background: #F7F7F2; border: 1px solid #A5A59D; }
+  .yellow { background: #F5E642; }
+  .flat { color: #636363; }        /* one fixed grey looks dusty on yellow */
+  .quiet { color: var(--ink-quiet); } /* the same ink, letting the card through */
+
+  .badge {
+    display: inline-block; margin-top: 12px; padding: 2px 10px; border-radius: 999px;
+    background: var(--tint); border: 1px solid var(--tint-border); font-size: 0.875rem;
+  }
+
+  .stage { position: relative; min-height: 168px; overflow: hidden; }
+  .scrim { position: absolute; inset: 0; background: var(--scrim); }
+  .menu {
+    position: absolute; inset: auto 16px 16px; padding: 6px; border-radius: 10px;
+    background: #FFFFFF; /* solid: the text behind must not show through labels */
+    box-shadow: 0 8px 24px rgb(16 16 16 / 0.3);
+  }
+  .menu button {
+    display: block; width: 100%; min-height: 36px; padding: 0 10px; border: 0; border-radius: 6px;
+    background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  }
+  .menu button:hover { background: rgb(16 16 16 / 0.08); }
+  .menu button:focus-visible { outline: 2px solid #101010; }
+</style>
+
+<div class="alpha-demo">
+  <section class="card yellow">
+    <h3>Quiet text on colour</h3>
+    <p class="flat">Flat grey: your trial ends on Friday.</p>
+    <p class="quiet">Ink at 75%: your trial ends on Friday.</p>
+  </section>
+
+  <section class="card paper">
+    <h3>Tinted badge</h3>
+    <p class="quiet">Invoice 1042, sent to Northwind on 3 May.</p>
+    <span class="badge">Waiting for payment</span>
+  </section>
+
+  <section class="card paper stage">
+    <div>
+      <h3>Scrim and solid menu</h3>
+      <p class="quiet">The scrim dims this note but keeps it in sight. The menu on top is fully opaque.</p>
+    </div>
+    <div class="scrim"></div>
+    <div class="menu">
+      <button type="button">Rename note</button>
+      <button type="button">Move to archive</button>
+    </div>
+  </section>
+</div>

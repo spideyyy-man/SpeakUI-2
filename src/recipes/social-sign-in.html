@@ -1,0 +1,79 @@
+<!-- Social Sign-in: the way you signed in last time comes first and is labelled, so nobody makes a second account by accident; email is always there too. -->
+<style>
+  .sign-in {
+    --ink: #101010;
+    display: grid;
+    gap: 10px;
+    max-width: 360px;
+    color: var(--ink);
+    font: 16px/1.5 system-ui, sans-serif;
+  }
+  .sign-in h2 { margin: 0 0 6px; font-size: 24px; line-height: 1.2; }
+  .methods { display: grid; gap: 10px; }
+  .sign-in button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 46px;
+    padding: 0 14px;
+    border: 1px solid #575750;
+    border-radius: 6px;
+    background: #FFFFFF;
+    color: inherit;
+    font: 500 16px system-ui, sans-serif;
+    text-align: left;
+    cursor: pointer;
+  }
+  .sign-in button:hover { background: #F7F7F2; }
+  .sign-in :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .sign-in button svg { flex: none; width: 20px; height: 20px; }
+  .last { margin-left: auto; padding: 2px 8px; border-radius: 4px; background: #F5E642; font-size: 13px; }
+
+  .or { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 14px; color: #575750; }
+  .or::before, .or::after { content: ""; flex: 1; border-top: 1px solid #A5A59D; }
+
+  .email { display: grid; gap: 6px; }
+  .email label { font-weight: 600; font-size: 15px; }
+  .email input { min-height: 46px; padding: 0 12px; border: 1px solid #575750; border-radius: 6px; background: #FFFFFF; color: inherit; font: inherit; }
+  .sign-in .email button { justify-content: center; margin-top: 4px; background: var(--ink); color: #F7F7F2; }
+  .result { min-height: 24px; margin: 0; font-size: 14px; }
+</style>
+
+<section class="sign-in">
+  <h2>Sign in to Allotment</h2>
+  <!-- Logos and wording follow each provider's own button rules. Check them before you ship. -->
+  <div class="methods">
+    <button type="button" data-method="Google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continue with Google</button>
+    <button type="button" data-method="Microsoft"><svg viewBox="0 0 21 21" aria-hidden="true"><path fill="#F25022" d="M0 0h10v10H0z"/><path fill="#7FBA00" d="M11 0h10v10H11z"/><path fill="#00A4EF" d="M0 11h10v10H0z"/><path fill="#FFB900" d="M11 11h10v10H11z"/></svg>Continue with Microsoft</button>
+    <button type="button" data-method="Passkey"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6.5" cy="10" r="4"/><path d="M10.5 10H18v4M14.5 10v3"/></svg>Use a passkey</button>
+  </div>
+  <p class="or">or</p>
+  <form class="email">
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username webauthn" required>
+    <button type="submit">Email me a link</button>
+  </form>
+  <p class="result" role="status"></p>
+</section>
+
+<script>
+  const lastUsed = 'Microsoft'; // remember this on the device after a successful sign-in
+  const methods = document.querySelector('.methods');
+  const result = document.querySelector('.result');
+
+  const last = methods.querySelector(`[data-method="${lastUsed}"]`);
+  if (last) {
+    last.insertAdjacentHTML('beforeend', '<span class="last">Last used</span>');
+    methods.prepend(last);
+  }
+  methods.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    // Start your auth provider's OAuth or passkey flow here. Link accounts only by a verified email.
+    if (button) result.textContent = `${button.dataset.method} sign-in would open now.`;
+  });
+  document.querySelector('.email').addEventListener('submit', (event) => {
+    event.preventDefault();
+    result.textContent = 'Check your inbox. The link works for 15 minutes.';
+  });
+</script>

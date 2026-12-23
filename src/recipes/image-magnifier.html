@@ -1,0 +1,72 @@
+<!-- Image Magnifier: move over the fabric, or focus it and use the arrow keys, and the panel shows that spot at 3x while the price stays in view. -->
+<style>
+  .product {
+    --zoom: 3;
+    --photo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cdefs%3E%3Cpattern id='k' width='10' height='12' patternUnits='userSpaceOnUse'%3E%3Cpath fill='%23d9d4b8' d='M0 0h10v12H0z'/%3E%3Cpath fill='none' stroke='%23857f60' stroke-width='1.6' stroke-linecap='round' d='M1 1l4 8 4-8'/%3E%3Cpath fill='none' stroke='%23f4f0da' stroke-width='.6' d='M2 1l3 6 3-6'/%3E%3C/pattern%3E%3C/defs%3E%3Cpath fill='%23333' d='M0 0h300v300H0z'/%3E%3Crect x='40' y='30' width='220' height='240' rx='14' fill='url(%23k)'/%3E%3Cpath fill='%23f5e642' d='M40 200h220v14H40zM40 224h220v5H40z'/%3E%3Crect x='206' y='46' width='36' height='22' rx='2' fill='%23101010'/%3E%3Ctext x='224' y='59' font-size='5' font-family='sans-serif' text-anchor='middle' fill='white'%3EWool, 2026%3C/text%3E%3C/svg%3E");
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    max-width: 620px;
+    font-family: system-ui, sans-serif;
+    color: #101010;
+  }
+  .photo, .zoom-pane { position: relative; aspect-ratio: 1; border-radius: 14px; background: var(--photo) 0 0 / 100% no-repeat; }
+  .photo { cursor: crosshair; }
+  .photo:focus-visible { outline: 3px solid #101010; outline-offset: 3px; }
+  .lens {
+    position: absolute;
+    width: calc(100% / var(--zoom));
+    aspect-ratio: 1;
+    box-sizing: border-box;
+    border: 2px solid #101010;
+    outline: 2px solid #F7F7F2;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+  .side { display: grid; align-content: start; }
+  .side > * { grid-area: 1 / 1; }
+  .side h2 { margin: 0 0 6px; font-size: 22px; }
+  .side p { margin: 0 0 8px; line-height: 1.5; }
+  .price { font-size: 20px; font-weight: 700; }
+  .zoom-pane { background-size: calc(100% * var(--zoom)); box-shadow: 0 8px 24px rgb(16 16 16 / .2); }
+  .product:not(.zooming) :is(.lens, .zoom-pane) { visibility: hidden; }
+  .price { grid-area: 2 / 1; margin-top: 12px; }
+</style>
+
+<section class="product">
+  <div class="photo" role="img" tabindex="0" aria-label="Cream knitted blanket with two yellow stripes. Arrow keys move the magnifier."><div class="lens"></div></div>
+  <div class="side">
+    <div><h2>Harbour blanket</h2><p>Chunky rib knit in undyed wool, finished with two yellow stripes. 130 by 180 cm.</p></div>
+    <div class="zoom-pane"></div>
+    <div class="price">$148</div>
+  </div>
+</section>
+
+<script>
+  const product = document.querySelector('.product');
+  const photo = product.querySelector('.photo');
+  const size = 1 / Number(getComputedStyle(product).getPropertyValue('--zoom')); // lens width as a share of the photo
+  let spot = { x: 0.75, y: 0.2 };
+
+  function look(x, y) {
+    const keep = (value) => Math.min(1 - size / 2, Math.max(size / 2, value));
+    spot = { x: keep(x), y: keep(y) };
+    const left = spot.x - size / 2;
+    const top = spot.y - size / 2;
+    product.querySelector('.lens').style.cssText = `left: ${left * 100}%; top: ${top * 100}%`;
+    product.querySelector('.zoom-pane').style.backgroundPosition = `${left / (1 - size) * 100}% ${top / (1 - size) * 100}%`;
+    product.classList.add('zooming'); // first time only: swap the pane's background for the large file here
+  }
+  photo.addEventListener('pointermove', (event) => {
+    const box = photo.getBoundingClientRect();
+    look((event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height);
+  });
+  photo.addEventListener('focus', () => look(spot.x, spot.y));
+  for (const type of ['pointerleave', 'blur']) photo.addEventListener(type, () => product.classList.remove('zooming'));
+  photo.addEventListener('keydown', (event) => {
+    const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+    if (!move) return;
+    event.preventDefault();
+    look(spot.x + move[0] * 0.05, spot.y + move[1] * 0.05);
+  });
+</script>

@@ -1,0 +1,64 @@
+<!-- Line & Bar Charts: bars start at zero because we judge their whole length; a line shows change over time. Hover, tap or Tab to any value to read it. -->
+<style>
+  .charts {
+    --plot-height: 170px;
+    --mark: #101010;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px;
+    color: #101010; font-family: system-ui, sans-serif;
+  }
+  .chart { margin: 0; }
+  .chart figcaption { margin-bottom: 32px; font-weight: 600; }
+  .chart small { display: block; margin-top: 2px; color: #575750; font-size: 0.875rem; font-weight: 400; }
+  .plot { position: relative; height: var(--plot-height); margin: 0 0 28px 32px; }
+
+  .tick { position: absolute; left: 0; right: 0; border-top: 1px solid #E8E8E2; color: #575750; font-size: 0.8125rem; }
+  .tick:first-child { border-color: #101010; } /* the zero baseline */
+  .tick span { position: absolute; top: -0.6em; left: -32px; line-height: 1.2; }
+
+  .columns { position: absolute; inset: 0; display: flex; }
+  .column { position: relative; flex: 1; min-width: 24px; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+  .column::before { content: ""; position: absolute; background: var(--mark); }
+  .chart[data-type="bar"] .column::before { inset: auto 18% 0; height: var(--value); border-radius: 3px 3px 0 0; }
+  .chart[data-type="line"] .column::before { left: calc(50% - 4px); bottom: calc(var(--value) - 4px); width: 8px; height: 8px; border-radius: 50%; }
+  .column .label { position: absolute; top: calc(100% + 6px); left: 0; right: 0; color: #575750; font-size: 0.8125rem; }
+  .column .value {
+    position: absolute; bottom: calc(var(--value) + 8px); left: 50%; translate: -50%; z-index: 1; visibility: hidden;
+    padding: 2px 8px; border-radius: 4px; background: #F5E642; font-size: 0.875rem; font-weight: 600; white-space: nowrap;
+  }
+  .column:is(:hover, :focus) .value { visibility: visible; }
+  .column:focus-visible { outline: 2px solid #101010; }
+
+  .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .plot polyline { fill: none; stroke: var(--mark); stroke-width: 2; vector-effect: non-scaling-stroke; }
+</style>
+
+<div class="charts">
+  <figure class="chart" data-type="bar" data-max="40" data-values="Mon 18, Tue 24, Wed 21, Thu 33, Fri 38">
+    <figcaption>Friday brings the most visitors<small>Visitors per day, last week</small></figcaption>
+  </figure>
+  <figure class="chart" data-type="line" data-max="40" data-values="Jan 12, Feb 14, Mar 13, Apr 22, May 29, Jun 35">
+    <figcaption>Bookings have nearly tripled since January<small>Bookings per month, this year</small></figcaption>
+  </figure>
+</div>
+
+<script>
+  document.querySelectorAll('.chart').forEach((chart) => {
+    const max = Number(chart.dataset.max);
+    const points = chart.dataset.values.split(', ').map((pair) => pair.split(' '));
+    const percent = (value) => (value / max) * 100;
+
+    const ticks = [0, 0.25, 0.5, 0.75, 1].map((step) =>
+      `<div class="tick" style="bottom: ${step * 100}%" aria-hidden="true"><span>${step * max}</span></div>`);
+    const line = points.map(([, value], i) => `${((i + 0.5) / points.length) * 100},${100 - percent(value)}`);
+    const columns = points.map(([label, value]) => `
+      <button class="column" type="button" style="--value: ${percent(value)}%" aria-label="${label}: ${value}">
+        <span class="value">${value}</span><span class="label">${label}</span>
+      </button>`);
+
+    chart.insertAdjacentHTML('beforeend', `<div class="plot">
+      ${ticks.join('')}
+      ${chart.dataset.type === 'line' ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${line.join(' ')}"/></svg>` : ''}
+      <div class="columns">${columns.join('')}</div>
+    </div>`);
+  });
+</script>

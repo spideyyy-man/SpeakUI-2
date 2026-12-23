@@ -1,0 +1,73 @@
+<!-- Search Highlighting: each result shows the words around the match, not its first line, and every match is wrapped in a mark element. -->
+<style>
+  .recipes { max-width: 560px; color: #101010; font-family: system-ui, sans-serif; line-height: 1.5; }
+  .recipes label { display: block; margin-bottom: 6px; font-weight: 600; }
+  .search-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
+  .recipes input {
+    flex: 1 1 220px; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid #101010; border-radius: 8px;
+    box-sizing: border-box; background: #FFFFFF; color: inherit; font: inherit;
+  }
+  .recipes input:focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+  .match-count { color: #575750; }
+  .recipes ul { margin: 0; padding: 0; list-style: none; }
+  .recipes li { padding: 12px 0; border-top: 1px solid #A5A59D; }
+  .recipes h3 { margin: 0; font-size: 1rem; }
+  .recipes p { margin: 2px 0 0; color: #333333; }
+  .recipes mark { padding: 0 1px; border-radius: 2px; background: #F5E642; color: #101010; }
+</style>
+
+<section class="recipes">
+  <label for="recipe-search">Search recipes</label>
+  <div class="search-row">
+    <input id="recipe-search" type="search" value="lemon" autocomplete="off">
+    <span class="match-count" role="status"></span>
+  </div>
+  <ul></ul>
+</section>
+
+<script>
+  const recipes = [
+    { title: 'Lemon drizzle loaf', text: 'Beat the butter and sugar until pale. While the loaf is warm, pour over the lemon syrup and let it soak in for an hour.' },
+    { title: 'Roast chicken with thyme', text: 'Dry the skin well and salt it the night before. Tuck half a lemon and a handful of thyme inside, then roast for 80 minutes.' },
+    { title: 'Green lentil soup', text: 'Soften the onion slowly, add the lentils and stock, and simmer for half an hour. Finish with lemon juice (about 2 tbsp).' },
+    { title: 'Tomato pasta', text: 'Slice the garlic thinly and warm it in oil. Add the tomatoes, crush them with a spoon, and cook until thick.' },
+  ];
+  const around = 40; // characters of context on each side of the match
+  const input = document.querySelector('.recipes input');
+  const list = document.querySelector('.recipes ul');
+  const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // so "(2 tbsp)" is searched as typed
+
+  // Splitting on a captured pattern puts every match at an odd position.
+  function highlighted(tag, text, pattern) {
+    const element = document.createElement(tag);
+    element.append(...text.split(pattern).map((part, i) => {
+      if (i % 2 === 0) return part;
+      const mark = document.createElement('mark');
+      mark.textContent = part;
+      return mark;
+    }));
+    return element;
+  }
+
+  function snippet(text, pattern) {
+    const at = Math.max(0, text.search(pattern));
+    const start = at > around ? text.lastIndexOf(' ', at - around) + 1 : 0; // cut between words
+    const space = text.indexOf(' ', at + around * 2);
+    const end = space < 0 ? text.length : space;
+    return (start ? '…' : '') + text.slice(start, end) + (end < text.length ? '…' : '');
+  }
+
+  function search() {
+    const query = input.value.trim();
+    const pattern = new RegExp(query ? `(${escapeRegExp(query)})` : '($^)', 'i');
+    const found = query ? recipes.filter(({ title, text }) => pattern.test(title) || pattern.test(text)) : recipes;
+    document.querySelector('.match-count').textContent = `${found.length} ${found.length === 1 ? 'recipe' : 'recipes'}`;
+    list.replaceChildren(...found.map(({ title, text }) => {
+      const item = document.createElement('li');
+      item.append(highlighted('h3', title, pattern), highlighted('p', snippet(text, pattern), pattern));
+      return item;
+    }));
+  }
+  input.addEventListener('input', search);
+  search();
+</script>

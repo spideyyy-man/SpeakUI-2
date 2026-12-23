@@ -1,0 +1,86 @@
+<!-- Button & Action Hierarchy: only one button is filled yellow; press it and the label turns into a spinner without the button changing width. -->
+<style>
+  .panel {
+    --accent: #F5E642;
+    --ink: #101010;
+    --danger: #A3261B;
+    --radius: 6px;
+    max-width: 560px;
+    font-family: system-ui, sans-serif;
+    color: var(--ink);
+  }
+  .panel h2 { margin: 0 0 4px; font-size: 20px; }
+  .panel p { margin: 0 0 20px; color: #575750; line-height: 1.5; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .btn {
+    position: relative;
+    min-height: 42px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--ink);
+    font: 600 15px system-ui, sans-serif;
+    cursor: pointer;
+    transition: background-color 120ms, transform 100ms;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  .btn-primary { background: var(--accent); border-color: var(--ink); }
+  .btn-primary:hover { background: #EBDB2B; }
+  .btn-secondary { background: #FFFFFF; border-color: #A5A59D; }
+  .btn-secondary:hover, .btn-ghost:hover { background: #E8E8E2; }
+  .btn-danger { color: var(--danger); border-color: var(--danger); }
+  .btn-danger:hover { background: var(--danger); color: #FFFFFF; }
+
+  /* The label stays in place but invisible, so it keeps holding the width. */
+  .btn[aria-busy="true"] { color: transparent; cursor: progress; }
+  .btn[aria-busy="true"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--ink);
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin 700ms linear infinite;
+  }
+  @keyframes spin { to { rotate: 1turn; } }
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+    .btn:active { transform: none; }
+    .btn[aria-busy="true"]::after { animation-duration: 4s; }
+  }
+  .panel .status { min-height: 24px; margin: 16px 0 0; }
+</style>
+
+<section class="panel">
+  <h2>Spring price list</h2>
+  <p>Four prices changed. Customers see them once you publish.</p>
+  <div class="actions">
+    <button class="btn btn-primary" type="button" id="publish">Publish changes</button>
+    <button class="btn btn-secondary" type="button">Preview</button>
+    <button class="btn btn-ghost" type="button">Keep editing</button>
+    <button class="btn btn-danger" type="button">Delete list</button>
+  </div>
+  <p class="status" role="status"></p>
+</section>
+
+<script>
+  const publish = document.querySelector('#publish');
+  const status = document.querySelector('.status');
+
+  publish.addEventListener('click', async () => {
+    // aria-busy instead of disabled: the button keeps keyboard focus.
+    if (publish.ariaBusy === 'true') return;
+    publish.ariaBusy = 'true';
+    status.textContent = 'Publishing…';
+    await new Promise((done) => setTimeout(done, 1600)); // your request goes here
+    publish.ariaBusy = 'false';
+    status.textContent = 'Published. The new prices are live.';
+  });
+</script>

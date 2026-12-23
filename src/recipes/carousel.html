@@ -1,0 +1,75 @@
+<!-- Carousel & Peeking Slides: the last card is always cut partway so the row clearly continues; change --peek to choose how much of it shows. -->
+<style>
+  .carousel {
+    --shown: 2; /* whole cards in view; 1 with --peek: 0 gives one slide at a time */
+    --peek: .4;
+    --gap: 14px;
+    container-type: inline-size;
+    font-family: system-ui, sans-serif;
+    color: #101010;
+  }
+  .carousel header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .carousel h2 { flex: 1; margin: 0; font-size: 20px; }
+  .carousel header button { width: 44px; height: 44px; border: 1px solid #101010; border-radius: 50%; background: #F7F7F2; color: #101010; font-size: 18px; }
+  .carousel header button:disabled { border-color: #A5A59D; color: #A5A59D; }
+  .carousel :focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+  .track {
+    display: flex;
+    gap: var(--gap);
+    margin: 0;
+    padding: 4px;
+    overflow-x: auto;
+    list-style: none;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 4px;
+    scroll-behavior: smooth;
+  }
+  .track li { flex: 0 0 calc((100% - var(--shown) * var(--gap)) / (var(--shown) + var(--peek))); scroll-snap-align: start; }
+  .cover { display: flex; align-items: end; aspect-ratio: 4 / 5; max-height: 220px; width: 100%; box-sizing: border-box; padding: 14px; border-radius: 10px; background: #E8E8E2; font-size: 19px; font-weight: 700; line-height: 1.15; }
+  .track li:nth-child(3n + 1) .cover { background: #F5E642; }
+  .track li:nth-child(3n) .cover { background: #333; color: #F7F7F2; }
+  .track p { margin: 8px 0 0; color: #575750; font-size: 15px; }
+  @container (min-width: 600px) { .track { --shown: 4; } }
+  @container (max-width: 360px) { .track { --shown: 1; } }
+  @media (prefers-reduced-motion: reduce) { .track { scroll-behavior: auto; } }
+</style>
+
+<section class="carousel" aria-labelledby="shelf-title">
+  <header>
+    <h2 id="shelf-title">Staff picks</h2>
+    <output></output>
+    <button type="button" aria-label="Previous books">←</button>
+    <button type="button" aria-label="Next books">→</button>
+  </header>
+  <ul class="track" tabindex="0" aria-labelledby="shelf-title">
+    <li><div class="cover">Salt Roads</div><p>Amara Voss</p></li>
+    <li><div class="cover">The Quiet Engine</div><p>Leon Hart</p></li>
+    <li><div class="cover">Night Bakery</div><p>Suki Arai</p></li>
+    <li><div class="cover">Low Tide Letters</div><p>Marta Lind</p></li>
+    <li><div class="cover">A House of Maps</div><p>Idris Cole</p></li>
+    <li><div class="cover">Small Weather</div><p>Nell Okoro</p></li>
+    <li><div class="cover">Paper Orchard</div><p>Jun Park</p></li>
+    <li><div class="cover">Last Ferry North</div><p>Ola Berg</p></li>
+  </ul>
+</section>
+
+<script>
+  const track = document.querySelector('.track');
+  const [previous, next] = document.querySelectorAll('.carousel header button');
+  const slides = [...track.children];
+  const step = () => slides[1].offsetLeft - slides[0].offsetLeft;
+
+  function update() {
+    const first = Math.round(track.scrollLeft / step());
+    const whole = Math.max(1, Math.floor((track.clientWidth + 14) / step()));
+    const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+    const last = atEnd ? slides.length : first + whole;
+    document.querySelector('.carousel output').textContent = `${atEnd ? last - whole + 1 : first + 1}–${last} of ${slides.length}`;
+    previous.disabled = track.scrollLeft < 4;
+    next.disabled = atEnd;
+  }
+  previous.addEventListener('click', () => track.scrollBy({ left: -step() }));
+  next.addEventListener('click', () => track.scrollBy({ left: step() }));
+  track.addEventListener('scroll', update, { passive: true });
+  new ResizeObserver(update).observe(track);
+</script>

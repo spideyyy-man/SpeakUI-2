@@ -1,0 +1,74 @@
+<!-- Map Markers & Clusters: markers that would overlap become one numbered button that zooms in until they part, and the list and map always agree on what is chosen. -->
+<style>
+  .finder { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; max-width: 720px; font-family: system-ui, sans-serif; color: #101010; }
+  .map { position: relative; overflow: hidden; height: 300px; border: 1px solid #A5A59D; border-radius: 14px; background: #E8E8E2; }
+  .map svg { position: absolute; width: 100%; height: 100%; transform-origin: 0 0; transition: transform .3s; }
+  .map button { position: absolute; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; translate: -50% -50%; border: 2px solid #101010; border-radius: 50%; background: #F7F7F2; color: #101010; font: 700 15px system-ui, sans-serif; }
+  .map .pin { width: 32px; height: 32px; border-radius: 50% 50% 50% 4px; }
+  .map .cluster { background: #101010; color: #F7F7F2; }
+  .map [aria-pressed="true"] { z-index: 1; background: #F5E642; scale: 1.2; }
+  .map .whole { inset: auto auto 10px 10px; width: auto; padding: 0 12px; translate: none; border-width: 1px; border-radius: 8px; font-weight: 600; }
+  .places { margin: 0; padding: 0; list-style: none; }
+  .places button { display: flex; justify-content: space-between; width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-bottom: 1px solid #E8E8E2; background: none; color: inherit; font: inherit; align-items: center; }
+  .places [aria-pressed="true"] { border-radius: 8px; background: #F5E642; font-weight: 700; }
+  .finder :focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .map svg { transition: none; } }
+</style>
+
+<div class="finder">
+  <div class="map" role="group" aria-label="Map of repair cafes">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#C9C9C0" d="M0 62q30-14 52 2t48-4v14q-26 12-48 0t-52 4z"/>
+      <path fill="none" stroke="#fff" stroke-width="2" d="M22 0v100M64 0v100M0 26h100M0 88h100M0 0l100 60"/>
+    </svg>
+    <div class="layer"></div>
+  </div>
+  <ul class="places"></ul>
+</div>
+
+<script>
+  const places = [
+    { name: 'Mill Lane Hall', away: '0.4 km', x: 24, y: 30 },
+    { name: 'The Tool Shed', away: '0.6 km', x: 31, y: 36 },
+    { name: 'St Anne’s Library', away: '0.7 km', x: 27, y: 43 },
+    { name: 'Dock Street', away: '1.9 km', x: 70, y: 22 },
+    { name: 'Garden Works', away: '2.3 km', x: 76, y: 84 },
+  ];
+  const whole = { x: 50, y: 50, scale: 1 };
+  const layer = document.querySelector('.layer');
+  let view = whole;
+  let chosen = null;
+
+  const at = (place) => ({ x: (place.x - view.x) * view.scale + 50, y: (place.y - view.y) * view.scale + 50 });
+  const button = (kind, p, value, label, text, pressed) =>
+    `<button type="button" class="${kind}" style="left:${p.x}%;top:${p.y}%" value="${value}" aria-label="${label}" ${pressed}>${text}</button>`;
+
+  function draw() {
+    const groups = [];
+    for (const place of places) {
+      const p = at(place);
+      const near = groups.find((g) => Math.hypot(at(g[0]).x - p.x, at(g[0]).y - p.y) < 16);
+      near ? near.push(place) : groups.push([place]);
+    }
+    layer.innerHTML = groups.map((g) => g.length > 1
+      ? button('cluster', at(g[0]), places.indexOf(g[0]), `${g.length} places, zoom in`, g.length, '')
+      : button('pin', at(g[0]), places.indexOf(g[0]), g[0].name, '', `aria-pressed="${g[0] === chosen}"`)).join('')
+      + (view === whole ? '' : '<button type="button" class="whole" value="whole">Whole city</button>');
+    document.querySelector('.map svg').style.transform = `translate(${50 - view.x * view.scale}%, ${50 - view.y * view.scale}%) scale(${view.scale})`;
+    document.querySelector('.places').innerHTML = places.map((place, i) =>
+      `<li><button type="button" value="${i}" aria-pressed="${place === chosen}">${place.name}<span>${place.away}</span></button></li>`).join('');
+  }
+  document.querySelector('.finder').addEventListener('click', (event) => {
+    const target = event.target.closest('button');
+    if (!target) return;
+    const place = places[target.value];
+    const list = target.closest('.places');
+    if (target.value === 'whole') view = whole;
+    else if (target.matches('.cluster')) view = { x: place.x + 3, y: place.y + 6, scale: 3 };
+    else chosen = place;
+    if (list) view = { x: place.x, y: place.y, scale: 3 };
+    draw();
+    (document.querySelector(`${list ? '.places' : '.layer'} [value="${target.value}"]`) ?? layer.firstChild).focus();
+  });
+  draw();
+</script>

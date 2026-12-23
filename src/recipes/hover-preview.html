@@ -1,0 +1,76 @@
+<!-- Hover Preview: rest the pointer (or keyboard focus) on a card for half a second and it plays; sweep across quickly and nothing flashes. -->
+<style>
+  .clips {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    font-family: system-ui, sans-serif;
+  }
+  .clip { padding: 0; border: 0; border-radius: 12px; background: none; color: #101010; font: inherit; text-align: left; }
+  .clip:focus-visible { outline: 3px solid #101010; outline-offset: 4px; }
+  .clip b { display: block; margin-top: 10px; }
+  .clip small { color: #575750; font-size: 14px; }
+  .screen { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 10; border-radius: 12px; background: #333; }
+  .screen svg { display: block; width: 100%; height: 100%; }
+  .screen::after {
+    content: attr(data-length);
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: #101010;
+    color: #F7F7F2;
+    font-size: 13px;
+  }
+  .playing .screen::after { content: "Preview"; background: #F5E642; color: #101010; }
+  .moving { animation: 2.5s ease-in-out infinite alternate paused; }
+  .playing .moving { animation-play-state: running; }
+  .wheel { animation-name: spin; transform-origin: 80px 50px; }
+  .boat { animation-name: sail; }
+  .steam { animation-name: lift; }
+  @keyframes spin { to { transform: rotate(200deg); } }
+  @keyframes sail { to { transform: translateX(70px); } }
+  @keyframes lift { to { transform: translateY(-12px); } }
+</style>
+
+<div class="clips">
+  <button class="clip" type="button">
+    <span class="screen" data-length="4:12"><svg viewBox="0 0 160 100" aria-hidden="true">
+      <path fill="#E8E8E2" d="M0 0h160v100H0z"/><g class="moving wheel"><circle cx="80" cy="50" r="30" fill="#101010"/><path stroke="#F5E642" stroke-width="5" d="M80 24v52M54 50h52"/></g>
+    </svg></span><b>Building a wheel</b><small>Bike workshop</small>
+  </button>
+  <button class="clip" type="button">
+    <span class="screen" data-length="2:38"><svg viewBox="0 0 160 100" aria-hidden="true">
+      <path fill="#F5E642" d="M0 0h160v100H0z"/><path class="moving boat" fill="#101010" d="M20 60h50l-8 14H28zM44 22v34H24z"/><path fill="#333" d="M0 72h160v28H0z"/>
+    </svg></span><b>Leaving the harbour</b><small>Slow travel</small>
+  </button>
+  <button class="clip" type="button">
+    <span class="screen" data-length="6:05"><svg viewBox="0 0 160 100" aria-hidden="true">
+      <path fill="#333" d="M0 0h160v100H0z"/><path class="moving steam" fill="none" stroke="#E8E8E2" stroke-width="4" d="M68 42q-6-8 0-16M82 42q-6-8 0-16"/><path fill="#F7F7F2" d="M50 50h50v24q0 12-12 12H62q-12 0-12-12z"/>
+    </svg></span><b>One good coffee</b><small>Kitchen basics</small>
+  </button>
+</div>
+
+<script>
+  // With real footage, put <video muted loop playsinline preload="none" poster="..."> in .screen
+  // and call video.play() and video.pause() where the class changes.
+  const intent = 500;
+  const canHover = matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)');
+  let timer;
+
+  function stop() {
+    clearTimeout(timer);
+    document.querySelector('.clip.playing')?.classList.remove('playing');
+  }
+  function wait(clip) {
+    stop(); // one preview at a time
+    if (canHover.matches) timer = setTimeout(() => clip.classList.add('playing'), intent);
+  }
+  for (const clip of document.querySelectorAll('.clip')) {
+    clip.addEventListener('pointerenter', () => wait(clip));
+    clip.addEventListener('focus', () => wait(clip));
+    clip.addEventListener('pointerleave', stop);
+    clip.addEventListener('blur', stop);
+  }
+</script>

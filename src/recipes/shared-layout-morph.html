@@ -1,0 +1,80 @@
+<!-- Shared Element & Layout Morphing: one flip() helper measures before and after a change, so the pill and rows glide to their new places. -->
+<style>
+  .tracks {
+    max-width: 480px;
+    color: #101010;
+    font-family: system-ui, sans-serif;
+  }
+  .sorts { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #e8e8e2; }
+  .sorts button {
+    position: relative;
+    flex: 1;
+    min-height: 44px;
+    padding: 0 8px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sorts button:focus-visible { outline: 3px solid #101010; border-radius: 8px; }
+  .sorts button > :first-child { position: relative; z-index: 1; }
+  .pill { position: absolute; inset: 0; border-radius: 8px; background: #f5e642; }
+  .tracks ol { display: grid; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+  .tracks li {
+    display: flex;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border: 1px solid #a5a59d;
+    border-radius: 10px;
+    background: #f7f7f2;
+  }
+  .tracks li span:last-child { color: #575750; font-variant-numeric: tabular-nums; }
+</style>
+
+<section class="tracks" aria-label="Field recordings">
+  <div class="sorts" role="group" aria-label="Sort by">
+    <button type="button" data-sort="added" aria-pressed="true"><span>Newest</span><span class="pill"></span></button>
+    <button type="button" data-sort="length" aria-pressed="false"><span>Shortest</span></button>
+    <button type="button" data-sort="name" aria-pressed="false"><span>A to Z</span></button>
+  </div>
+  <ol>
+    <li data-added="1" data-length="252" data-name="Rain on tin"><span>Rain on tin</span><span>4:12</span></li>
+    <li data-added="2" data-length="95" data-name="Morning market"><span>Morning market</span><span>1:35</span></li>
+    <li data-added="3" data-length="180" data-name="Ferry crossing"><span>Ferry crossing</span><span>3:00</span></li>
+    <li data-added="4" data-length="48" data-name="Attic clock"><span>Attic clock</span><span>0:48</span></li>
+  </ol>
+</section>
+
+<script>
+  const tracks = document.querySelector('.tracks');
+  const list = tracks.querySelector('ol');
+  const pill = tracks.querySelector('.pill');
+  // Raise the duration for a slower, more relaxed morph.
+  const options = { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function flip(elements, change) {
+    const first = elements.map((el) => el.getBoundingClientRect());
+    change();
+    if (calm.matches) return;
+    elements.forEach((el, i) => {
+      const last = el.getBoundingClientRect();
+      const from = `translate(${first[i].left - last.left}px, ${first[i].top - last.top}px) scale(${first[i].width / last.width}, ${first[i].height / last.height})`;
+      el.animate([{ transformOrigin: '0 0', transform: from }, { transformOrigin: '0 0', transform: 'none' }], options);
+    });
+  }
+
+  tracks.querySelector('.sorts').addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const key = button.dataset.sort;
+    const rows = [...list.children];
+    flip([pill, ...rows], () => {
+      tracks.querySelectorAll('.sorts button').forEach((b) => b.setAttribute('aria-pressed', b === button));
+      button.append(pill);
+      list.append(...rows.sort((a, b) => a.dataset[key].localeCompare(b.dataset[key], 'en', { numeric: true })));
+    });
+  });
+</script>

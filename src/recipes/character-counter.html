@@ -1,0 +1,83 @@
+<!-- Character Counter: typing past the limit is allowed; the extra words turn yellow and the count goes below zero, so the writer chooses what to cut. -->
+<style>
+  .message {
+    --ink: #101010;
+    max-width: 440px;
+    color: var(--ink);
+    font: 16px/1.5 system-ui, sans-serif;
+  }
+  .message label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 15px; }
+
+  /* A copy of the text sits exactly behind the textarea and paints the highlight. */
+  .editor { position: relative; border: 1px solid #575750; border-radius: 8px; background: #FFFFFF; }
+  .editor:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .editor textarea, .copy {
+    display: block;
+    width: 100%;
+    height: 150px;
+    margin: 0;
+    padding: 12px;
+    box-sizing: border-box;
+    border: 0;
+    font: inherit;
+    letter-spacing: 0;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    overflow-y: scroll; /* same scrollbar on both, so the lines wrap the same */
+  }
+  .editor textarea { position: relative; outline: 0; background: none; color: inherit; resize: none; }
+  .copy { position: absolute; inset: 0; color: transparent; }
+  .copy mark { border-radius: 2px; background: #F5E642; color: transparent; }
+
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+  .count { font-size: 14px; color: #575750; font-variant-numeric: tabular-nums; }
+  .count.is-over { padding: 2px 8px; border-radius: 4px; background: #F5E642; color: var(--ink); font-weight: 700; }
+  .foot button { min-height: 42px; padding: 0 18px; border: 1px solid var(--ink); border-radius: 6px; background: var(--ink); color: #F7F7F2; font: 600 15px system-ui, sans-serif; cursor: pointer; }
+  .foot button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .note { min-height: 24px; margin: 8px 0 0; font-size: 14px; }
+</style>
+
+<form class="message">
+  <label for="text">Text to customers</label>
+  <div class="editor">
+    <div class="copy" aria-hidden="true"></div>
+    <textarea id="text" aria-describedby="count">Your order is ready to collect from the Mill Road shop. We are open until 6pm today and from 9am tomorrow. Please bring your order number.</textarea>
+  </div>
+  <div class="foot">
+    <span class="count" id="count"></span>
+    <button type="submit">Send text</button>
+  </div>
+  <p class="note" role="status"></p>
+</form>
+
+<script>
+  const limit = 160;
+  const form = document.querySelector('.message');
+  const [text, copy, count, note] = ['textarea', '.copy', '.count', '.note'].map((s) => form.querySelector(s));
+  let left = limit;
+
+  function update() {
+    const characters = [...text.value]; // counts an emoji as one, unlike .length
+    const before = left;
+    left = limit - characters.length;
+    count.textContent = left < 0 ? `${-left} too many` : `${left} left`;
+    count.classList.toggle('is-over', left < 0);
+
+    const extra = document.createElement('mark');
+    extra.textContent = characters.slice(limit).join('');
+    copy.replaceChildren(characters.slice(0, limit).join(''), extra, '\n');
+    copy.scrollTop = text.scrollTop;
+
+    // Speak only when a threshold is crossed, not on every key.
+    if ([20, 10, 0].some((mark) => before > mark && left <= mark)) note.textContent = `${Math.max(left, 0)} characters left.`;
+    else if (left > 20) note.textContent = '';
+  }
+  text.addEventListener('input', update);
+  text.addEventListener('scroll', () => { copy.scrollTop = text.scrollTop; });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    note.textContent = left < 0 ? `Cut ${-left} characters to send this in one text.` : 'Sent to 24 customers.';
+    if (left < 0) text.focus();
+  });
+  update();
+</script>

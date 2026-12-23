@@ -1,0 +1,87 @@
+<!-- Kanban Board: drag a card, or use its Move to menu on touch and keyboard; the count turns yellow when Doing holds more than its limit. -->
+<style>
+  .board {
+    --column: 220px;
+    display: grid; grid-template-columns: repeat(3, minmax(var(--column), 1fr)); gap: 12px;
+    overflow-x: auto; padding: 3px; color: #101010; font-family: system-ui, sans-serif;
+  }
+  .column { min-height: 280px; padding: 12px; border: 2px solid transparent; border-radius: 12px; background: #E8E8E2; }
+  .column.is-target { border-color: #101010; }
+  .column h3 { display: flex; justify-content: space-between; align-items: center; margin: 0 0 12px; font-size: 1rem; }
+  .count { padding: 2px 8px; border-radius: 6px; font-size: 0.875rem; font-weight: 400; }
+  .is-over .count { background: #F5E642; font-weight: 600; }
+  .cards { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .card { padding: 12px; border: 1px solid #A5A59D; border-radius: 8px; background: #FFFFFF; cursor: grab; }
+  .card.is-dragged { opacity: 0.4; }
+  .card select {
+    width: 100%; height: 32px; margin-top: 10px; border: 1px solid #A5A59D; border-radius: 6px;
+    background: none; color: #575750; font: inherit; font-size: 0.875rem;
+  }
+  .board :focus-visible { outline: 2px solid #101010; outline-offset: 1px; }
+  .board-status { min-height: 1.5em; margin: 12px 0 0; color: #575750; font-family: system-ui, sans-serif; }
+</style>
+
+<div class="board"></div>
+<p class="board-status" role="status"></p>
+
+<script>
+  const columns = [{ name: 'To do' }, { name: 'Doing', limit: 2 }, { name: 'Done' }];
+  const cards = [
+    { id: 1, title: 'Order name badges', column: 'To do' },
+    { id: 2, title: 'Confirm the caterer', column: 'To do' },
+    { id: 3, title: 'Print the programme', column: 'Doing' },
+    { id: 4, title: 'Test the microphones', column: 'Doing' },
+    { id: 5, title: 'Book the hall', column: 'Done' },
+  ];
+  const board = document.querySelector('.board');
+
+  function render() {
+    board.innerHTML = columns.map(({ name, limit = Infinity }) => {
+      const own = cards.filter((card) => card.column === name);
+      const over = own.length > limit;
+      return `
+        <section class="column ${over ? 'is-over' : ''}" data-column="${name}" aria-label="${name}">
+          <h3>${name}<span class="count">${own.length}${limit < Infinity ? ` of ${limit}` : ''}${over ? ', over limit' : ''}</span></h3>
+          <ul class="cards">${own.map(({ id, title }) => `
+            <li class="card" draggable="true" data-id="${id}">${title}
+              <select aria-label="Move ${title} to">${columns.map((option) =>
+                `<option value="${option.name}" ${option.name === name ? 'selected' : ''}>${option.name === name ? 'In' : 'Move to'} ${option.name}</option>`).join('')}
+              </select>
+            </li>`).join('')}</ul>
+        </section>`;
+    }).join('');
+  }
+
+  function move(id, column) {
+    const index = cards.findIndex((card) => card.id === Number(id));
+    if (index < 0 || cards[index].column === column) return;
+    const [card] = cards.splice(index, 1);
+    cards.push({ ...card, column }); // moved cards join the end of the column
+    render();
+    document.querySelector('.board-status').textContent = `${card.title} moved to ${column}`;
+  }
+
+  board.addEventListener('change', ({ target }) => {
+    const { id } = target.closest('.card').dataset;
+    move(id, target.value);
+    board.querySelector(`[data-id="${id}"] select`).focus(); // keep the keyboard on the same card
+  });
+  board.addEventListener('dragstart', (event) => {
+    const card = event.target.closest('.card');
+    event.dataTransfer.setData('text/plain', card.dataset.id);
+    card.classList.add('is-dragged');
+  });
+  const mark = (target) => board.querySelectorAll('.column').forEach((column) => column.classList.toggle('is-target', column === target));
+  board.addEventListener('dragover', (event) => {
+    const column = event.target.closest('.column');
+    if (column) event.preventDefault(); // allows the drop
+    mark(column);
+  });
+  board.addEventListener('drop', (event) => {
+    event.preventDefault();
+    const column = event.target.closest('.column');
+    if (column) move(event.dataTransfer.getData('text/plain'), column.dataset.column);
+  });
+  board.addEventListener('dragend', () => { mark(null); board.querySelector('.is-dragged')?.classList.remove('is-dragged'); });
+  render();
+</script>

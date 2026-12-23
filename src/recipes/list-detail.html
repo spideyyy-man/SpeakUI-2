@@ -1,0 +1,97 @@
+<!-- List-Detail Layout: on a wide screen the chosen order opens beside the list; make it narrow and the same order replaces the list, with a Back button. -->
+<style>
+  .orders {
+    --list: 240px;
+    --ink: #101010;
+    display: grid;
+    grid-template-columns: var(--list) 1fr;
+    height: 370px;
+    max-width: 780px;
+    overflow: hidden;
+    border: 1px solid #A5A59D;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: var(--ink);
+    font: 15px/1.45 system-ui, sans-serif;
+  }
+  .list { margin: 0; padding: 0; overflow-y: auto; list-style: none; border-right: 1px solid #A5A59D; background: #F7F7F2; }
+  .list button {
+    display: block;
+    width: 100%;
+    padding: 12px 16px;
+    border: 0;
+    border-bottom: 1px solid #A5A59D;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .list button:hover { background: #E8E8E2; }
+  .list button[aria-current] { background: #F5E642; }
+  .list strong, .list span { display: block; }
+  .orders :focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
+
+  .detail { padding: 20px 24px; overflow-y: auto; }
+  .detail h2 { margin: 0 0 12px; font-size: 24px; outline: 0; }
+  .detail dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 24px; margin: 0; }
+  .detail dt { color: #575750; }
+  .detail dd { margin: 0; }
+  .back { display: none; min-height: 40px; margin: -8px 0 8px -12px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: inherit; font: 600 15px system-ui, sans-serif; cursor: pointer; }
+
+  /* Too narrow for both: show one at a time. The list is only hidden, so it keeps its scroll. */
+  @media (max-width: 600px) {
+    .orders { grid-template-columns: 1fr; }
+    .list { border-right: 0; }
+    .orders > * { grid-area: 1 / 1; }
+    .orders:not(.is-open) .detail, .orders.is-open .list { visibility: hidden; }
+    .back { display: block; }
+  }
+</style>
+
+<section class="orders" aria-label="Orders">
+  <ul class="list"></ul>
+  <article class="detail">
+    <button class="back" type="button">&larr; All orders</button>
+    <h2 tabindex="-1"></h2>
+    <dl></dl>
+  </article>
+</section>
+
+<script>
+  const orders = [
+    { id: 1048, who: 'Ines Duarte', items: '2 linen aprons, 1 tea towel', ship: 'Porto, by Thursday', total: '€84.00' },
+    { id: 1047, who: 'Callum Reid', items: '1 bread knife', ship: 'Glasgow, sent today', total: '€62.50' },
+    { id: 1046, who: 'Yuki Tanabe', items: '6 stoneware bowls', ship: 'Osaka, needs customs form', total: '€138.00' },
+    { id: 1045, who: 'Farah Aziz', items: '1 cast iron pan', ship: 'Lyon, delivered', total: '€95.00' },
+    { id: 1044, who: 'Jonas Weber', items: '3 oak spoons', ship: 'Bremen, delivered', total: '€27.00' },
+    { id: 1043, who: 'Mary Okafor', items: '1 salt pig, 2 ramekins', ship: 'Leeds, delivered', total: '€41.00' },
+  ];
+  const layout = document.querySelector('.orders');
+  const list = document.querySelector('.list');
+  const heading = document.querySelector('.detail h2');
+
+  list.innerHTML = orders.map((order) => `<li><button type="button" data-id="${order.id}"><strong>${order.who}</strong><span>Order ${order.id}</span></button></li>`).join('');
+
+  function show(id) {
+    const order = orders.find((item) => item.id === id);
+    list.querySelector('[aria-current]')?.removeAttribute('aria-current');
+    list.querySelector(`[data-id="${id}"]`).setAttribute('aria-current', 'true');
+    heading.textContent = order.who;
+    document.querySelector('.detail dl').innerHTML = [['Order', order.id], ['Items', order.items], ['Delivery', order.ship], ['Total', order.total]]
+      .map(([term, value]) => `<dt>${term}</dt><dd>${value}</dd>`).join('');
+    // In a real app also put the id in the address: history.pushState(null, '', `/orders/${id}`)
+  }
+  list.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    show(Number(button.dataset.id));
+    layout.classList.add('is-open');
+    heading.focus({ preventScroll: true });
+  });
+  document.querySelector('.back').addEventListener('click', () => {
+    layout.classList.remove('is-open');
+    list.querySelector('[aria-current]').focus({ preventScroll: true });
+  });
+  show(orders[0].id);
+</script>

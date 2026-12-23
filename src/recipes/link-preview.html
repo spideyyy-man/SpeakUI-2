@@ -1,0 +1,68 @@
+<!-- Link Preview: the card is built from the page's own Open Graph tags; edit the address, close the card with the cross, or switch to the large picture. -->
+<style>
+  .message { display: grid; gap: 12px; max-width: 460px; font-family: system-ui, sans-serif; color: #101010; }
+  .message label { font-weight: 600; }
+  .message textarea { box-sizing: border-box; width: 100%; min-height: 76px; margin-top: 6px; padding: 12px; border: 1px solid #6E6E66; border-radius: 10px; background: #fff; color: inherit; font: inherit; line-height: 1.45; }
+  .preview { position: relative; display: flex; gap: 14px; align-items: center; padding: 12px 48px 12px 12px; border: 1px solid #A5A59D; border-radius: 12px; background: #F7F7F2; }
+  .preview[hidden] { display: none; }
+  .preview .thumb { flex: none; width: 62px; height: 62px; border-radius: 8px; background: var(--image); }
+  .preview div { min-width: 0; }
+  .preview small { color: #575750; font-size: 14px; }
+  .preview b { display: block; line-height: 1.3; }
+  .preview p { margin: 4px 0 0; font-size: 15px; line-height: 1.4; }
+  .preview.large { flex-direction: column; align-items: stretch; padding: 12px; }
+  .preview.large .thumb { width: 100%; height: 130px; }
+  .preview button { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 1px solid #A5A59D; border-radius: 50%; background: #fff; color: #101010; font-size: 18px; line-height: 1; }
+  .message .size { display: flex; align-items: center; gap: 8px; min-height: 32px; font-weight: 400; }
+  .message .size input { width: 20px; height: 20px; margin: 0; accent-color: #101010; }
+  .message :focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+</style>
+
+<div class="message">
+  <label>Message
+    <textarea>Is this the trail you meant? https://example.com/trails/ridge-loop</textarea>
+  </label>
+  <article class="preview" aria-label="Link preview" hidden>
+    <div class="thumb"></div>
+    <div><small></small><b></b><p></p></div>
+    <button type="button" aria-label="Remove link preview">×</button>
+  </article>
+  <label class="size"><input type="checkbox"> Large picture</label>
+</div>
+
+<script>
+  // Your server does this part: fetch og:title, og:description and og:image with a short timeout,
+  // refuse private addresses, and cache the answer by URL.
+  const pages = {
+    'https://example.com/trails/ridge-loop': {
+      site: 'example.com', title: 'Ridge Loop, 11 km', text: 'A half-day walk with two streams and one steep climb.',
+      image: 'radial-gradient(circle at 72% 30%, #F5E642 0 12%, transparent 13%), linear-gradient(160deg, transparent 52%, #333 53%), linear-gradient(200deg, #A5A59D 55%, #575750 56%)',
+    },
+    'https://example.com/bread': {
+      site: 'example.com', title: 'Overnight bread in one bowl', text: 'Four ingredients, no kneading, ready for breakfast.',
+      image: 'radial-gradient(ellipse at 50% 70%, #333 0 38%, transparent 39%), #F5E642',
+    },
+  };
+  const box = document.querySelector('.message textarea');
+  const card = document.querySelector('.preview');
+  let dismissed = '';
+
+  function update() {
+    const url = box.value.match(/https?:\/\/\S+/)?.[0];
+    const page = pages[url];
+    card.hidden = !page || url === dismissed; // an unknown page simply stays a plain link
+    if (!page) return;
+    card.style.setProperty('--image', page.image);
+    card.querySelector('small').textContent = page.site;
+    card.querySelector('b').textContent = page.title;
+    card.querySelector('p').textContent = page.text;
+  }
+  box.addEventListener('input', update);
+  card.querySelector('button').addEventListener('click', () => {
+    dismissed = box.value.match(/https?:\/\/\S+/)[0];
+    update();
+    box.focus();
+  });
+  document.querySelector('.size input').addEventListener('change', (event) => card.classList.toggle('large', event.target.checked));
+  update();
+</script>

@@ -1,0 +1,62 @@
+<!-- Anticipation: the letter dips 8px the wrong way before it flies; untick the dip and the same send is easy to miss. -->
+<style>
+  .send-stage {
+    --dip: 8px;
+    --duration: 640ms;
+    display: grid;
+    justify-items: center;
+    align-content: end;
+    gap: 24px;
+    min-height: 340px;
+    padding: 24px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #E8E8E2;
+    font-family: system-ui, sans-serif;
+    color: #101010;
+  }
+  .letter { box-sizing: border-box; width: min(260px, 100%); padding: 18px; border: 1px solid #A5A59D; border-radius: 10px; background: #fff; line-height: 1.5; }
+  .letter.sending { animation: send var(--duration) both; }
+  /* The dip fills the first 100ms or so, then the throw accelerates away. */
+  @keyframes send {
+    0% { translate: 0 0; animation-timing-function: ease-out; }
+    16% { translate: 0 var(--dip); rotate: -1deg; animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+    90% { opacity: 1; }
+    100% { translate: 0 -340px; rotate: 3deg; opacity: 0; }
+  }
+  .send-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 20px; }
+  .send-controls button { min-height: 44px; min-width: 120px; border: 0; border-radius: 10px; background: #F5E642; color: #101010; font: inherit; font-weight: 700; }
+  .send-controls label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+  .send-controls input { width: 20px; height: 20px; margin: 0; accent-color: #101010; }
+  .send-controls :focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+  .send-stage [role="status"] { margin: 0; min-height: 1.5em; }
+  @media (prefers-reduced-motion: reduce) {
+    .letter.sending { animation: fade .2s both; }
+    @keyframes fade { to { opacity: 0; } }
+  }
+</style>
+
+<div class="send-stage">
+  <div class="letter"><strong>To Priya</strong><br>The keys are under the blue pot. Stay as long as you like.</div>
+  <p role="status"></p>
+  <div class="send-controls">
+    <button type="button">Send</button>
+    <label><input type="checkbox" checked> Dip first</label>
+  </div>
+</div>
+
+<script>
+  const stage = document.querySelector('.send-stage');
+  const letter = stage.querySelector('.letter');
+  const button = stage.querySelector('button');
+  const status = stage.querySelector('[role="status"]');
+
+  stage.querySelector('input').addEventListener('change', (event) => {
+    stage.style.setProperty('--dip', event.target.checked ? '8px' : '0px');
+  });
+  button.addEventListener('click', () => {
+    const sent = letter.classList.toggle('sending');
+    button.textContent = sent ? 'Write again' : 'Send';
+    status.textContent = sent ? 'Sent to Priya.' : '';
+  });
+</script>

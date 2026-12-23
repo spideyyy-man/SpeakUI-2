@@ -1,0 +1,50 @@
+<!-- Full-Bleed Image: text stays in a readable column while one class lets the picture reach both edges; change --measure and --max-height. -->
+<style>
+  .article {
+    --measure: 60ch;
+    --wide: 860px;
+    --gutter: 20px;
+    --max-height: 240px;
+    display: grid;
+    /* Named lines: full is edge to edge, wide sits between, content is the reading column. */
+    grid-template-columns:
+      [full-start] minmax(var(--gutter), 1fr)
+      [wide-start] minmax(0, calc((var(--wide) - var(--measure)) / 2))
+      [content-start] min(var(--measure), 100% - var(--gutter) * 2) [content-end]
+      minmax(0, calc((var(--wide) - var(--measure)) / 2)) [wide-end]
+      minmax(var(--gutter), 1fr) [full-end];
+    padding: 24px 0;
+    background: #f7f7f2;
+    color: #101010;
+    font-family: system-ui, sans-serif;
+    line-height: 1.6;
+  }
+  .article > * { grid-column: content; }
+  .article > .full { grid-column: full; }
+  .article > .wide { grid-column: wide; }
+
+  .article h2 { margin: 0 0 8px; font-size: clamp(1.5rem, 1rem + 2.5vw, 2.25rem); line-height: 1.15; }
+  .article p { margin: 0 0 20px; }
+  .article figure { margin: 4px 0 24px; }
+  .article figure svg { display: block; width: 100%; height: var(--max-height); }
+  .article figcaption { padding: 8px var(--gutter) 0; color: #575750; font-size: 0.875rem; }
+</style>
+
+<article class="article">
+  <h2>Two days along the salt marsh</h2>
+  <p>The path is only dry for four hours, so everyone who walks it has read the same tide table and left at the same time.</p>
+
+  <!-- Swap "full" for "wide" to stop short of the edges. With a photo, use <img> and object-fit: cover. -->
+  <figure class="full">
+    <svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A wide marsh with a winding channel under a pale sky">
+      <path fill="#e8e8e2" d="M0 0H1200V300H0z" />
+      <circle cx="760" cy="104" r="34" fill="#f5e642" />
+      <path fill="#a5a59d" d="M0 150L220 128L520 150L820 124L1200 148V300H0z" />
+      <path fill="#575750" d="M0 190L300 168L700 196L1200 172V300H0z" />
+      <path fill="#f7f7f2" d="M700 190C560 210 760 226 600 248C500 262 540 284 460 300H640C660 280 640 266 720 250C840 226 660 210 716 190z" />
+    </svg>
+    <figcaption>The main channel, an hour after low water.</figcaption>
+  </figure>
+
+  <p>By noon the group has thinned out. You can hear the birds change their minds about you from a long way off.</p>
+</article>

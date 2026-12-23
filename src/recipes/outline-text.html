@@ -1,0 +1,38 @@
+<!-- Outline Text: the giant word is only an edge, so it adds scale without fighting the solid headline; change --stroke and watch thin lines break up. -->
+<style>
+  .festival {
+    --stroke: 1.5px;
+    --paper: #F7F7F2;
+    --ink: #101010;
+    container-type: inline-size; position: relative; overflow: hidden;
+    border: 1px solid #A5A59D; border-radius: 16px;
+    background: var(--paper); color: var(--ink); font-family: system-ui, sans-serif;
+  }
+  .outline {
+    font-weight: 900; text-transform: uppercase; line-height: 0.9; letter-spacing: 0.01em;
+    color: var(--paper); /* filled with the background, which hides seams where letter parts overlap */
+    -webkit-text-stroke: calc(var(--stroke) * 2) var(--ink);
+    paint-order: stroke fill; /* the fill covers the inner half of the stroke, so it is drawn doubled */
+  }
+  .backdrop { font-size: 27cqi; white-space: nowrap; text-align: center; padding-top: 24px; user-select: none; }
+  .festival-text { position: relative; margin-top: -4cqi; padding: 0 24px 28px; }
+  .festival h2 { max-width: 18ch; margin: 0 0 8px; padding: 4px 0; background: var(--paper); width: fit-content; font-size: clamp(1.5rem, 6cqi, 2.5rem); line-height: 1.1; }
+  .festival p { max-width: 46ch; margin: 0; color: #333333; line-height: 1.55; }
+
+  /* Variation: one solid word among hollow ones shows which is current. */
+  .days { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 20px 0 0; padding: 0; list-style: none; font-size: clamp(2rem, 9cqi, 3.25rem); }
+  .days .is-today { font-weight: 900; text-transform: uppercase; line-height: 0.9; background: linear-gradient(transparent 55%, #F5E642 55%); }
+</style>
+
+<section class="festival">
+  <div class="outline backdrop" aria-hidden="true">Summer</div>
+  <div class="festival-text">
+    <h2>Three nights of music by the old harbour</h2>
+    <p>Doors open at six. Bring a blanket, leave the car at home, and take the free boat from the station pier.</p>
+    <ul class="days" aria-label="Festival days">
+      <li class="outline">Fri</li>
+      <li class="is-today" aria-current="date">Sat</li>
+      <li class="outline">Sun</li>
+    </ul>
+  </div>
+</section>

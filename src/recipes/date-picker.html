@@ -1,0 +1,98 @@
+<!-- Date Picker: the first tap sets arrival and the second sets departure; full days stay visible but crossed out, and the stay is written out in words below. -->
+<style>
+  .picker { --range: #FAF3A8; --pick: #F5E642; --ink: #101010; max-width: 330px; color: var(--ink); font: 15px/1.4 system-ui, sans-serif; }
+  .typed { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .typed label { font-size: 13px; font-weight: 600; }
+  .typed input { width: 100%; min-height: 40px; margin-top: 4px; padding: 0 8px; box-sizing: border-box; border: 1px solid #575750; border-radius: 6px; background: #FFFFFF; color: inherit; font: 15px system-ui, sans-serif; }
+  .typed input::-webkit-calendar-picker-indicator { display: none; } /* we draw our own calendar */
+  .month { display: flex; align-items: center; justify-content: space-between; }
+  .month h2 { margin: 0; font-size: 16px; }
+  .picker button { min-width: 40px; height: 36px; padding: 0; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .picker button:hover:enabled { background: #E8E8E2; }
+  .picker :focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; text-align: center; }
+  .days span { padding: 4px 0; font-size: 13px; color: #575750; }
+  .picker .days button { min-width: 0; font-variant-numeric: tabular-nums; }
+  .picker .days .is-between { border-radius: 0; background: var(--range); }
+  .picker .days [aria-pressed="true"] { background: var(--pick); font-weight: 700; box-shadow: inset 0 0 0 1px var(--ink); }
+  .days button:disabled { color: #6B6B64; text-decoration: line-through; cursor: not-allowed; }
+  .summary { min-height: 42px; margin: 10px 0 0; }
+</style>
+
+<section class="picker" aria-label="Choose your stay">
+  <div class="typed">
+    <label>Arrive<input type="date" id="start"></label>
+    <label>Leave<input type="date" id="end"></label>
+  </div>
+  <div class="month">
+    <button type="button" data-turn="-1" aria-label="Previous month">&larr;</button>
+    <h2 aria-live="polite"></h2>
+    <button type="button" data-turn="1" aria-label="Next month">&rarr;</button>
+  </div>
+  <div class="days"></div>
+  <p class="summary" role="status"></p>
+</section>
+
+<script>
+  const $ = (selector) => document.querySelector(selector);
+  const [grid, startInput, endInput] = ['.days', '#start', '#end'].map($);
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const parse = (text) => new Date(`${text}T00:00`);
+  const words = (text) => parse(text).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+  const locale = new Intl.Locale(navigator.language);
+  const firstDay = (locale.getWeekInfo?.() ?? locale.weekInfo ?? { firstDay: 1 }).firstDay % 7;
+  const today = iso(new Date());
+  const isFull = (text) => text < today || [9, 10, 21].includes(parse(text).getDate()); // ask your server instead
+  let view = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1);
+  let [start, end] = ['', '']; // ISO dates sort and compare correctly as text
+
+  function render(message) {
+    $('.month h2').textContent = view.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    const blanks = (view.getDay() - firstDay + 7) % 7;
+    const length = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+    // 4 January 2026 was a Sunday, so it gives weekday names in order.
+    const names = Array.from({ length: 7 }, (_, i) => new Date(2026, 0, 4 + firstDay + i).toLocaleDateString(undefined, { weekday: 'short' }));
+    grid.innerHTML = names.map((name) => `<span>${name}</span>`).join('') + Array.from({ length }, (_, i) => {
+      const day = iso(new Date(view.getFullYear(), view.getMonth(), i + 1));
+      return `<button type="button" data-day="${day}" aria-label="${words(day)}" aria-pressed="${day === start || day === end}"
+        class="${start < day && day < end ? 'is-between' : ''}" ${i ? '' : `style="grid-column: ${blanks + 1}"`} ${isFull(day) ? 'disabled' : ''}>${i + 1}</button>`;
+    }).join('');
+    [startInput.value, endInput.value] = [start, end];
+    const nights = end && Math.round((parse(end) - parse(start)) / 864e5);
+    $('.summary').textContent = message ?? (end ? `${words(start)} to ${words(end)}, ${nights} ${nights === 1 ? 'night' : 'nights'}.` : start ? `Arriving ${words(start)}. Now choose when you leave.` : 'Choose the day you arrive.');
+  }
+
+  function choose(day) {
+    if (!start || end || day <= start) [start, end] = [day, ''];
+    else {
+      for (let d = parse(start); iso(d) < day; d.setDate(d.getDate() + 1)) if (isFull(iso(d))) return render('That stay crosses a full night. Pick an earlier day to leave.');
+      end = day;
+    }
+    render();
+  }
+  grid.addEventListener('click', ({ target }) => {
+    const { day } = target.dataset;
+    if (day) { choose(day); grid.querySelector(`[data-day="${day}"]`).focus(); }
+  });
+  grid.addEventListener('keydown', (event) => {
+    const move = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
+    if (!move) return;
+    event.preventDefault();
+    const days = [...grid.querySelectorAll('button')];
+    let next = days.indexOf(event.target) + move;
+    while (days[next]?.disabled) next += move;
+    days[next]?.focus();
+  });
+  document.querySelectorAll('[data-turn]').forEach((button) => button.addEventListener('click', () => {
+    view = new Date(view.getFullYear(), view.getMonth() + Number(button.dataset.turn), 1); render();
+  }));
+  for (const input of [startInput, endInput]) input.addEventListener('blur', () => {
+    if (!input.value || input.value === (input === startInput ? start : end)) return;
+    if (isFull(input.value)) return render(`${words(input.value)} is not free.`);
+    view = new Date(parse(input.value).setDate(1));
+    end = '';
+    if (input === startInput) start = '';
+    choose(input.value);
+  });
+  render();
+</script>

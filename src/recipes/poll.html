@@ -1,0 +1,58 @@
+<!-- Poll: every answer is one big button; the split appears only after you vote, with your own choice marked, and you can still change it. -->
+<style>
+  .poll {
+    max-width: 440px; padding: 20px; border: 1px solid #A5A59D; border-radius: 14px; box-sizing: border-box;
+    background: #F7F7F2; color: #101010; font-family: system-ui, sans-serif;
+  }
+  .poll h2 { margin: 0 0 4px; font-size: 1.125rem; }
+  .poll p { margin: 0; color: #575750; font-size: 0.9375rem; }
+  .answers { display: grid; gap: 8px; margin: 16px 0; }
+  .answer {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 14px;
+    border: 1px solid #575750; border-radius: 10px; background: #FFFFFF; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  }
+  .answer:hover { border-color: #101010; }
+  .answer:focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+  .answer::before { /* the result bar */
+    content: ""; position: absolute; inset: 0; z-index: -1; background: #E8E8E2;
+    transform: scaleX(var(--share, 0)); transform-origin: left;
+  }
+  .answer[aria-pressed="true"] { border: 2px solid #101010; padding: 0 13px; font-weight: 600; }
+  .answer[aria-pressed="true"]::before { background: #F5E642; }
+  .share { font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: no-preference) {
+    .answer::before { transition: transform 400ms ease-out; }
+  }
+</style>
+
+<section class="poll" aria-labelledby="poll-question">
+  <h2 id="poll-question">Where should we go for the team lunch?</h2>
+  <p>Closes Thursday at 5 pm</p>
+  <div class="answers">
+    <button class="answer" type="button" data-votes="5" aria-pressed="false">Noodle bar<span class="share"></span></button>
+    <button class="answer" type="button" data-votes="3" aria-pressed="false">Picnic in the park<span class="share"></span></button>
+    <button class="answer" type="button" data-votes="2" aria-pressed="false">Pizza at the office<span class="share"></span></button>
+  </div>
+  <p class="tally" role="status">Vote to see the results</p>
+</section>
+
+<script>
+  const answers = [...document.querySelectorAll('.answer')];
+  const tally = document.querySelector('.tally');
+
+  document.querySelector('.answers').addEventListener('click', (event) => {
+    const chosen = event.target.closest('.answer');
+    if (!chosen) return;
+    answers.forEach((answer) => answer.setAttribute('aria-pressed', answer === chosen));
+
+    // One vote each: the stored counts never include yours, so changing your mind stays correct.
+    const votes = answers.map((answer) => Number(answer.dataset.votes) + (answer === chosen ? 1 : 0));
+    const total = votes.reduce((sum, count) => sum + count, 0);
+    answers.forEach((answer, i) => {
+      answer.style.setProperty('--share', votes[i] / total);
+      answer.querySelector('.share').textContent = Math.round((votes[i] / total) * 100) + '%';
+    });
+    tally.textContent = `${total} votes. Tap another answer to change yours.`;
+  });
+</script>

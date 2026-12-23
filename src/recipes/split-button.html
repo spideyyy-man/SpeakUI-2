@@ -1,0 +1,72 @@
+<!-- Split Button: the usual action is one click away; the arrow beside it is a separate button that opens the close variations. -->
+<style>
+  .send-area { min-height: 220px; color: #101010; font-family: system-ui, sans-serif; }
+  .split { position: relative; display: inline-flex; }
+  .split > button {
+    min-height: 44px; border: 1px solid #101010; background: #F5E642; color: inherit;
+    font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .split > button:hover { background: #E6D733; }
+  .default { padding: 0 18px; border-radius: 8px 0 0 8px; }
+  .more { display: grid; place-items: center; width: 44px; margin-left: -1px; padding: 0; border-radius: 0 8px 8px 0; } /* the shared border is the divider */
+  .more svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .split > button:focus-visible { z-index: 1; outline: 2px solid #101010; outline-offset: 2px; }
+
+  .split-menu {
+    position: absolute; top: calc(100% + 6px); left: 0; z-index: 2; width: max-content; min-width: 100%; padding: 4px; box-sizing: border-box;
+    border: 1px solid #101010; border-radius: 10px; background: #FFFFFF; box-shadow: 0 8px 24px rgb(16 16 16 / 0.15);
+  }
+  .split-menu button {
+    display: block; width: 100%; min-height: 40px; padding: 0 12px; border: 0; border-radius: 6px;
+    background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  }
+  .split-menu button:is(:hover, :focus) { background: #E8E8E2; outline: none; }
+  .split-menu button:focus-visible { outline: 2px solid #101010; }
+  .result { min-height: 1.5em; margin: 0 0 16px; color: #575750; }
+</style>
+
+<div class="send-area">
+  <p class="result" role="status">Draft to Hanna Berg</p>
+  <div class="split">
+    <button class="default" type="button" data-result="Message sent">Send</button>
+    <button class="more" type="button" aria-label="More ways to send" aria-haspopup="menu" aria-expanded="false" aria-controls="send-menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div class="split-menu" id="send-menu" role="menu" aria-label="More ways to send" hidden>
+      <button type="button" role="menuitem" tabindex="-1" data-result="Scheduled for tomorrow, 8 am">Send tomorrow morning</button>
+      <button type="button" role="menuitem" tabindex="-1" data-result="Sent. We will remind you in 3 days">Send and remind me</button>
+      <button type="button" role="menuitem" tabindex="-1" data-result="Test sent to your own address">Send a test to myself</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const split = document.querySelector('.split');
+  const more = split.querySelector('.more');
+  const menu = split.querySelector('.split-menu');
+  const items = [...menu.children];
+
+  function toggle(open) {
+    menu.hidden = !open;
+    more.setAttribute('aria-expanded', open);
+    if (open) items[0].focus();
+  }
+
+  more.addEventListener('click', () => toggle(menu.hidden));
+  split.addEventListener('click', ({ target }) => {
+    if (!target.dataset.result) return;
+    document.querySelector('.result').textContent = target.dataset.result;
+    if (menu.contains(target)) { toggle(false); more.focus(); }
+  });
+  more.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown') { event.preventDefault(); toggle(true); }
+  });
+  menu.addEventListener('keydown', (event) => {
+    const index = items.indexOf(document.activeElement);
+    const next = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: -1 }[event.key];
+    if (next !== undefined) { event.preventDefault(); items.at(next % items.length).focus(); }
+    if (event.key === 'Escape') { toggle(false); more.focus(); }
+  });
+  // Clicking elsewhere or pressing Tab moves focus out, which closes the menu.
+  split.addEventListener('focusout', ({ relatedTarget }) => { if (!split.contains(relatedTarget)) toggle(false); });
+</script>

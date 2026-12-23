@@ -1,0 +1,67 @@
+<!-- Blend Modes & Editorial Duotone: grey the picture, then multiply one colour over it, and three mismatched drawings become a set; untick the box to see the originals. -->
+<style>
+  .duotones {
+    --light: #F5E642; /* white parts of the picture become this */
+    --dark: #333333;  /* black parts become this */
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+    font-family: system-ui, sans-serif;
+    color: #101010;
+  }
+  .duotones figure { margin: 0; }
+  .duotones figcaption { margin-top: 8px; font-size: 15px; }
+  .picture {
+    position: relative;
+    isolation: isolate; /* keeps the blending inside this box */
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border-radius: 12px;
+  }
+  .picture svg { display: block; width: 100%; height: 100%; }
+  .toned .picture svg { filter: grayscale(1) contrast(1.25) brightness(1.1); }
+  .toned .picture::before,
+  .toned .picture::after { content: ""; position: absolute; inset: 0; }
+  .toned .picture::before { background: var(--light); mix-blend-mode: multiply; }
+  .toned .picture::after { background: var(--dark); mix-blend-mode: lighten; }
+  .duotone-switch { display: inline-flex; align-items: center; gap: 10px; min-height: 32px; font-family: system-ui, sans-serif; color: #101010; }
+  .duotone-switch input { width: 20px; height: 20px; accent-color: #101010; }
+</style>
+
+<div class="duotones toned">
+  <figure>
+    <div class="picture">
+      <svg viewBox="0 0 120 90" role="img" aria-label="Hills at sunset">
+        <path fill="#F7B08A" d="M0 0h120v90H0z"/><circle cx="84" cy="34" r="14" fill="#FFF1C9"/>
+        <path fill="#7C4A78" d="M0 58 34 30l30 30 20-14 36 26v18H0z"/><path fill="#2B2550" d="M0 74l44-14 40 16 36-10v24H0z"/>
+      </svg>
+    </div>
+    <figcaption>Walking the ridge</figcaption>
+  </figure>
+  <figure>
+    <div class="picture">
+      <svg viewBox="0 0 120 90" role="img" aria-label="Plant in a pot">
+        <path fill="#CFE8E4" d="M0 0h120v90H0z"/><path fill="#2E7D5B" d="M60 62C40 60 28 44 30 24c20 2 32 16 30 38zM60 62c-2-26 10-42 32-46 2 24-10 42-32 46z"/>
+        <path fill="#C8553D" d="M44 60h32l-5 24H49z"/>
+      </svg>
+    </div>
+    <figcaption>Plants that forgive</figcaption>
+  </figure>
+  <figure>
+    <div class="picture">
+      <svg viewBox="0 0 120 90" role="img" aria-label="Tower blocks at night">
+        <path fill="#5AA9E6" d="M0 0h120v90H0z"/><path fill="#E4F1FB" d="M14 40h26v50H14z"/><path fill="#173F5F" d="M46 16h30v74H46z"/>
+        <path fill="#F6D55C" d="M52 24h7v8h-7zM64 24h7v8h-7zM52 40h7v8h-7zM64 56h7v8h-7z"/><path fill="#ED553B" d="M82 50h26v40H82z"/>
+      </svg>
+    </div>
+    <figcaption>Quieter city blocks</figcaption>
+  </figure>
+</div>
+<label class="duotone-switch"><input type="checkbox" checked> Show as duotone</label>
+
+<script>
+  document.querySelector('.duotone-switch').addEventListener('change', (event) => {
+    document.querySelector('.duotones').classList.toggle('toned', event.target.checked);
+  });
+</script>

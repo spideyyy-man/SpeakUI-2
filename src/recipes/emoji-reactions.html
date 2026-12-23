@@ -1,0 +1,95 @@
+<!-- Emoji Reactions: each emoji appears once with a count; tap a pill to add yours, tap it again to take it back, and use the plus button to pick another. -->
+<style>
+  .chat {
+    --own: #F5E642;
+    --ink: #101010;
+    max-width: 420px;
+    color: var(--ink);
+    font: 16px/1.5 system-ui, sans-serif;
+  }
+  .chat .from { margin: 0 0 4px; font-size: 14px; color: #575750; }
+  .bubble { width: fit-content; margin: 0; padding: 12px 16px; border-radius: 4px 16px 16px; background: #E8E8E2; }
+  .reactions { position: relative; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .pills { display: contents; }
+
+  .reactions button {
+    min-width: 40px;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid #A5A59D;
+    border-radius: 17px;
+    background: #FFFFFF;
+    color: inherit;
+    font: 15px system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .reactions button:hover { border-color: var(--ink); }
+  .reactions button[aria-pressed="true"] { border-color: var(--ink); background: var(--own); font-weight: 700; }
+  .reactions button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  .picker {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border: 1px solid #A5A59D;
+    border-radius: 24px;
+    background: #FFFFFF;
+    box-shadow: 0 8px 24px rgb(16 16 16 / 0.14);
+  }
+  .picker[hidden] { display: none; }
+  .reactions .picker button { min-width: 40px; height: 40px; padding: 0; border-color: transparent; border-radius: 50%; font-size: 20px; }
+  .who { min-height: 24px; margin: 64px 0 0; font-size: 14px; color: #575750; }
+</style>
+
+<section class="chat">
+  <p class="from">Marta, 09:12</p>
+  <p class="bubble">The bakery said yes. We open on the first of June!</p>
+  <div class="reactions">
+    <div class="pills"></div>
+    <button class="add" type="button" aria-label="Add a reaction" aria-expanded="false" aria-controls="picker">+</button>
+    <div class="picker" id="picker" role="group" aria-label="Reactions" hidden></div>
+  </div>
+  <p class="who" role="status"></p>
+</section>
+
+<script>
+  const names = { '👍': 'Thumbs up', '❤️': 'Heart', '😂': 'Laughing', '🎉': 'Party', '👀': 'Looking', '🙏': 'Thanks' };
+  const reactions = new Map([['🎉', ['Ben', 'Aiko', 'Sam']], ['❤️', ['Ben']]]);
+  const [pills, add, picker, who] = ['.pills', '.add', '.picker', '.who'].map((s) => document.querySelector(s));
+
+  function render() {
+    pills.replaceChildren(...[...reactions].map(([emoji, people]) => {
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.dataset.emoji = emoji;
+      pill.textContent = `${emoji} ${people.length}`;
+      pill.title = people.join(', ');
+      pill.setAttribute('aria-label', `${names[emoji]}, ${people.length}`);
+      pill.setAttribute('aria-pressed', people.includes('You'));
+      return pill;
+    }));
+  }
+  function toggle(emoji) {
+    const people = reactions.get(emoji) ?? [];
+    const next = people.includes('You') ? people.filter((name) => name !== 'You') : [...people, 'You'];
+    if (next.length) reactions.set(emoji, next); else reactions.delete(emoji); // no pills with zero
+    render();
+    who.textContent = next.length ? `${names[emoji]}: ${next.join(', ')}` : `${names[emoji]} removed`;
+    (pills.querySelector(`[data-emoji="${emoji}"]`) ?? add).focus();
+  }
+  function openPicker(open) { picker.hidden = !open; add.setAttribute('aria-expanded', open); }
+
+  picker.innerHTML = Object.entries(names).map(([emoji, name]) => `<button type="button" data-emoji="${emoji}" aria-label="${name}">${emoji}</button>`).join('');
+  add.addEventListener('click', () => { openPicker(picker.hidden); if (!picker.hidden) picker.firstChild.focus(); });
+  document.querySelector('.reactions').addEventListener('click', (event) => {
+    const { emoji } = event.target.dataset;
+    if (emoji) { openPicker(false); toggle(emoji); }
+  });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !picker.hidden) { openPicker(false); add.focus(); } });
+  document.addEventListener('click', (event) => { if (!event.target.closest('.reactions')) openPicker(false); });
+  render();
+</script>

@@ -1,0 +1,59 @@
+<!-- Code Block: spaces and line breaks are kept, long lines scroll inside the block, and Copy takes exactly the code and nothing else. -->
+<style>
+  .doc-text { max-width: 640px; color: #101010; font-family: system-ui, sans-serif; line-height: 1.6; }
+  .doc-text p { margin: 0 0 16px; }
+  .doc-text code { font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; font-size: 0.9em; }
+  .doc-text p code { padding: 2px 6px; border-radius: 4px; background: #E8E8E2; }
+
+  .code-block {
+    --keyword: #F5E642;
+    --string: #B9D8B4;
+    --comment: #A5A59D;
+    margin: 0; overflow: hidden; border-radius: 10px; background: #101010; color: #F7F7F2;
+  }
+  .code-block figcaption {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 6px 8px 6px 16px; border-bottom: 1px solid #333333; font-size: 0.875rem;
+  }
+  .code-block button {
+    min-width: 76px; min-height: 32px; border: 1px solid #A5A59D; border-radius: 6px;
+    background: none; color: inherit; font: inherit; cursor: pointer;
+  }
+  .code-block button:hover { background: #333333; }
+  .code-block pre { margin: 0; padding: 16px; overflow-x: auto; line-height: 1.6; tab-size: 2; }
+  .code-block :focus-visible { outline: 2px solid #F5E642; outline-offset: -2px; }
+  .keyword { color: var(--keyword); }
+  .string { color: var(--string); }
+  .comment { color: var(--comment); }
+</style>
+
+<div class="doc-text">
+  <p>Save this as <code>greet.js</code>, then import it wherever you welcome someone.</p>
+  <figure class="code-block">
+    <figcaption><span>greet.js</span><button type="button">Copy</button></figcaption>
+    <pre tabindex="0" aria-label="Code for greet.js"><code><span class="comment">// Picks a greeting that fits the time of day</span>
+<span class="keyword">export function</span> greet(name, hour = <span class="keyword">new</span> Date().getHours()) {
+  <span class="keyword">const</span> part = hour &lt; 12 ? <span class="string">'morning'</span> : hour &lt; 18 ? <span class="string">'afternoon'</span> : <span class="string">'evening'</span>;
+  <span class="keyword">return</span> <span class="string">`Good ${part}, ${name}`</span>;
+}</code></pre>
+  </figure>
+</div>
+
+<script>
+  const copyButton = document.querySelector('.code-block button');
+  const code = document.querySelector('.code-block pre code');
+  let timer;
+
+  copyButton.addEventListener('click', async () => {
+    let copied = true;
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+    } catch { // clipboard access can be blocked, for example inside a sandboxed frame
+      getSelection().selectAllChildren(code);
+      copied = document.execCommand('copy');
+    }
+    copyButton.textContent = copied ? 'Copied' : 'Selected';
+    clearTimeout(timer);
+    timer = setTimeout(() => { copyButton.textContent = 'Copy'; }, 1500);
+  });
+</script>

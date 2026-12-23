@@ -1,0 +1,50 @@
+<!-- Atmospheric Mesh Lighting: three soft circles of light overlap on a dark base; change --strength or move an anchor and the whole mood shifts. -->
+<style>
+  .hero {
+    --strength: 24%;
+    --spread: 60%;
+    --warm: #F5E642;
+    --amber: #C98A2B;
+    --cool: #6E8FA8;
+    position: relative; isolation: isolate; overflow: hidden;
+    padding: clamp(32px, 8vw, 72px) clamp(20px, 6vw, 56px); border-radius: 16px;
+    background: #101010; color: #F7F7F2; font-family: system-ui, sans-serif;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: -15%; z-index: -1;
+    background:
+      radial-gradient(circle at 25% 25%, color-mix(in srgb, var(--warm) var(--strength), transparent), transparent var(--spread)),
+      radial-gradient(circle at 80% 35%, color-mix(in srgb, var(--cool) var(--strength), transparent), transparent var(--spread)),
+      radial-gradient(circle at 60% 90%, color-mix(in srgb, var(--amber) var(--strength), transparent), transparent var(--spread));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero::before { animation: drift 18s ease-in-out infinite alternate; }
+    @keyframes drift { from { transform: translate(-4%, -3%); } to { transform: translate(4%, 3%); } }
+  }
+  .hero h2 { max-width: 16ch; margin: 0 0 12px; font-size: clamp(1.75rem, 5vw, 2.75rem); line-height: 1.1; text-wrap: balance; }
+  .hero p { max-width: 44ch; margin: 0 0 24px; color: #E8E8E2; line-height: 1.55; }
+  .hero button {
+    min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px;
+    background: #F5E642; color: #101010; font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .hero button:focus-visible { outline: 2px solid #F7F7F2; outline-offset: 3px; }
+  .strength { display: grid; gap: 4px; max-width: 280px; margin-top: 16px; color: #101010; font-family: system-ui, sans-serif; }
+  .strength input { height: 24px; margin: 0; accent-color: #101010; }
+  .strength input:focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+</style>
+
+<section class="hero">
+  <h2>Payroll that runs while you sleep</h2>
+  <p>Approve hours on Thursday. Salaries, taxes and payslips are done by Friday morning.</p>
+  <button type="button">See how it works</button>
+</section>
+
+<label class="strength">Light strength
+  <input type="range" min="0" max="40" value="24">
+</label>
+
+<script>
+  document.querySelector('.strength input').addEventListener('input', (event) => {
+    document.querySelector('.hero').style.setProperty('--strength', event.target.value + '%');
+  });
+</script>

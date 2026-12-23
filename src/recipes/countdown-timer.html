@@ -1,0 +1,86 @@
+<!-- Countdown Timer: the hold starts at 1:05, so in five seconds you see the one-minute warning appear with a way to ask for more time. -->
+<style>
+  .hold {
+    --warning: #F5E642;
+    max-width: 440px;
+    padding: 20px;
+    box-sizing: border-box;
+    border: 1px solid #A5A59D;
+    border-radius: 12px;
+    background: #FFFFFF;
+    color: #101010;
+    font: 16px/1.5 system-ui, sans-serif;
+  }
+  .hold h2 { margin: 0 0 2px; font-size: 20px; }
+  .hold p { margin: 0; }
+  .hold > p { color: #575750; }
+  .clock {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 4px 16px;
+    margin-top: 16px;
+    padding: 14px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: #E8E8E2;
+  }
+  .clock time {
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums; /* digits keep their width, so nothing jitters */
+  }
+  .hold.is-ending .clock { border-color: #101010; background: var(--warning); }
+  .hold.is-over .clock { background: #101010; color: #F7F7F2; }
+  .hold button { min-height: 42px; margin-top: 16px; padding: 0 16px; border: 1px solid #101010; border-radius: 6px; background: #FFFFFF; color: #101010; font: 600 15px system-ui, sans-serif; cursor: pointer; }
+  .hold button:focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+  .hold button[hidden] { display: none; }
+</style>
+
+<section class="hold">
+  <h2>2 seats, row F</h2>
+  <p>The Winter's Tale, Saturday 19:30</p>
+  <div class="clock">
+    <time role="timer"></time>
+    <p role="status">We are holding these seats for you.</p>
+  </div>
+  <button type="button" hidden>Add 5 minutes</button>
+</section>
+
+<script>
+  const hold = document.querySelector('.hold');
+  const time = hold.querySelector('time');
+  const status = hold.querySelector('[role="status"]');
+  const extend = hold.querySelector('button');
+
+  // Use the end time your server stored, so a reload never resets the clock.
+  let endsAt = Date.now() + 65_000;
+  let state = 'holding';
+
+  function setState(next, message) {
+    if (state === next) return; // announce each change once, not every second
+    state = next;
+    status.textContent = message;
+    hold.classList.toggle('is-ending', next === 'ending');
+    hold.classList.toggle('is-over', next === 'over');
+    extend.hidden = next === 'holding';
+    extend.textContent = next === 'over' ? 'Find seats again' : 'Add 5 minutes';
+  }
+
+  function tick() {
+    // Work from the clock, not by counting ticks: background tabs slow timers down.
+    const seconds = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+    time.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+    if (seconds === 0) setState('over', 'Your hold ended and the seats were released.');
+    else if (seconds <= 60) setState('ending', 'Under a minute left. Need longer?');
+  }
+
+  extend.addEventListener('click', () => {
+    endsAt = Date.now() + (state === 'over' ? 0 : Math.max(0, endsAt - Date.now())) + 5 * 60_000;
+    setState('holding', 'Held for 5 more minutes.');
+    tick();
+  });
+  setInterval(tick, 250);
+  tick();
+</script>

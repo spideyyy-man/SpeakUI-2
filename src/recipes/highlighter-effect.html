@@ -1,0 +1,53 @@
+<!-- Highlighter Effect: one marked phrase per paragraph, drawn as a tilted band over the lower half of the letters; --band sets how tall it is. -->
+<style>
+  .notes {
+    --marker: #F5E642;
+    --band: 55%;
+    --sweep: 600ms;
+    max-width: 54ch; color: #101010; font-family: system-ui, sans-serif; font-size: 1.125rem; line-height: 1.7;
+  }
+  .notes h2 { margin: 0 0 12px; font-size: 1.5rem; line-height: 1.2; }
+  .notes p { margin: 0 0 20px; color: #333333; }
+
+  .notes mark {
+    padding: 0 0.15em; color: #101010; font-weight: 600;
+    background: linear-gradient(179.5deg, transparent calc(98% - var(--band)), var(--marker) calc(100% - var(--band))) no-repeat 0 0 / 100% 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .notes mark.is-waiting { background-size: 0% 100%; }
+    .notes mark:not(.is-waiting) { transition: background-size var(--sweep) ease-out; }
+  }
+  .notes button {
+    min-height: 40px; padding: 0 16px; border: 1px solid #101010; border-radius: 8px;
+    background: none; color: inherit; font: inherit; font-size: 1rem; cursor: pointer;
+  }
+  .notes button:focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+</style>
+
+<article class="notes">
+  <h2>Why bread goes stale</h2>
+  <p>Most people think stale bread has dried out. In fact <mark>the starch is turning back into crystals</mark>, and that happens even in a sealed bag.</p>
+  <p>The change is fastest just above freezing, which means <mark>the fridge is the worst place for a loaf</mark>. A cupboard or the freezer both do better.</p>
+  <button type="button">Draw the marks again</button>
+</article>
+
+<script>
+  const marks = document.querySelectorAll('.notes mark');
+
+  // Without this script the marks are simply there; with it, each one draws in when it is seen.
+  const observer = new IntersectionObserver((entries) => {
+    entries.filter((entry) => entry.isIntersecting).forEach(({ target }) => {
+      target.classList.remove('is-waiting');
+      observer.unobserve(target);
+    });
+  }, { threshold: 1 });
+
+  function arm() {
+    marks.forEach((mark) => {
+      mark.classList.add('is-waiting');
+      observer.observe(mark);
+    });
+  }
+  document.querySelector('.notes button').addEventListener('click', arm);
+  arm();
+</script>

@@ -1,0 +1,74 @@
+<!-- 404 Page: it says what happened in plain words, then guesses from the broken address; edit the path in the script and the first suggestion changes. -->
+<style>
+  .site { --ink: #101010; --line: #A5A59D; max-width: 640px; color: var(--ink); font: 16px/1.55 system-ui, sans-serif; }
+  .site a { color: inherit; text-underline-offset: 3px; }
+  .site :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  /* The normal header stays, so people know they are still on the right site. */
+  .site header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .site nav { display: flex; gap: 20px; }
+  .site nav a { padding: 2px 0; }
+
+  .missing { padding: 28px 0 0; }
+  .missing h1 { margin: 0 0 8px; font-size: clamp(26px, 6vw, 36px); line-height: 1.15; letter-spacing: -0.02em; }
+  .missing p { margin: 0 0 16px; }
+  .missing code { padding: 2px 6px; border-radius: 4px; background: #E8E8E2; font: 14px ui-monospace, monospace; overflow-wrap: anywhere; }
+  .guess { display: inline-block; padding: 10px 16px; border: 1px solid var(--ink); border-radius: 6px; background: #F5E642; font-weight: 600; text-decoration: none; }
+
+  .find { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; }
+  .find label { flex-basis: 100%; font-weight: 600; font-size: 15px; }
+  .find input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; box-sizing: border-box; border: 1px solid #575750; border-radius: 6px; background: #FFFFFF; color: inherit; font: inherit; }
+  .find button { min-height: 44px; padding: 0 16px; border: 1px solid var(--ink); border-radius: 6px; background: #FFFFFF; color: inherit; font: inherit; cursor: pointer; }
+  .result { min-height: 26px; }
+</style>
+
+<div class="site">
+  <header>
+    <strong>Mill Road Bakery</strong>
+    <nav aria-label="Main"><a href="/bread">Bread</a><a href="/classes">Classes</a><a href="/visit">Visit</a></nav>
+  </header>
+  <main class="missing">
+    <h1>We can't find that page</h1>
+    <p>Nothing lives at <code></code>. The link may be old, or have a typo.</p>
+    <a class="guess" href="/"></a>
+    <form class="find" role="search">
+      <label for="query">Or search the site</label>
+      <input id="query" name="q" type="search" required>
+      <button>Search</button>
+    </form>
+    <p class="result" role="status"></p>
+  </main>
+</div>
+
+<script>
+  // Your server must still answer with status 404, and pages you moved should redirect (301) instead of landing here.
+  const path = '/2023/sourdough-clases'; // in a real page: location.pathname
+  const pages = [
+    { title: 'Sourdough classes', url: '/classes/sourdough' },
+    { title: 'Opening hours and map', url: '/visit' },
+    { title: 'Today’s bread', url: '/bread' },
+  ];
+
+  // Score each page by how many letter pairs it shares with the broken address, so typos still match.
+  const pairs = (text) => new Set([...text.toLowerCase().replace(/[^a-z]/g, '')].map((letter, i, all) => letter + (all[i + 1] ?? '')));
+  const wanted = pairs(path);
+  const score = (page) => { const own = pairs(page.title + page.url); return [...own].filter((pair) => wanted.has(pair)).length / own.size; };
+  const best = [...pages].sort((a, b) => score(b) - score(a))[0];
+
+  const site = document.querySelector('.site');
+  const result = site.querySelector('.result');
+  const guess = site.querySelector('.guess');
+  site.querySelector('code').textContent = path;
+  guess.textContent = `Go to ${best.title}`;
+  guess.href = best.url;
+
+  // Demo only: this example has nowhere to go, so links and search just say what they would open.
+  site.addEventListener('click', (event) => {
+    const link = event.target.closest('a');
+    if (link) { event.preventDefault(); result.textContent = `Opens ${link.getAttribute('href')}`; }
+  });
+  site.querySelector('form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    result.textContent = `Searches for "${site.querySelector('input').value}"`;
+  });
+</script>

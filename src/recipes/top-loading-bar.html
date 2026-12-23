@@ -1,0 +1,81 @@
+<!-- Top Loading Bar: Overview loads fast, so no bar appears; Reports is slow, so it shows after 300 ms, creeps toward 80% and finishes when the page arrives. -->
+<style>
+  .app {
+    position: relative; max-width: 640px; min-height: 280px; overflow: hidden;
+    border: 1px solid #A5A59D; border-radius: 12px; background: #F7F7F2; color: #101010; font-family: system-ui, sans-serif;
+  }
+  .loading-bar {
+    --creep: 6s;
+    position: absolute; inset: 0 0 auto; height: 4px; background: #101010;
+    transform: scaleX(0); transform-origin: left; opacity: 0;
+  }
+  .loading-bar.is-loading { opacity: 1; transform: scaleX(0.8); }
+  .loading-bar.is-done { transform: scaleX(1); }
+  @media (prefers-reduced-motion: no-preference) {
+    .loading-bar.is-loading { transition: transform var(--creep) cubic-bezier(0.1, 0.7, 0.3, 1); }
+    .loading-bar.is-done { transition: transform 150ms ease-out, opacity 200ms 150ms; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .loading-bar.is-loading { transform: none; } /* a still, full-width bar */
+  }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 12px; border-bottom: 1px solid #A5A59D; }
+  .tabs button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 8px; background: none; color: #575750; font: inherit; cursor: pointer; }
+  .tabs button:hover { background: #E8E8E2; color: #101010; }
+  .tabs button[aria-current="page"] { background: #F5E642; color: #101010; font-weight: 600; }
+  .tabs button:focus-visible { outline: 2px solid #101010; }
+  .view { padding: 20px; line-height: 1.55; }
+  .view h2 { margin: 0 0 8px; }
+  .view p { max-width: 52ch; margin: 0; color: #333333; }
+</style>
+
+<div class="app">
+  <div class="loading-bar" aria-hidden="true"></div>
+  <nav class="tabs" aria-label="Workspace">
+    <button type="button" data-page="overview" aria-current="page">Overview</button>
+    <button type="button" data-page="reports">Reports</button>
+    <button type="button" data-page="archive">Archive</button>
+  </nav>
+  <div class="view" role="region" aria-live="polite" aria-label="Page"><h2>Overview</h2><p>Three orders are waiting to be packed.</p></div>
+</div>
+
+<script>
+  const showDelay = 300;
+  const pages = {
+    overview: { wait: 120, title: 'Overview', text: 'Three orders are waiting to be packed.' },
+    reports: { wait: 2600, title: 'Reports', text: 'May closed 12% above April. Most of the growth came from repeat customers.' },
+    archive: { wait: 1500, title: 'Archive', fails: true },
+  };
+  // Stands in for fetch(): some pages are quick, some slow, and Archive always fails.
+  const load = ({ wait, fails, ...page }) => new Promise((resolve, reject) => {
+    setTimeout(() => (fails ? reject(new Error('offline')) : resolve(page)), wait);
+  });
+
+  const bar = document.querySelector('.loading-bar');
+  const view = document.querySelector('.view');
+  const tabs = document.querySelector('.tabs');
+  let latest = 0, timer;
+
+  async function open(button) {
+    const request = ++latest; // an older, slower request must not overwrite a newer one
+    clearTimeout(timer);
+    bar.className = 'loading-bar';
+    timer = setTimeout(() => bar.classList.add('is-loading'), showDelay);
+    view.setAttribute('aria-busy', 'true');
+    let html;
+    try {
+      const { title, text } = await load(pages[button.dataset.page]);
+      html = `<h2>${title}</h2><p>${text}</p>`;
+    } catch {
+      html = '<h2>This page did not load</h2><p>Check your connection, then choose it again.</p>';
+    }
+    if (request !== latest) return;
+    clearTimeout(timer);
+    if (bar.classList.contains('is-loading')) bar.className = 'loading-bar is-done';
+    view.innerHTML = html;
+    view.setAttribute('aria-busy', 'false');
+    tabs.querySelector('[aria-current]').removeAttribute('aria-current');
+    button.setAttribute('aria-current', 'page');
+  }
+  tabs.addEventListener('click', ({ target }) => { if (target.dataset.page) open(target); });
+</script>

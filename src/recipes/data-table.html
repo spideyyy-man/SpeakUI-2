@@ -1,0 +1,75 @@
+<!-- Data Table: press a heading to sort, press again to flip; numbers sit on the right in equal-width digits so you can compare them by shape. -->
+<style>
+  .orders {
+    container-type: inline-size;
+    max-height: 330px;
+    overflow: auto;
+    border: 1px solid #A5A59D;
+    border-radius: 12px;
+    background: #F7F7F2;
+    font-family: system-ui, sans-serif;
+    color: #101010;
+  }
+  .orders table { width: 100%; border-collapse: collapse; }
+  .orders caption { padding: 14px 16px; text-align: left; font-weight: 700; font-size: 18px; }
+  .orders th, .orders td { padding: 12px 16px; text-align: left; font-weight: 400; border-bottom: 1px solid #E8E8E2; }
+  .orders thead th { position: sticky; top: 0; padding: 0; background: #E8E8E2; }
+  .orders thead button { width: 100%; min-height: 44px; padding: 0 16px; border: 0; background: none; color: inherit; font: 600 15px system-ui, sans-serif; text-align: inherit; white-space: nowrap; }
+  .orders thead button::after { content: "↕"; margin-left: 6px; color: #575750; }
+  .orders [aria-sort="ascending"] button::after { content: "↑"; color: inherit; }
+  .orders [aria-sort="descending"] button::after { content: "↓"; color: inherit; }
+  .orders .number { text-align: right; font-variant-numeric: tabular-nums; }
+  .orders tbody tr:hover { background: #F2EFC9; }
+  .orders small { display: none; color: #575750; }
+  .orders:focus-visible, .orders button:focus-visible { outline: 3px solid #101010; outline-offset: -3px; }
+  /* Narrow: keep who and how much, and tuck the date under the name. */
+  @container (max-width: 460px) {
+    .orders .date { display: none; }
+    .orders small { display: block; }
+  }
+</style>
+
+<div class="orders" tabindex="0" role="region" aria-labelledby="orders-title">
+  <table>
+    <caption id="orders-title">Orders this week</caption>
+    <thead>
+      <tr>
+        <th scope="col"><button type="button" data-key="customer">Customer</button></th>
+        <th scope="col" class="date"><button type="button" data-key="day">Placed</button></th>
+        <th scope="col" class="number"><button type="button" data-key="total">Total</button></th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<script>
+  const orders = [
+    { customer: 'Priya Nair', day: '2026-03-02', total: 128.4 },
+    { customer: 'Tom Alder', day: '2026-03-05', total: 74 },
+    { customer: 'Elif Kaya', day: '2026-03-03', total: 1210.95 },
+    { customer: 'Marcus Webb', day: '2026-03-06', total: 311.1 },
+    { customer: 'Sofia Reyes', day: '2026-03-04', total: 88.75 },
+    { customer: 'Jonas Beck', day: '2026-03-01', total: 540 },
+  ];
+  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const date = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const heads = [...document.querySelectorAll('.orders thead button')];
+
+  function sortBy(button) {
+    const cell = button.closest('th');
+    const direction = cell.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+    const key = button.dataset.key;
+    const compare = (a, b) => typeof a[key] === 'number' ? a[key] - b[key] : a[key].localeCompare(b[key]);
+
+    orders.sort((a, b) => direction === 'ascending' ? compare(a, b) : compare(b, a));
+    heads.forEach((head) => head.closest('th').removeAttribute('aria-sort'));
+    cell.setAttribute('aria-sort', direction);
+    document.querySelector('.orders tbody').innerHTML = orders.map((order) => {
+      const day = date.format(new Date(order.day));
+      return `<tr><th scope="row">${order.customer}<small>${day}</small></th><td class="date">${day}</td><td class="number">${money.format(order.total)}</td></tr>`;
+    }).join('');
+  }
+  heads.forEach((button) => button.addEventListener('click', () => sortBy(button)));
+  sortBy(heads[1]);
+</script>

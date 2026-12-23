@@ -1,0 +1,97 @@
+<!-- Chips: type a name and press Enter or comma to turn it into a chip; each cross removes just that one, and the row below switches on and off instead. -->
+<style>
+  .chips {
+    --chip: #E8E8E2;
+    --ink: #101010;
+    display: grid;
+    gap: 24px;
+    max-width: 460px;
+    color: var(--ink);
+    font: 16px/1.4 system-ui, sans-serif;
+  }
+  .chips label, .chips legend { font-weight: 600; font-size: 15px; }
+
+  .entry { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; padding: 8px; border: 1px solid #575750; border-radius: 8px; background: #FFFFFF; }
+  .entry:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .entry ul { display: contents; list-style: none; }
+  .entry li { display: flex; align-items: center; max-width: 100%; box-sizing: border-box; padding-left: 14px; border-radius: 18px; background: var(--chip); overflow-wrap: anywhere; }
+  .entry li button {
+    position: relative;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    font: 20px/1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .entry li button::after { content: ""; position: absolute; inset: -4px; } /* 44px to touch, 36px to see */
+  .entry li button:hover { background: #A5A59D; }
+  .entry input { flex: 1; min-width: 120px; height: 36px; padding: 0 6px; border: 0; outline: 0; background: none; color: inherit; font: inherit; }
+  .chips button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+  .note { min-height: 22px; margin: 6px 0 0; font-size: 14px; color: #575750; }
+
+  .choice { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+  .choice legend { margin-bottom: 8px; }
+  .choice button { min-height: 38px; padding: 0 14px; border: 1px solid #A5A59D; border-radius: 19px; background: #FFFFFF; color: inherit; font: inherit; cursor: pointer; }
+  .choice button[aria-pressed="true"] { border-color: var(--ink); background: #F5E642; font-weight: 600; }
+  .choice button[aria-pressed="true"]::before { content: "\2713\00a0"; } /* a tick, so colour is not the only sign */
+</style>
+
+<form class="chips">
+  <div>
+    <label for="spice">Ingredients to avoid</label>
+    <div class="entry"><ul></ul><input id="spice" autocomplete="off" aria-describedby="note"></div>
+    <p class="note" id="note" role="status">Press Enter or comma after each one.</p>
+  </div>
+  <fieldset class="choice">
+    <legend>Meals</legend>
+    <button type="button" aria-pressed="false">Breakfast</button>
+    <button type="button" aria-pressed="true">Lunch</button>
+    <button type="button" aria-pressed="true">Dinner</button>
+  </fieldset>
+</form>
+
+<script>
+  let tags = ['Peanuts', 'Saffron'];
+  const form = document.querySelector('.chips');
+  const [list, input, note] = ['.entry ul', 'input', '.note'].map((s) => form.querySelector(s));
+
+  function render() {
+    list.replaceChildren(...tags.map((tag) => {
+      const chip = document.createElement('li');
+      chip.textContent = tag;
+      const remove = Object.assign(document.createElement('button'), { type: 'button', textContent: '×' });
+      remove.setAttribute('aria-label', `Remove ${tag}`);
+      remove.addEventListener('click', () => removeTag(tag));
+      chip.append(remove);
+      return chip;
+    }));
+  }
+  function removeTag(tag) {
+    tags = tags.filter((other) => other !== tag);
+    note.textContent = `${tag} removed.`;
+    render();
+    input.focus(); // the button is gone, so give focus somewhere useful
+  }
+  function add(text) {
+    for (const tag of text.split(',').map((part) => part.trim()).filter(Boolean)) {
+      if (tags.some((other) => other.toLowerCase() === tag.toLowerCase())) { note.textContent = `${tag} is already there.`; continue; }
+      tags.push(tag);
+      note.textContent = `${tag} added.`;
+    }
+    input.value = '';
+    render();
+  }
+
+  input.addEventListener('input', () => { if (input.value.includes(',')) add(input.value); }); // also handles a pasted list
+  input.addEventListener('keydown', (event) => { if (event.key === 'Backspace' && !input.value && tags.length) removeTag(tags.at(-1)); });
+  form.addEventListener('submit', (event) => { event.preventDefault(); add(input.value); });
+  form.querySelector('.choice').addEventListener('click', ({ target }) => {
+    if (target.matches('button')) target.setAttribute('aria-pressed', target.getAttribute('aria-pressed') !== 'true');
+  });
+  render();
+</script>

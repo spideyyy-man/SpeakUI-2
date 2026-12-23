@@ -1,0 +1,62 @@
+<!-- Clipping Paths & Fade Masks: the chips dissolve at the edges with mask-image, and the slider wipes the picture with clip-path. -->
+<style>
+  .masks { --fade: 40px; max-width: 560px; color: #101010; font-family: system-ui, sans-serif; }
+  .masks h2 { margin: 0 0 12px; font-size: 1.125rem; }
+
+  .chips {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 24px;
+    padding: 4px var(--fade);
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+    /* Black keeps, transparent hides. It works over any background. */
+    mask-image: linear-gradient(to right, transparent, black var(--fade), black calc(100% - var(--fade)), transparent);
+  }
+  .chips li { flex: none; padding: 10px 16px; border: 1px solid #a5a59d; border-radius: 999px; background: #f7f7f2; }
+  .chips:focus-visible { outline: 3px solid #101010; }
+
+  .compare { --split: 50%; position: relative; height: 200px; overflow: hidden; border-radius: 12px; background: #e8e8e2; }
+  .compare svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .compare .sketch { fill: none; stroke: #333; stroke-width: 2; }
+  .compare .finished { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+  .compare::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 var(--split);
+    width: 2px;
+    background: #101010;
+  }
+  .masks label { display: block; margin-top: 12px; }
+  .masks input { width: 100%; height: 24px; margin: 4px 0 0; accent-color: #101010; }
+  .masks input:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+</style>
+
+<section class="masks">
+  <h2 id="chips-title">Room types</h2>
+  <ul class="chips" tabindex="0" aria-labelledby="chips-title">
+    <li>Kitchens</li><li>Living rooms</li><li>Bedrooms</li><li>Hallways</li><li>Bathrooms</li><li>Gardens</li><li>Home offices</li>
+  </ul>
+
+  <div class="compare" role="img" aria-label="A sketch of a cottage on the right, the finished picture on the left">
+    <svg class="sketch" viewBox="0 0 560 200" preserveAspectRatio="xMidYMid slice">
+      <path d="M0 160H560M200 160V90L280 40L360 90V160M260 160V115H300V160M430 60a24 24 0 1 0 48 0a24 24 0 1 0-48 0" />
+    </svg>
+    <svg class="finished" viewBox="0 0 560 200" preserveAspectRatio="xMidYMid slice">
+      <path fill="#cfd8d3" d="M0 0H560V200H0z" />
+      <circle cx="454" cy="60" r="24" fill="#f5e642" />
+      <path fill="#6d7d62" d="M0 160H560V200H0z" />
+      <path fill="#f7f7f2" d="M200 160V90H360V160z" />
+      <path fill="#333" d="M188 92L280 34L372 92zM260 160V115H300V160z" />
+    </svg>
+  </div>
+  <label for="split">Show more of the finished picture</label>
+  <input type="range" id="split" min="0" max="100" value="50">
+</section>
+
+<script>
+  document.querySelector('#split').addEventListener('input', (event) => {
+    document.querySelector('.compare').style.setProperty('--split', `${event.target.value}%`);
+  });
+</script>

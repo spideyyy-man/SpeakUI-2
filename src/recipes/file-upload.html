@@ -1,0 +1,79 @@
+<!-- File Upload: the rules are written where people drop files, each file gets its own line, and one failure can be tried again without touching the rest. -->
+<style>
+  .upload { max-width: 480px; font-family: system-ui, sans-serif; color: #101010; }
+  .dropzone { display: grid; gap: 4px; padding: 26px 16px; border: 2px dashed #6E6E66; border-radius: 14px; background: #F7F7F2; text-align: center; cursor: pointer; }
+  .dropzone strong { text-decoration: underline; text-underline-offset: 3px; }
+  .dropzone span { color: #575750; font-size: 15px; }
+  .dropzone input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .dropzone:has(:focus-visible) { outline: 3px solid #101010; outline-offset: 2px; }
+  .dropzone.over { border-style: solid; border-color: #101010; background: #F5E642; }
+  .dropzone.over span { color: #101010; }
+  .files { margin: 14px 0 0; padding: 0; list-style: none; }
+  .files li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; min-height: 60px; border-bottom: 1px solid #E8E8E2; }
+  .files b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .files progress { width: 100%; height: 8px; accent-color: #101010; }
+  .files .note { color: #575750; font-size: 14px; }
+  .files .failed .note { color: #A3221B; }
+  .files button { grid-row: 1 / span 2; grid-column: 2; min-height: 36px; padding: 0 14px; border: 1px solid #101010; border-radius: 8px; background: #F7F7F2; color: #101010; font: inherit; }
+  .files button:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+</style>
+
+<div class="upload">
+  <label class="dropzone">
+    <strong>Choose files or drop them here</strong>
+    <span>JPG, PNG or PDF, up to 5 MB each</span>
+    <input type="file" multiple accept=".jpg,.jpeg,.png,.pdf">
+  </label>
+  <ul class="files" aria-live="polite"></ul>
+</div>
+
+<script>
+  const zone = document.querySelector('.dropzone');
+  const list = document.querySelector('.files');
+  const allowed = ['image/jpeg', 'image/png', 'application/pdf'];
+  const limit = 5 * 1024 * 1024;
+
+  function add(file, failsOnce = false) {
+    const row = list.appendChild(document.createElement('li'));
+    row.innerHTML = '<b></b><span class="note"></span>';
+    row.querySelector('b').textContent = file.name; // textContent, because file names are not ours to trust
+    if (!allowed.includes(file.type)) return fail(row, 'Not added. Use a JPG, PNG or PDF.');
+    if (file.size > limit) return fail(row, `Not added. It is ${(file.size / 1048576).toFixed(1)} MB and the limit is 5 MB.`);
+    send(row, failsOnce);
+  }
+  function fail(row, message, retry) {
+    row.className = 'failed';
+    row.querySelector('progress')?.remove();
+    row.querySelector('.note').textContent = message;
+    if (!retry) return;
+    const button = row.appendChild(document.createElement('button'));
+    button.type = 'button';
+    button.textContent = 'Try again';
+    button.addEventListener('click', () => { button.remove(); retry(); });
+  }
+  // Pretend upload. With a real one, set bar.value from XMLHttpRequest's upload progress event.
+  function send(row, failsOnce) {
+    row.className = '';
+    row.querySelector('.note').textContent = '';
+    const bar = row.querySelector('.note').appendChild(document.createElement('progress'));
+    bar.max = 100;
+    bar.value = 0;
+    bar.setAttribute('aria-label', `Uploading ${row.querySelector('b').textContent}`);
+    const timer = setInterval(() => {
+      bar.value += 5;
+      if (failsOnce && bar.value >= 60) { clearInterval(timer); fail(row, 'The connection dropped.', () => send(row, false)); }
+      if (bar.value >= 100) { clearInterval(timer); row.querySelector('.note').textContent = 'Uploaded'; }
+    }, 90);
+  }
+
+  zone.addEventListener('change', (event) => { [...event.target.files].forEach((file) => add(file)); event.target.value = ''; });
+  zone.addEventListener('dragover', (event) => { event.preventDefault(); zone.classList.add('over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+  zone.addEventListener('drop', (event) => {
+    event.preventDefault();
+    zone.classList.remove('over');
+    [...event.dataTransfer.files].forEach((file) => add(file));
+  });
+  add({ name: 'kitchen-plan.pdf', type: 'application/pdf', size: 820000 });
+  add({ name: 'north-wall.jpg', type: 'image/jpeg', size: 2400000 }, true);
+</script>

@@ -1,0 +1,84 @@
+<!-- Recent Searches: tap the empty box to see your last five searches, newest first; the list hides as soon as you type, and every line can be removed. -->
+<style>
+  .finder {
+    --ink: #101010;
+    max-width: 420px;
+    min-height: 330px; /* room for the list to open */
+    color: var(--ink);
+    font: 16px/1.5 system-ui, sans-serif;
+  }
+  .finder label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 15px; }
+  .field { position: relative; }
+  .finder input { width: 100%; min-height: 46px; padding: 0 14px; box-sizing: border-box; border: 1px solid #575750; border-radius: 8px; background: #FFFFFF; color: inherit; font: inherit; }
+  .finder :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  .recent {
+    position: absolute;
+    inset: calc(100% + 8px) 0 auto;
+    padding: 8px;
+    border: 1px solid #A5A59D;
+    border-radius: 10px;
+    background: #FFFFFF;
+    box-shadow: 0 10px 28px rgb(16 16 16 / 0.12);
+  }
+  .recent[hidden] { display: none; }
+  .recent header { display: flex; align-items: center; justify-content: space-between; padding-left: 10px; font-size: 14px; color: #575750; }
+  .recent ul { margin: 0; padding: 0; list-style: none; }
+  .recent li { display: flex; }
+  .recent button { min-width: 40px; min-height: 40px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .recent li button:first-child { flex: 1; min-width: 0; text-align: left; overflow-wrap: anywhere; }
+  .recent button:hover { background: #E8E8E2; }
+  .recent header button { text-decoration: underline; text-underline-offset: 3px; }
+  .result { min-height: 24px; }
+</style>
+
+<form class="finder" role="search">
+  <label for="journey">Where to?</label>
+  <div class="field">
+    <input id="journey" type="search" autocomplete="off" placeholder="e.g. Leeds to York">
+    <section class="recent" aria-label="Recent searches" hidden>
+      <header>Recent <button type="button" data-clear>Clear all</button></header>
+      <ul></ul>
+    </section>
+  </div>
+  <p class="result" role="status"></p>
+</form>
+
+<script>
+  const limit = 5;
+  // Kept in memory here. In your app, load this from localStorage and save it again in render().
+  let queries = ['Leeds to York', 'Hebden Bridge', 'Manchester Airport', 'Leeds to Whitby'];
+
+  const form = document.querySelector('.finder');
+  const [input, panel, list, result] = ['input', '.recent', 'ul', '.result'].map((s) => form.querySelector(s));
+
+  function render() {
+    list.replaceChildren(...queries.map((query) => {
+      const row = document.createElement('li');
+      row.innerHTML = '<button type="button"></button><button type="button">&times;</button>';
+      const [use, remove] = row.children;
+      use.textContent = query; // textContent, never innerHTML: people typed this
+      use.addEventListener('click', () => search(query));
+      remove.setAttribute('aria-label', `Remove ${query}`);
+      remove.addEventListener('click', () => { queries = queries.filter((other) => other !== query); render(); input.focus(); });
+      return row;
+    }));
+    panel.hidden = !form.querySelector('.field').contains(document.activeElement) || input.value !== '' || queries.length === 0;
+  }
+
+  function search(query) {
+    const same = (other) => other.toLowerCase() === query.toLowerCase();
+    queries = [query, ...queries.filter((other) => !same(other))].slice(0, limit); // newest first, no doubles
+    input.value = query;
+    panel.hidden = true;
+    result.textContent = `Showing trains for ${query}`;
+  }
+
+  input.addEventListener('focus', render);
+  input.addEventListener('input', render);
+  form.querySelector('[data-clear]').addEventListener('click', () => { queries = []; render(); input.focus(); });
+  form.addEventListener('submit', (event) => { event.preventDefault(); if (input.value.trim()) search(input.value.trim()); });
+  form.addEventListener('keydown', (event) => { if (event.key === 'Escape') { input.focus(); panel.hidden = true; } });
+  form.addEventListener('focusout', (event) => { if (event.relatedTarget && !form.contains(event.relatedTarget)) panel.hidden = true; });
+  document.addEventListener('pointerdown', (event) => { if (!event.target.closest('.field')) panel.hidden = true; });
+</script>

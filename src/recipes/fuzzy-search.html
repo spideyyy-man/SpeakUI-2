@@ -1,0 +1,81 @@
+<!-- Fuzzy Search: try "tolkein" or "hobit"; near-misses count, the page says what it searched for, and you can still insist on the exact words. -->
+<style>
+  .finder { max-width: 520px; color: #101010; font-family: system-ui, sans-serif; line-height: 1.5; }
+  .finder label { display: block; margin-bottom: 6px; font-weight: 600; }
+  .finder input {
+    width: 100%; height: 44px; padding: 0 12px; border: 1px solid #101010; border-radius: 8px;
+    box-sizing: border-box; background: #FFFFFF; color: inherit; font: inherit;
+  }
+  .note { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: center; min-height: 40px; margin: 8px 0; color: #575750; }
+  .note strong { color: #101010; }
+  .note button { min-height: 32px; padding: 0; border: 0; background: none; color: #101010; font: inherit; text-decoration: underline; cursor: pointer; }
+  .finder :focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+  .finder ul { margin: 0; padding: 0; list-style: none; }
+  .finder li { padding: 10px 0; border-top: 1px solid #A5A59D; }
+  .finder small { display: block; color: #575750; font-size: 0.875rem; }
+</style>
+
+<div class="finder" role="search">
+  <label for="book">Find a book</label>
+  <input id="book" type="search" value="tolkein" autocomplete="off" spellcheck="false">
+  <div class="note"><span role="status"></span><button type="button" hidden>Search the exact words</button></div>
+  <ul></ul>
+</div>
+
+<script>
+  const books = [
+    { title: 'The Hobbit', author: 'J. R. R. Tolkien', sold: 940 },
+    { title: 'The Two Towers', author: 'J. R. R. Tolkien', sold: 610 },
+    { title: 'Jane Eyre', author: 'Charlotte Brontë', sold: 720 },
+    { title: 'Beloved', author: 'Toni Morrison', sold: 530 },
+    { title: 'Emma', author: 'Jane Austen', sold: 480 },
+    { title: 'Kafka on the Shore', author: 'Haruki Murakami', sold: 450 },
+  ];
+  // Lower case, and accents removed: "Brontë" and "bronte" become the same.
+  const words = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().match(/[a-z0-9]+/g) ?? [];
+  const typosAllowed = (word) => (word.length < 3 ? 0 : Math.max(1, Math.floor(word.length / 4)));
+
+  // Edit distance: letters added, removed or changed, or two neighbours swapped.
+  function distance(a, b) {
+    const grid = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= b.length; j++) grid[0][j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      for (let j = 1; j <= b.length; j++) {
+        const change = a[i - 1] === b[j - 1] ? 0 : 1;
+        grid[i][j] = Math.min(grid[i - 1][j] + 1, grid[i][j - 1] + 1, grid[i - 1][j - 1] + change);
+        if (a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) grid[i][j] = Math.min(grid[i][j], grid[i - 2][j - 2] + 1);
+      }
+    }
+    return grid[a.length][b.length];
+  }
+
+  // The best word in one book for one typed word; a matching beginning is a perfect match.
+  const closest = (typed, candidates) => candidates
+    .map((word) => ({ word, typos: word.startsWith(typed) ? 0 : distance(typed, word) }))
+    .sort((a, b) => a.typos - b.typos)[0];
+
+  const input = document.querySelector('.finder input');
+  const status = document.querySelector('.note span');
+  const exactButton = document.querySelector('.note button');
+  const list = document.querySelector('.finder ul');
+
+  function search(exact = false) {
+    const query = words(input.value);
+    const results = books
+      .map((book) => ({ book, matches: query.map((typed) => closest(typed, words(`${book.title} ${book.author}`))) }))
+      .filter(({ matches }) => matches.every(({ typos }, i) => typos <= (exact ? 0 : typosAllowed(query[i]))))
+      .map((result) => ({ ...result, typos: result.matches.reduce((sum, { typos }) => sum + typos, 0) }))
+      .sort((a, b) => a.typos - b.typos || b.book.sold - a.book.sold); // closeness, then popularity
+
+    const corrected = results[0]?.typos > 0;
+    status.innerHTML = corrected
+      ? `Showing results for <strong>${results[0].matches.map(({ typos, word }, i) => (typos ? word : query[i])).join(' ')}</strong>`
+      : results.length ? `${results.length} ${results.length === 1 ? 'book' : 'books'}` : 'No books match. Try a title or a surname.';
+    exactButton.hidden = !corrected;
+    list.innerHTML = results.map(({ book }) => `<li>${book.title}<small>${book.author}</small></li>`).join('');
+  }
+
+  input.addEventListener('input', () => search());
+  exactButton.addEventListener('click', () => { search(true); input.focus(); });
+  search();
+</script>

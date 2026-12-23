@@ -1,0 +1,82 @@
+<!-- Mega Menus & Command Palettes: open Products to browse by eye, or press Ctrl or Cmd + K to jump by typing; both lead to the same places. -->
+<style>
+  .bar { --ink: #101010; --accent: #F5E642; position: relative; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px; border: 1px solid #A5A59D; border-radius: 10px; background: #FFFFFF; }
+  .bar, .palette { font: 15px/1.4 system-ui, sans-serif; color: #101010; }
+  .bar button { min-height: 40px; padding: 0 14px; border: 1px solid #A5A59D; border-radius: 6px; background: #F7F7F2; color: inherit; font: inherit; cursor: pointer; }
+  .bar button[aria-expanded="true"] { background: var(--accent); border-color: var(--ink); }
+  .bar :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  kbd { padding: 1px 6px; border: 1px solid #A5A59D; border-radius: 4px; background: #FFFFFF; font: 12px ui-monospace, monospace; }
+
+  .mega { position: absolute; top: calc(100% + 8px); left: 0; right: 0; max-width: 560px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 20px; padding: 16px; border: 1px solid #A5A59D; border-radius: 10px; background: #FFFFFF; box-shadow: 0 12px 32px rgb(16 16 16 / 0.14); }
+  .mega[hidden] { display: none; }
+  .mega h3 { margin: 0 8px 4px; font-size: 13px; color: #575750; }
+  .mega a { display: block; padding: 8px; border-radius: 6px; color: inherit; text-decoration: none; font-weight: 600; }
+  .mega a:hover { background: #E8E8E2; }
+  .mega small { display: block; font-size: 13px; font-weight: 400; color: #575750; }
+
+  .palette { width: min(460px, calc(100vw - 32px)); box-sizing: border-box; padding: 0; border: 1px solid #101010; border-radius: 12px; overflow: hidden; }
+  .palette::backdrop { background: rgb(16 16 16 / 0.4); }
+  .palette input { width: 100%; box-sizing: border-box; padding: 16px; border: 0; border-bottom: 1px solid #A5A59D; outline: 0; font: 17px system-ui, sans-serif; }
+  .palette ul { height: 212px; margin: 0; padding: 6px; overflow: auto; list-style: none; }
+  .palette li { padding: 10px; border-radius: 6px; cursor: pointer; }
+  .palette li[aria-selected="true"] { background: #F5E642; }
+</style>
+
+<header class="bar">
+  <button type="button" id="products" aria-expanded="false" aria-controls="mega">Products</button>
+  <button type="button" id="jump">Jump to… <kbd>Ctrl K</kbd></button>
+  <div class="mega" id="mega" hidden>
+    <div><h3>Sell</h3>
+      <a href="#checkout">Checkout<small>Take cards and wallets online</small></a>
+      <a href="#terminal">Terminal<small>Readers for the shop counter</small></a></div>
+    <div><h3>Run the business</h3>
+      <a href="#invoices">Invoices<small>Send, chase and reconcile</small></a>
+      <a href="#payouts">Payouts<small>See what lands, and when</small></a></div>
+  </div>
+</header>
+<p role="status" id="went" style="font-family: system-ui, sans-serif"></p>
+
+<dialog class="palette" aria-label="Jump to a page">
+  <input role="combobox" aria-label="Search pages" aria-expanded="true" aria-controls="results" aria-autocomplete="list" placeholder="e.g. payouts" autocomplete="off">
+  <ul id="results" role="listbox" aria-label="Pages"></ul>
+</dialog>
+
+<script>
+  const $ = (selector) => document.querySelector(selector);
+  const [products, mega, palette, input, results] = ['#products', '#mega', '.palette', '.palette input', '#results'].map($);
+  const pages = ['Checkout', 'Terminal', 'Invoices', 'Payouts', 'Team settings', 'Create an API key', 'Contact support'];
+  let active = 0;
+
+  function showMega(open) { mega.hidden = !open; products.setAttribute('aria-expanded', open); }
+  function go(page) { $('#went').textContent = `Opened ${page}.`; showMega(false); palette.close(); }
+  products.addEventListener('click', () => showMega(mega.hidden));
+  mega.addEventListener('click', (e) => { const a = e.target.closest('a'); if (a) { e.preventDefault(); go(a.firstChild.textContent); products.focus(); } });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.bar')) showMega(false); });
+
+  function render() {
+    const found = pages.filter((page) => page.toLowerCase().includes(input.value.trim().toLowerCase()));
+    active = Math.max(0, Math.min(active, found.length - 1));
+    results.replaceChildren(...found.map((page, i) => {
+      const li = Object.assign(document.createElement('li'), { id: `option-${i}`, role: 'option', textContent: page });
+      li.setAttribute('aria-selected', i === active);
+      li.addEventListener('click', () => go(page));
+      return li;
+    }));
+    if (!found.length) results.innerHTML = '<li role="option" aria-disabled="true">No page has that name.</li>';
+    input.setAttribute('aria-activedescendant', found.length ? `option-${active}` : '');
+    results.children[active].scrollIntoView({ block: 'nearest' });
+  }
+  function openPalette() { showMega(false); input.value = ''; active = 0; if (!palette.open) palette.showModal(); render(); }
+  $('#jump').addEventListener('click', openPalette);
+  palette.addEventListener('click', (e) => { if (e.target === palette) palette.close(); });
+  input.addEventListener('input', () => { active = 0; render(); });
+  input.addEventListener('keydown', (e) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (step) { e.preventDefault(); active += step; render(); }
+    if (e.key === 'Enter') results.querySelector('[aria-selected="true"]')?.click();
+  });
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); }
+    if (e.key === 'Escape' && !mega.hidden) { showMega(false); products.focus(); }
+  });
+</script>

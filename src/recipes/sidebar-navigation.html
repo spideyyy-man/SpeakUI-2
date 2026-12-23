@@ -1,0 +1,116 @@
+<!-- Sidebar & Workspace Rail: press the menu button and the labelled sidebar shrinks to an icon rail, with each label coming back as a tooltip on hover or focus. -->
+<style>
+  .app {
+    --wide: 220px;
+    --rail: 56px;
+    --ink: #101010;
+    position: relative;
+    display: flex;
+    height: 370px;
+    border: 1px solid #A5A59D;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: var(--ink);
+    font: 15px/1.4 system-ui, sans-serif;
+  }
+  .app *, .app { box-sizing: border-box; }
+  .side {
+    flex: none;
+    width: var(--wide);
+    padding: 8px;
+    border-right: 1px solid #A5A59D;
+    border-radius: 10px 0 0 10px;
+    background: #F7F7F2;
+    transition: width 200ms ease;
+  }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side h2 { margin: 12px 10px 4px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #575750; white-space: nowrap; }
+  .side a, .toggle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 40px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .side svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+  .side a:hover, .toggle:hover { background: #E8E8E2; }
+  .side a[aria-current] { background: #F5E642; font-weight: 600; }
+  .side :focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .count { margin-left: auto; font-size: 13px; }
+
+  .side.is-rail { width: var(--rail); }
+  .is-rail .count { display: none; }
+  .is-rail h2 { height: 1px; margin: 10px 4px; overflow: hidden; background: #A5A59D; color: transparent; }
+  /* The label becomes the tooltip, so the link never loses its name. */
+  .is-rail .label {
+    position: absolute;
+    left: calc(100% + 12px);
+    z-index: 2;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: var(--ink);
+    color: #F7F7F2;
+    font-weight: 400;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .is-rail :hover > .label, .is-rail :focus-visible > .label { opacity: 1; }
+
+  .main { flex: 1; min-width: 0; padding: 20px; }
+  .main h1 { margin: 0 0 6px; font-size: 22px; }
+  .main p { margin: 0; color: #575750; }
+  @media (max-width: 600px) { /* on small screens the open sidebar floats over the page */
+    .side { position: absolute; inset: 0 auto 0 0; z-index: 1; }
+    .main { margin-left: var(--rail); }
+  }
+  @media (prefers-reduced-motion: reduce) { .side { transition: none; } }
+</style>
+
+<div class="app">
+  <nav class="side" id="side" aria-label="Workspace">
+    <button class="toggle" type="button" aria-expanded="true" aria-controls="side"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg><span class="label">Menu labels</span></button>
+    <h2>Work</h2>
+    <ul>
+      <li><a href="#projects" aria-current="page"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h6l2 2h8v9H2z"/></svg><span class="label">Projects</span></a></li>
+      <li><a href="#inbox"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v12H3zM3 11h4l1 2h4l1-2h4"/></svg><span class="label">Inbox</span><span class="count" aria-label="4 unread">4</span></a></li>
+      <li><a href="#reports"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16v-5M10 16V4M16 16V8"/></svg><span class="label">Reports</span></a></li>
+    </ul>
+    <h2>Settings</h2>
+    <ul>
+      <li><a href="#people"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3"/><path d="M4 17c0-6 12-6 12 0"/></svg><span class="label">People</span></a></li>
+    </ul>
+  </nav>
+  <main class="main"><h1>Projects</h1><p>Everything your team is working on.</p></main>
+</div>
+
+<script>
+  const side = document.querySelector('.side');
+  const toggle = side.querySelector('.toggle');
+
+  function setRail(rail) {
+    side.classList.toggle('is-rail', rail);
+    toggle.setAttribute('aria-expanded', !rail);
+  }
+  toggle.addEventListener('click', () => setRail(!side.classList.contains('is-rail')));
+  setRail(matchMedia('(max-width: 600px)').matches);
+
+  // Demo only: mark the clicked link. In a real app your router does this.
+  side.addEventListener('click', (event) => {
+    const link = event.target.closest('a');
+    if (!link) return;
+    event.preventDefault();
+    side.querySelector('[aria-current]').removeAttribute('aria-current');
+    link.setAttribute('aria-current', 'page');
+    document.querySelector('.main h1').textContent = link.querySelector('.label').textContent;
+  });
+</script>

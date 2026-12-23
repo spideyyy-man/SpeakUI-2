@@ -1,0 +1,67 @@
+<!-- Truncation: names stay on one line and reviews stop after three, so the cards line up; Read more appears only on a review that was really cut. -->
+<style>
+  .reviews {
+    --lines: 3;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    align-items: start;
+    gap: 16px;
+    max-width: 780px;
+    color: #101010;
+    font: 15px/1.55 system-ui, sans-serif;
+  }
+  .review { min-width: 0; padding: 18px; border: 1px solid #A5A59D; border-radius: 10px; background: #FFFFFF; }
+
+  /* One line. The parent needs min-width: 0, or the long name would push it wider. */
+  .review h3 {
+    margin: 0 0 6px;
+    overflow: hidden;
+    font-size: 17px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Several lines. The full text stays in the page, so screen readers still get all of it. */
+  .review p { margin: 0; }
+  .review p.is-cut {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--lines);
+    line-clamp: var(--lines);
+    overflow: hidden;
+  }
+  .review button { min-height: 32px; margin-top: 6px; padding: 0; border: 0; background: none; color: inherit; font: 600 15px system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .review button:focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+  .review button[hidden] { display: none; }
+</style>
+
+<div class="reviews">
+  <article class="review">
+    <h3 title="Guesthouse at the Old Customs House, Upper Quay">Guesthouse at the Old Customs House, Upper Quay</h3>
+    <p class="is-cut" id="review-1">We came for one night and stayed for three. The room looks straight over the water, the floorboards creak in a friendly way, and breakfast arrives in a basket at whatever time you wrote on the card. Ask for the top floor if stairs are no trouble; you can hear the ferry come in.</p>
+    <button type="button" aria-expanded="false" aria-controls="review-1" hidden>Read more</button>
+  </article>
+  <article class="review">
+    <h3>Fern Cottage</h3>
+    <p class="is-cut" id="review-2">Small, warm and very quiet. The stove was already lit.</p>
+    <button type="button" aria-expanded="false" aria-controls="review-2" hidden>Read more</button>
+  </article>
+</div>
+
+<script>
+  const measure = new ResizeObserver((entries) => {
+    for (const { target: text } of entries) {
+      // Only a clamped text can tell whether something is missing.
+      if (text.classList.contains('is-cut')) text.nextElementSibling.hidden = text.scrollHeight <= text.clientHeight + 1;
+    }
+  });
+  document.querySelectorAll('.review p').forEach((text) => measure.observe(text)); // width changes re-check it
+
+  document.querySelector('.reviews').addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const cut = button.previousElementSibling.classList.toggle('is-cut');
+    button.textContent = cut ? 'Read more' : 'Show less';
+    button.setAttribute('aria-expanded', !cut);
+  });
+</script>

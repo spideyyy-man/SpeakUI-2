@@ -1,0 +1,67 @@
+<!-- Hero Section: one short promise, one main button and a picture of the result; --height leaves room for the next section to peek out. -->
+<style>
+  .hero {
+    --height: min(75vh, 560px);
+    display: grid;
+    align-items: center;
+    gap: 24px;
+    min-height: var(--height);
+    padding: clamp(20px, 4vw, 48px);
+    box-sizing: border-box;
+    border-radius: 16px;
+    background: #f7f7f2;
+    color: #101010;
+    font-family: system-ui, sans-serif;
+  }
+  .hero h1 {
+    margin: 0 0 12px;
+    font-size: clamp(2rem, 1.3rem + 3vw, 3.25rem);
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  .hero p { max-width: 40ch; margin: 0 0 24px; color: #575750; font-size: 1.0625rem; line-height: 1.5; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+  .hero-actions a { display: inline-flex; align-items: center; min-height: 48px; color: inherit; font-weight: 600; }
+  .hero-actions .primary { padding: 0 24px; border-radius: 10px; background: #f5e642; text-decoration: none; }
+  .hero-actions .primary:hover { background: #101010; color: #f7f7f2; }
+  .hero-actions a:focus-visible { outline: 3px solid #101010; outline-offset: 3px; }
+  .hero svg { display: block; width: 100%; max-height: 260px; border-radius: 12px; }
+
+  .next { padding: 24px clamp(20px, 4vw, 48px); color: #101010; font-family: system-ui, sans-serif; }
+  .next h2 { margin: 0; font-size: 1.25rem; }
+
+  /* Side by side only when both halves have room. */
+  @media (min-width: 640px) {
+    .hero { grid-template-columns: 1.1fr 1fr; }
+  }
+</style>
+
+<header class="hero">
+  <div>
+    <h1>Learn guitar from your sofa</h1>
+    <p>Weekly one-to-one lessons with a teacher who knows what you want to play.</p>
+    <div class="hero-actions">
+      <a class="primary" href="#book">Book a first session</a>
+      <a href="#teachers">Meet the teachers</a>
+    </div>
+  </div>
+  <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A video lesson with a teacher and the chord being practised">
+    <path fill="#e8e8e2" d="M0 0H400V260H0z" />
+    <rect x="40" y="36" width="320" height="188" rx="12" fill="#333" />
+    <circle cx="150" cy="104" r="26" fill="#e3d3c4" />
+    <path fill="#a5a59d" d="M92 224c0-52 24-84 58-84s58 32 58 84z" />
+    <rect x="236" y="60" width="100" height="120" rx="8" fill="#f7f7f2" />
+    <path fill="none" stroke="#101010" stroke-width="2" d="M256 80V160M272 80V160M288 80V160M304 80V160M320 80V160M256 80H320M256 107H320M256 133H320M256 160H320" />
+    <g fill="#f5e642" stroke="#101010" stroke-width="2"><circle cx="272" cy="94" r="7" /><circle cx="288" cy="120" r="7" /><circle cx="304" cy="94" r="7" /></g>
+  </svg>
+</header>
+
+<section class="next" id="teachers">
+  <h2>Eleven teachers, from folk to metal</h2>
+</section>
+
+<script>
+  // The pages behind these links do not exist in this example.
+  document.querySelector('.hero').addEventListener('click', (event) => event.preventDefault());
+</script>

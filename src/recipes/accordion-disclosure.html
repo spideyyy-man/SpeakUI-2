@@ -1,0 +1,63 @@
+<!-- Accordion & Progressive Disclosure: headings stay visible and answers open on demand; tick the box to allow only one open at a time. -->
+<style>
+  .faq {
+    --speed: 220ms;
+    max-width: 620px; color: #101010; font-family: system-ui, sans-serif; line-height: 1.55;
+    interpolate-size: allow-keywords; /* lets height animate to auto where supported */
+  }
+  .faq h2 { margin: 0 0 8px; font-size: 1.25rem; }
+  .faq-option { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; margin-bottom: 12px; color: #575750; }
+  .faq-option input { width: 18px; height: 18px; margin: 0; accent-color: #101010; }
+  .faq details { border-top: 1px solid #A5A59D; }
+  .faq details:last-of-type { border-bottom: 1px solid #A5A59D; }
+  .faq summary {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    padding: 14px 4px; font-weight: 600; cursor: pointer; list-style: none;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary:hover { background: #E8E8E2; }
+  .faq :focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+  .faq summary::after {
+    content: ""; flex: none; width: 8px; height: 8px; margin-right: 6px;
+    border: solid #101010; border-width: 0 2px 2px 0; rotate: 45deg;
+  }
+  .faq details[open] summary::after { rotate: 225deg; }
+  .faq p { margin: 0; padding: 0 40px 18px 4px; color: #333333; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .faq summary::after { transition: rotate var(--speed) ease-out; }
+    .faq details::details-content {
+      height: 0; overflow: clip;
+      transition: height var(--speed) ease-out, content-visibility var(--speed) allow-discrete;
+    }
+    .faq details[open]::details-content { height: auto; }
+  }
+</style>
+
+<section class="faq" aria-labelledby="faq-title">
+  <h2 id="faq-title">Delivery questions</h2>
+  <label class="faq-option"><input type="checkbox"> Keep only one answer open</label>
+
+  <details open>
+    <summary>When will my order arrive?</summary>
+    <p>Orders placed before 2 pm leave the same day and usually arrive within two working days.</p>
+  </details>
+  <details>
+    <summary>Can I change the address after ordering?</summary>
+    <p>Yes, until the parcel is packed. Open the order and choose Change address.</p>
+  </details>
+  <details>
+    <summary>What if nobody is home?</summary>
+    <p>The courier leaves the parcel at the nearest pickup point and sends you the opening hours.</p>
+  </details>
+</section>
+
+<script>
+  // Details elements that share a name close each other; without a name they are independent.
+  document.querySelector('.faq-option input').addEventListener('change', (event) => {
+    document.querySelectorAll('.faq details').forEach((item) => {
+      if (event.target.checked) item.name = 'delivery-faq';
+      else item.removeAttribute('name');
+    });
+  });
+</script>

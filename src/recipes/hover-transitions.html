@@ -1,0 +1,63 @@
+<!-- Hover Transitions: only transform and border-color move, for 180ms; change --speed to 120ms for crisp or 320ms for slow. -->
+<style>
+  .guides {
+    --speed: 180ms;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --lift: -3px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    color: #101010;
+    font-family: system-ui, sans-serif;
+  }
+  .guide {
+    padding: 20px;
+    border: 1px solid #a5a59d;
+    border-radius: 12px;
+    background: #f7f7f2;
+    color: inherit;
+    text-decoration: none;
+    /* Name the properties. "transition: all" also animates things you did not mean to move. */
+    transition: transform var(--speed) var(--ease), border-color var(--speed) var(--ease);
+  }
+  .guide h3 { margin: 0 0 8px; font-size: 1.125rem; }
+  .guide p { margin: 0 0 16px; color: #575750; line-height: 1.5; }
+  .guide-more { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+  /* Variation: a dense list that answers faster and does not lift. */
+  .guide.crisp { --speed: 120ms; --lift: 0; }
+
+  /* Touch screens skip this, so a tapped card does not stay stuck in its hover look. */
+  @media (hover: hover) {
+    .guide:hover { transform: translateY(var(--lift)); border-color: #101010; }
+  }
+  .guide:focus-visible { border-color: #101010; outline: 3px solid #101010; outline-offset: 3px; }
+  .guide:active { transform: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .guide { --lift: 0; }
+  }
+</style>
+
+<nav class="guides" aria-label="Guides">
+  <a class="guide" href="#moving">
+    <h3>Moving house</h3>
+    <p>What to pack first, and who to tell before the day.</p>
+    <span class="guide-more">Read the guide</span>
+  </a>
+  <a class="guide" href="#boiler">
+    <h3>Boiler checks</h3>
+    <p>Five things to look at before you call an engineer.</p>
+    <span class="guide-more">Read the guide</span>
+  </a>
+  <a class="guide crisp" href="#bills">
+    <h3>Shared bills</h3>
+    <p>This card uses the crisp version: quicker, with no lift.</p>
+    <span class="guide-more">Read the guide</span>
+  </a>
+</nav>
+
+<script>
+  // The guides do not exist in this example, so the links stay put.
+  document.querySelector('.guides').addEventListener('click', (event) => event.preventDefault());
+</script>

@@ -1,0 +1,81 @@
+<!-- Bottom Sheet: drag the handle and the sheet settles at half or nearly full height, or closes; on wide screens the same dialog becomes a side panel. -->
+<style>
+  .open-sheet {
+    min-height: 44px; padding: 0 18px; border: 1px solid #101010; border-radius: 8px;
+    background: #F5E642; color: #101010; font: 600 1rem system-ui, sans-serif; cursor: pointer;
+  }
+  .sheet {
+    --height: 50dvh;
+    --settle: 240ms;
+    position: fixed; inset: auto 0 0; width: 100%; max-width: none; height: var(--height); max-height: none;
+    margin: 0; padding: 0; border: 0; border-radius: 16px 16px 0 0; box-sizing: border-box; overflow: hidden;
+    background: #F7F7F2; color: #101010; font-family: system-ui, sans-serif;
+  }
+  .sheet[open] { display: flex; flex-direction: column; }
+  .sheet::backdrop { background: rgb(16 16 16 / 0.4); }
+  .handle { flex: none; height: 32px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }
+  .handle::before { content: ""; display: block; width: 36px; height: 4px; margin: auto; border-radius: 2px; background: #575750; }
+  .sheet-body { flex: 1; overflow-y: auto; padding: 0 20px 20px; line-height: 1.5; }
+  .sheet-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .sheet h2 { margin: 0; font-size: 1.25rem; }
+  .sheet-top button { min-height: 36px; padding: 0 12px; border: 1px solid #101010; border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; }
+  :is(.open-sheet, .sheet button):focus-visible { outline: 2px solid #101010; outline-offset: -3px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet:not(.is-dragging) { transition: height var(--settle) ease-out, translate var(--settle) ease-out; }
+    @starting-style { .sheet[open] { translate: 0 100%; } }
+  }
+  @media (min-width: 700px) {
+    .sheet { inset: 0 0 0 auto; width: 340px; height: 100dvh; padding-top: 20px; border-radius: 16px 0 0 16px; }
+    .handle { display: none; }
+    @starting-style { .sheet[open] { translate: 100% 0; } }
+  }
+</style>
+
+<button class="open-sheet" type="button">Show café details</button>
+
+<dialog class="sheet" aria-labelledby="sheet-title">
+  <button class="handle" type="button" aria-label="Resize sheet"></button>
+  <div class="sheet-body">
+    <div class="sheet-top"><h2 id="sheet-title">Corner Café</h2><button class="close-sheet" type="button">Close</button></div>
+    <p>Open until 6 pm. 4 minutes’ walk from the station.</p>
+    <p>Flat white €3.20. Cinnamon bun €2.80. Soup of the day with bread €7.50.</p>
+    <p>There are six tables inside and four on the pavement. Dogs are welcome, and the back room is quiet enough for calls.</p>
+    <p>Step-free entrance on Mill Street. The toilet is on the ground floor.</p>
+  </div>
+</dialog>
+
+<script>
+  const sheet = document.querySelector('.sheet');
+  const handle = document.querySelector('.handle');
+  const snaps = [50, 90]; // percent of the screen height
+  let snap, drag;
+  const settle = (value) => { snap = value; sheet.style.setProperty('--height', value + 'dvh'); };
+
+  document.querySelector('.open-sheet').addEventListener('click', () => { settle(snaps[0]); sheet.showModal(); });
+  document.querySelector('.close-sheet').addEventListener('click', () => sheet.close());
+  sheet.addEventListener('click', (event) => { if (event.target === sheet) sheet.close(); }); // the scrim
+
+  handle.addEventListener('pointerdown', (event) => {
+    handle.setPointerCapture(event.pointerId);
+    drag = { y: event.clientY, height: sheet.offsetHeight };
+    sheet.classList.add('is-dragging');
+  });
+  handle.addEventListener('pointermove', (event) => {
+    if (drag) sheet.style.setProperty('--height', `clamp(0px, ${drag.height + drag.y - event.clientY}px, 95dvh)`);
+  });
+  const release = () => {
+    if (!drag) return;
+    const percent = (sheet.offsetHeight / innerHeight) * 100;
+    const moved = Math.abs(sheet.offsetHeight - drag.height) > 4;
+    drag = null;
+    sheet.classList.remove('is-dragging');
+    if (percent < 25) sheet.close();
+    else if (moved) settle(snaps.reduce((a, b) => (Math.abs(b - percent) < Math.abs(a - percent) ? b : a)));
+    else settle(snap === snaps[0] ? snaps[1] : snaps[0]); // a tap switches height
+  };
+  handle.addEventListener('pointerup', release);
+  handle.addEventListener('pointercancel', release);
+  // Keyboard clicks have no pointer events; detail is 0 for them.
+  handle.addEventListener('click', (event) => { if (event.detail === 0) settle(snap === snaps[0] ? snaps[1] : snaps[0]); });
+</script>

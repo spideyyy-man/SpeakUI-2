@@ -1,0 +1,96 @@
+<!-- Combobox: type "sao" or misspell "Lisbn" to see accents ignored and small typos forgiven; arrows, Enter and Escape all work. -->
+<style>
+  .combo { position: relative; max-width: 340px; min-height: 320px; color: #101010; font-family: system-ui, sans-serif; }
+  .combo label { display: block; margin-bottom: 6px; font-weight: 600; }
+  .combo input {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #77776f;
+    border-radius: 8px;
+    font: inherit;
+  }
+  .combo input:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+  .combo ul {
+    max-height: 220px;
+    margin: 8px 0 0;
+    padding: 6px;
+    overflow-y: auto;
+    border: 1px solid #a5a59d;
+    border-radius: 10px;
+    list-style: none;
+  }
+  .combo li { padding: 10px 12px; border-radius: 6px; cursor: pointer; }
+  .combo li[aria-selected='true'] { background: #f5e642; }
+  .combo p { margin: 8px 0 0; color: #575750; }
+</style>
+
+<div class="combo">
+  <label for="city">Departure city</label>
+  <input id="city" role="combobox" aria-expanded="false" aria-controls="cities" aria-autocomplete="list" autocomplete="off">
+  <ul id="cities" role="listbox" aria-label="Cities" hidden></ul>
+  <p role="status"></p>
+</div>
+
+<script>
+  const cities = ['Amsterdam', 'Barcelona', 'Córdoba', 'Dublin', 'Helsinki', 'Kraków', 'Lisbon', 'Malmö', 'Prague', 'São Paulo', 'Tromsø', 'Zürich'];
+  const input = document.querySelector('#city');
+  const list = document.querySelector('#cities');
+  const note = document.querySelector('.combo [role="status"]');
+  let active = -1, chosen = '';
+
+  const plain = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').replace(/ø/gi, 'o').toLowerCase();
+  // How many single-letter edits turn one word into the other.
+  function distance(a, b) {
+    let row = [...Array(b.length + 1).keys()];
+    [...a].forEach((letter, i) => {
+      const next = [i + 1];
+      [...b].forEach((other, j) => next.push(Math.min(next[j] + 1, row[j + 1] + 1, row[j] + (letter !== other))));
+      row = next;
+    });
+    return row.at(-1);
+  }
+
+  function setActive(index) {
+    active = index;
+    [...list.children].forEach((option, i) => option.setAttribute('aria-selected', i === index));
+    list.children[index]?.scrollIntoView({ block: 'nearest' });
+    if (index < 0) input.removeAttribute('aria-activedescendant');
+    else input.setAttribute('aria-activedescendant', `city-${index}`);
+  }
+  function open(query) {
+    const typed = plain(query.trim());
+    const matches = cities.filter((city) => plain(city).includes(typed));
+    const closest = [...cities].sort((a, b) => distance(typed, plain(a)) - distance(typed, plain(b))).slice(0, 3);
+    list.innerHTML = (matches.length ? matches : closest).map((city, i) => `<li role="option" id="city-${i}">${city}</li>`).join('');
+    note.textContent = matches.length ? `${matches.length} cities` : 'No exact match. These are the closest.';
+    list.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+    setActive(-1);
+  }
+  function close(value = chosen) {
+    input.value = chosen = value;
+    list.hidden = true;
+    note.textContent = '';
+    input.setAttribute('aria-expanded', 'false');
+    setActive(-1);
+  }
+
+  input.addEventListener('input', () => open(input.value));
+  input.addEventListener('click', () => { if (list.hidden) open(''); });
+  input.addEventListener('blur', () => close());
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') return close();
+    if (event.key === 'Enter' && active >= 0) return close(list.children[active].textContent);
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    if (list.hidden) open('');
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    const last = list.children.length - 1;
+    setActive(active + step > last ? 0 : active + step < 0 ? last : active + step);
+  });
+  // Keep focus in the box, so a click on an option is not treated as leaving it.
+  list.addEventListener('mousedown', (event) => event.preventDefault());
+  list.addEventListener('click', (event) => { if (event.target.matches('li')) close(event.target.textContent); });
+</script>

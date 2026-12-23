@@ -1,0 +1,74 @@
+<!-- Form Validation: nothing complains while you type for the first time; errors arrive when you leave a field and clear the moment it is right. -->
+<style>
+  .booking { --error: #A3221B; display: grid; gap: 6px; max-width: 420px; font-family: system-ui, sans-serif; color: #101010; }
+  .booking h2 { margin: 0; font-size: 22px; }
+  /* Each error keeps its line free, so the button never slides out from under a click. */
+  .field { display: grid; gap: 4px; }
+  .field label { font-weight: 600; }
+  .field label span { color: #575750; font-weight: 400; }
+  .field input { min-height: 44px; padding: 0 12px; border: 1px solid #6E6E66; border-radius: 10px; background: #fff; color: inherit; font: inherit; }
+  .field input[aria-invalid="true"] { border: 2px solid var(--error); }
+  .field .error { margin: 0; min-height: 1.4em; line-height: 1.4; color: var(--error); font-size: 15px; }
+  .summary { padding: 12px 16px; border: 2px solid var(--error); border-radius: 10px; }
+  .summary p { margin: 0 0 4px; font-weight: 700; }
+  .summary button { min-height: 28px; padding: 0; border: 0; background: none; color: var(--error); font: inherit; text-align: left; text-decoration: underline; }
+  .booking .submit { min-height: 48px; border: 0; border-radius: 10px; background: #F5E642; color: #101010; font: inherit; font-weight: 700; }
+  .booking :focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+</style>
+
+<form class="booking" novalidate>
+  <h2>Book a tasting</h2>
+  <div class="summary" role="alert" hidden></div>
+  <div class="field">
+    <label for="guest">Your name</label>
+    <input id="guest" autocomplete="name" required aria-describedby="guest-error">
+    <p class="error" id="guest-error"></p>
+  </div>
+  <div class="field">
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="email" required aria-describedby="email-error">
+    <p class="error" id="email-error"></p>
+  </div>
+  <div class="field">
+    <label for="phone">Phone <span>(optional)</span></label>
+    <input id="phone" type="tel" autocomplete="tel" pattern="[0-9 +\(\)\-]{7,}" aria-describedby="phone-error">
+    <p class="error" id="phone-error"></p>
+  </div>
+  <button class="submit" type="submit">Book for Friday</button>
+  <p role="status"></p>
+</form>
+
+<script>
+  const form = document.querySelector('.booking');
+  const summary = form.querySelector('.summary');
+  const fields = [...form.querySelectorAll('input')];
+  const messages = {
+    guest: 'Enter the name to put on the table.',
+    email: 'Use an email like ana@example.com.',
+    phone: 'Use at least 7 digits.',
+  };
+
+  // The browser already knows the rules from required, type and pattern; we only choose when to speak and what to say.
+  function check(input) {
+    const ok = input.validity.valid;
+    input.setAttribute('aria-invalid', !ok);
+    document.getElementById(`${input.id}-error`).textContent = ok ? '' : messages[input.id];
+    return ok;
+  }
+  for (const input of fields) {
+    input.addEventListener('blur', () => { if (input.value) check(input); });
+    input.addEventListener('input', () => { if (input.getAttribute('aria-invalid') === 'true') check(input); });
+  }
+  // Pressing Enter in a field also clicks this button, so one listener covers both. The server must repeat every check.
+  form.querySelector('.submit').addEventListener('click', (event) => {
+    event.preventDefault();
+    const wrong = fields.filter((input) => !check(input));
+    summary.hidden = wrong.length === 0;
+    summary.innerHTML = '<p>Please fix this first</p>' + wrong.map((input) => `<button type="button" value="${input.id}">${messages[input.id]}</button>`).join('<br>');
+    form.querySelector('[role="status"]').textContent = wrong.length ? '' : 'Booked. We have sent you an email.';
+    wrong[0]?.focus();
+  });
+  summary.addEventListener('click', (event) => {
+    if (event.target.value) document.getElementById(event.target.value).focus();
+  });
+</script>

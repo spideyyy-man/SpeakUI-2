@@ -1,0 +1,114 @@
+<!-- Video Player: a still picture and one big button start the film; after that the seek bar shows where you are and captions carry the words. -->
+<style>
+  .player {
+    --accent: #F5E642;
+    position: relative;
+    max-width: 600px;
+    aspect-ratio: 16 / 9; /* the space is kept before the film loads */
+    overflow: hidden;
+    border-radius: 12px;
+    background: #101010;
+    color: #F7F7F2;
+    font: 15px/1.4 system-ui, sans-serif;
+  }
+  .player canvas { display: block; width: 100%; height: 100%; }
+  .player button { border: 0; color: inherit; font: 600 14px system-ui, sans-serif; cursor: pointer; }
+  .player :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .player svg { display: block; margin: auto; fill: currentColor; }
+
+  .start { position: absolute; inset: 0; margin: auto; width: 76px; height: 76px; border-radius: 50%; background: var(--accent); }
+  .player .start { color: #101010; }
+  .captions { position: absolute; inset: auto 12px 60px; margin: 0; text-align: center; pointer-events: none; }
+  .captions span { padding: 4px 8px; background: rgb(16 16 16 / 0.85); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+  .controls { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: rgb(16 16 16 / 0.85); transition: opacity 200ms; }
+  .controls button { min-width: 36px; height: 36px; padding: 0 8px; border-radius: 6px; background: none; }
+  .controls button[aria-pressed="true"] { background: var(--accent); color: #101010; }
+  .controls input { flex: 1; min-width: 0; height: 24px; margin: 0; accent-color: var(--accent); }
+  .controls time { font-variant-numeric: tabular-nums; }
+  .is-playing:not(:hover, :has(:focus-visible)) .controls { opacity: 0; } /* out of the way while it plays */
+  .player [hidden] { display: none; }
+</style>
+
+<section class="player" aria-label="Film: One day at the harbour">
+  <canvas width="960" height="540" role="img" aria-label="A boat crossing a bay as the sun moves over it"></canvas>
+  <p class="captions" hidden><span></span></p>
+  <button class="start" type="button" aria-label="Play film, 24 seconds"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18l14-9z"/></svg></button>
+  <div class="controls" hidden>
+    <button class="toggle" type="button"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+    <input type="range" min="0" step="0.1" value="0" aria-label="Seek">
+    <time></time>
+    <button class="cc" type="button" aria-pressed="true" aria-label="Captions">CC</button>
+  </div>
+</section>
+
+<script>
+  const player = document.querySelector('.player');
+  const [canvas, captions, start, controls, toggle, seek, time, cc] = ['canvas', '.captions', '.start', '.controls', '.toggle', 'input', 'time', '.cc'].map((s) => player.querySelector(s));
+
+  // A drawn stand-in with the same names as a real video. In your page, delete this class and use:
+  //   <video poster="poster.jpg" preload="none"><track kind="captions" src="en.vtt" srclang="en"></video>
+  //   const film = document.querySelector('video');
+  class DrawnFilm extends EventTarget {
+    duration = 24; paused = true; time = 8;
+    get currentTime() { return this.time; }
+    set currentTime(value) { this.time = value; this.draw(); }
+    play() { this.paused = false; this.last = performance.now(); this.dispatchEvent(new Event('play')); requestAnimationFrame((now) => this.step(now)); }
+    pause() { this.paused = true; this.dispatchEvent(new Event('pause')); }
+    step(now) {
+      if (this.paused) return;
+      this.currentTime = Math.min(this.duration, this.time + Math.max(0, now - this.last) / 1000);
+      this.last = now;
+      if (this.time === this.duration) this.pause(); else requestAnimationFrame((next) => this.step(next));
+    }
+    draw() {
+      const c = canvas.getContext('2d'), t = this.time / this.duration, shape = (colour, path) => { c.fillStyle = colour; c.fill(new Path2D(path)); };
+      shape(`hsl(48 ${50 - t * 25}% ${86 - t * 40}%)`, 'M0 0h960v540H0z');
+      c.fillStyle = '#FBF4DC'; c.beginPath(); c.arc(120 + t * 720, 330 - Math.sin(t * Math.PI) * 230, 46, 0, 7); c.fill();
+      shape('#8D937F', 'M0 330 180 240 330 300 520 210 760 310 960 250V540H0z');
+      shape('#3F4A3C', 'M0 360H960V540H0z');
+      c.save(); c.translate(60 + t * 720, 372 + Math.sin(this.time * 2) * 5);
+      shape('#101010', 'M0 40h130l-22 34H22z'); shape('#F7F7F2', 'M62-70v100H8zM70-50v80h44z'); c.restore();
+      this.dispatchEvent(new Event('timeupdate'));
+    }
+  }
+  const film = new DrawnFilm();
+  const cues = [[0, 'Every morning the same boat leaves first.'], [7, '[gulls calling]'], [13, 'By noon the nets are full.'], [19, 'And she is home before the lamps are lit.']];
+  const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+
+  function showTime() {
+    seek.max = film.duration;
+    seek.value = film.currentTime;
+    seek.setAttribute('aria-valuetext', `${clock(film.currentTime)} of ${clock(film.duration)}`);
+    time.textContent = `${clock(film.currentTime)} / ${clock(film.duration)}`;
+    captions.firstChild.textContent = cues.findLast(([from]) => from <= film.currentTime)[1];
+  }
+  function showState() {
+    player.classList.toggle('is-playing', !film.paused);
+    toggle.setAttribute('aria-label', film.paused ? 'Play' : 'Pause');
+    toggle.querySelector('path').setAttribute('d', film.paused ? 'M6 3v18l15-9z' : 'M5 3h5v18H5zM14 3h5v18h-5z');
+  }
+  function playPause() {
+    if (!film.paused) return film.pause();
+    if (film.currentTime >= film.duration) film.currentTime = 0;
+    film.play();
+  }
+  film.addEventListener('timeupdate', showTime);
+  film.addEventListener('play', showState);
+  film.addEventListener('pause', showState);
+  start.addEventListener('click', () => {
+    start.hidden = true;
+    controls.hidden = captions.hidden = false;
+    film.currentTime = 0;
+    film.play();
+    toggle.focus();
+  });
+  toggle.addEventListener('click', playPause);
+  canvas.addEventListener('click', () => { if (start.hidden) playPause(); });
+  seek.addEventListener('input', () => { film.currentTime = seek.valueAsNumber; });
+  cc.addEventListener('click', () => {
+    captions.hidden = !captions.hidden;
+    cc.setAttribute('aria-pressed', !captions.hidden);
+  });
+  film.draw(); // the poster
+</script>

@@ -1,0 +1,72 @@
+<!-- Scroll Progress Bar: scroll the article; the thin line and the ring are full when the article ends, not when the related links below it do. -->
+<style>
+  .reader {
+    --line: 3px; /* 2 to 4px: visible when you look for it */
+    timeline-scope: --article; /* lets the bar listen to the article */
+    position: relative;
+    height: 370px;
+    max-width: 600px;
+    overflow-y: auto;
+    border: 1px solid #A5A59D;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #101010;
+    font: 16px/1.65 system-ui, sans-serif;
+  }
+  .reader:focus-visible, .to-top:focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+  .reader article { view-timeline: --article; padding: 20px 24px; }
+  .reader h2 { margin: 0 0 12px; font-size: 26px; line-height: 1.15; }
+  .reader p { margin: 0 0 1em; }
+  .reader footer { padding: 20px 24px 28px; background: #E8E8E2; }
+
+  .bar { position: sticky; top: 0; z-index: 1; height: var(--line); background: #101010; transform: scaleX(0); transform-origin: left; }
+  .to-top { position: sticky; bottom: 12px; float: right; width: 44px; height: 44px; margin: 0 12px 12px 0; padding: 0; border: 0; border-radius: 50%; background: #F5E642; color: #101010; cursor: pointer; }
+  .to-top svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.5; }
+  .ring { stroke-dasharray: 1; stroke-dashoffset: 1; transform: rotate(-90deg); transform-origin: center; }
+
+  /* "contain" runs from the article's top reaching the top to its end reaching the bottom. */
+  @supports (timeline-scope: --a) {
+    .bar { animation: fill linear both; animation-timeline: --article; animation-range: contain; }
+    .ring { animation: draw linear both; animation-timeline: --article; animation-range: contain; }
+  }
+  @keyframes fill { to { transform: scaleX(1); } }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+</style>
+
+<div class="reader" tabindex="0" role="region" aria-label="Article">
+  <div class="bar" aria-hidden="true"></div>
+  <article>
+    <h2>How a tide pool survives the day</h2>
+    <p>Twice a day the sea walks away and leaves a small, stranded world behind. For the next six hours the pool has only the water it was left with, and the sun begins to change it.</p>
+    <p>By mid-morning the water is several degrees warmer. Some of it evaporates, so what remains is saltier. Animals that cannot leave must wait, and each has its own way of waiting.</p>
+    <p>Limpets clamp down on the exact spot where their shell fits the rock. They wander at night to graze, then return to the same scar before the tide drops, following their own trail back.</p>
+    <p>Anemones fold their arms in and hold a mouthful of sea. Shore crabs squeeze under weed, where it stays cool and dark, and breathe slowly until the water comes back.</p>
+    <p>At night the danger turns around. Seaweed stops making oxygen and everything in the pool keeps using it, so the hours before dawn are often the hardest.</p>
+    <p>Then the first wave spills over the edge. The water cools, the salt evens out, and within minutes the whole pool is moving again as if nothing had happened.</p>
+  </article>
+  <footer><strong>Read next</strong><br>Why barnacles stand on their heads<br>A beginner's guide to tide tables<br>What lives under the pier</footer>
+  <button class="to-top" type="button" aria-label="Back to top">
+    <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="ring" cx="22" cy="22" r="19" pathLength="1"/><path d="M22 29V16m-6 6 6-6 6 6"/></svg>
+  </button>
+</div>
+
+<script>
+  const reader = document.querySelector('.reader');
+  reader.querySelector('.to-top').addEventListener('click', () => {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reader.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+    reader.focus({ preventScroll: true });
+  });
+
+  // Browsers without scroll-driven animations get the same result from a scroll listener.
+  if (!CSS.supports('timeline-scope: --a')) {
+    const article = reader.querySelector('article');
+    const update = () => {
+      const progress = Math.min(1, Math.max(0, reader.scrollTop / (article.offsetTop + article.offsetHeight - reader.clientHeight)));
+      reader.querySelector('.bar').style.transform = `scaleX(${progress})`;
+      reader.querySelector('.ring').style.strokeDashoffset = 1 - progress;
+    };
+    reader.addEventListener('scroll', update, { passive: true });
+    update();
+  }
+</script>

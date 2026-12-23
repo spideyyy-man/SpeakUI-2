@@ -1,0 +1,49 @@
+<!-- Balanced Text Wrap: drag the slider to change the width and watch the last line of each heading; the only difference is text-wrap. -->
+<style>
+  .wrap-demo { --width: 330px; color: #101010; font-family: system-ui, sans-serif; }
+  .wrap-demo label { display: block; font-weight: 600; }
+  .wrap-demo input { width: min(100%, 360px); height: 24px; margin: 8px 0 20px; accent-color: #101010; }
+  .wrap-demo input:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+
+  .wrap-cards { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px; }
+  .wrap-card {
+    width: min(100%, var(--width));
+    box-sizing: border-box;
+    padding: 20px;
+    border: 1px solid #a5a59d;
+    border-radius: 12px;
+    background: #f7f7f2;
+  }
+  .wrap-card h2 { margin: 0 0 12px; font-size: 1.5rem; line-height: 1.2; }
+  .wrap-card p { margin: 0; color: #575750; line-height: 1.55; }
+  .wrap-card small { display: block; margin-bottom: 16px; font-size: 0.875rem; }
+
+  /* The whole technique: even lines for headings, no lonely last word in paragraphs. */
+  .wrap-card.even h2 { text-wrap: balance; }
+  .wrap-card.even p { text-wrap: pretty; }
+</style>
+
+<section class="wrap-demo">
+  <label for="card-width">Card width</label>
+  <input type="range" id="card-width" min="230" max="420" value="330">
+
+  <div class="wrap-cards">
+    <article class="wrap-card">
+      <small>Browser default</small>
+      <h2>A quiet place to read, ten minutes from the station</h2>
+      <p>Bring a book or borrow one of ours. Tea is free before eleven, and nobody minds if you stay all&nbsp;day.</p>
+    </article>
+    <article class="wrap-card even">
+      <small>Balanced heading, pretty paragraph</small>
+      <h2>A quiet place to read, ten minutes from the station</h2>
+      <!-- &nbsp; keeps "all day" together on one line. -->
+      <p>Bring a book or borrow one of ours. Tea is free before eleven, and nobody minds if you stay all&nbsp;day.</p>
+    </article>
+  </div>
+</section>
+
+<script>
+  document.querySelector('#card-width').addEventListener('input', (event) => {
+    document.querySelector('.wrap-demo').style.setProperty('--width', `${event.target.value}px`);
+  });
+</script>

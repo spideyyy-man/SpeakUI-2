@@ -1,0 +1,57 @@
+<!-- Magnetic & Cursor-Aware Interactions: the button leans toward a nearby pointer, never more than --max pixels, then springs home when the pointer leaves. -->
+<style>
+  .magnet-zone {
+    display: grid;
+    place-items: center;
+    min-height: 300px;
+    padding: 24px;
+    border-radius: 16px;
+    background: #101010;
+    color: #F7F7F2;
+    font-family: system-ui, sans-serif;
+    text-align: center;
+  }
+  .magnet-zone h2 { margin: 0; font-size: clamp(24px, 6vw, 38px); }
+  .magnet-area { padding: 48px; }
+  .magnet {
+    min-height: 52px;
+    padding: 0 28px;
+    border: 0;
+    border-radius: 26px;
+    background: #F5E642;
+    color: #101010;
+    font: 700 17px system-ui, sans-serif;
+    /* The overshooting curve is the spring: it carries the button past home, then back. */
+    transition: translate .45s cubic-bezier(.3, 1.9, .5, 1);
+  }
+  .magnet-area:hover .magnet { transition: translate .12s ease-out; }
+  .magnet:focus-visible { outline: 3px solid #F7F7F2; outline-offset: 4px; }
+</style>
+
+<section class="magnet-zone">
+  <h2>Make your first page tonight</h2>
+  <div class="magnet-area">
+    <button class="magnet" type="button">Start a project</button>
+  </div>
+</section>
+
+<script>
+  const area = document.querySelector('.magnet-area');
+  const magnet = document.querySelector('.magnet');
+  const pull = 0.2; // share of the pointer's distance the button follows
+  const max = 6;    // pixels; more than this and the button becomes hard to hit
+
+  // Touch has no hover, and reduced motion should mean a still button.
+  const allowed = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  const clamp = (value) => Math.max(-max, Math.min(max, value));
+
+  area.addEventListener('pointermove', (event) => {
+    if (!allowed.matches) return;
+    // Measure the area, not the button, because the button is the thing that moves.
+    const box = area.getBoundingClientRect();
+    const x = clamp((event.clientX - box.left - box.width / 2) * pull);
+    const y = clamp((event.clientY - box.top - box.height / 2) * pull);
+    magnet.style.translate = `${x}px ${y}px`;
+  });
+  area.addEventListener('pointerleave', () => { magnet.style.translate = ''; });
+</script>

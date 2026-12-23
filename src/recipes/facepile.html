@@ -1,0 +1,66 @@
+<!-- Facepile: a few overlapping faces and a count that opens the full list; change --overlap and --ring, and keep the ring the same colour as the card. -->
+<style>
+  .event {
+    --card: #f7f7f2;
+    --face: 44px;
+    --overlap: 14px;
+    --ring: 3px;
+    max-width: 420px;
+    min-height: 300px;
+    color: #101010;
+    font-family: system-ui, sans-serif;
+  }
+  .event-card { padding: 20px; border: 1px solid #a5a59d; border-radius: 16px; background: var(--card); }
+  .event h2 { margin: 0 0 4px; font-size: 1.25rem; }
+  .event p { margin: 0 0 16px; color: #575750; }
+
+  .facepile { display: flex; padding: 4px; border: 0; border-radius: 999px; background: none; font: inherit; cursor: pointer; }
+  .facepile:hover { background: #e8e8e2; }
+  .facepile:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+  .face {
+    display: grid;
+    place-items: center;
+    width: var(--face);
+    height: var(--face);
+    border-radius: 50%;
+    background: var(--tone, #e8e8e2);
+    color: #101010;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .facepile .face { box-shadow: 0 0 0 var(--ring) var(--card); }
+  .facepile .face + .face { margin-left: calc(var(--overlap) * -1); }
+  .facepile .more { background: #101010; color: #fff; }
+
+  .guests { margin: 8px 0 0; padding: 12px 20px; border: 1px solid #a5a59d; border-radius: 12px; background: #fff; }
+  .guests[hidden] { display: none; }
+  .guests li { margin-left: 16px; padding: 4px 0; }
+</style>
+
+<section class="event">
+  <div class="event-card">
+    <h2>Riverside clean-up</h2>
+    <p>Saturday 14 June, 10 am at the footbridge</p>
+    <!-- One name for the whole pile; the initials alone would mean nothing when read out. -->
+    <button type="button" class="facepile" aria-label="12 people are going, including Ana, Tom and Jo. Show everyone" aria-expanded="false" aria-controls="guests">
+      <span class="face" style="--tone: #f5e642">AN</span>
+      <span class="face" style="--tone: #cfd8d3">TM</span>
+      <span class="face" style="--tone: #e3d3c4">JO</span>
+      <span class="face" style="--tone: #d3d0df">KW</span>
+      <span class="face more">+8</span>
+    </button>
+  </div>
+  <ul class="guests" id="guests" aria-label="People going" hidden></ul>
+</section>
+
+<script>
+  const guests = ['Ana Neves', 'Tom Marsh', 'Jo Okafor', 'Kit Wells', 'Priya Shah', 'Lena Vogt', 'Sam Reid', 'Omar Aziz', 'Bea Holt', 'Niall Byrne', 'Rosa Lind', 'Max Orr'];
+  const pile = document.querySelector('.facepile');
+  const list = document.querySelector('#guests');
+  list.append(...guests.map((name) => Object.assign(document.createElement('li'), { textContent: name })));
+
+  pile.addEventListener('click', () => {
+    list.hidden = !list.hidden;
+    pile.setAttribute('aria-expanded', !list.hidden);
+  });
+</script>

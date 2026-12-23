@@ -1,0 +1,59 @@
+<!-- Ambient Lighting & Specular Rims: the light comes from above, so only the top edge catches it; the one soft glow is kept for the live dot. -->
+<style>
+  .stage {
+    --rim: rgb(255 255 255 / 0.45);      /* the bright top edge */
+    --ambient: rgb(255 255 255 / 0.09);  /* light falling onto the surface */
+    position: relative;
+    overflow: hidden;
+    padding: 24px;
+    border: 1px solid rgb(247 247 242 / 0.12);
+    border-radius: 14px;
+    background: radial-gradient(90% 120% at 50% 0%, var(--ambient), transparent 70%) #101010;
+    color: #F7F7F2;
+    font: 15px/1.5 system-ui, sans-serif;
+  }
+  .stage::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--rim), transparent);
+  }
+  .stage h2 { margin: 12px 0 4px; font-size: 24px; line-height: 1.2; }
+  .stage p { margin: 0; color: #A5A59D; }
+
+  .live { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; }
+  .live::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #F5E642;
+    box-shadow: 0 0 12px 2px rgb(245 230 66 / 0.6); /* the only bloom on the page */
+  }
+
+  /* On paper the same lamp becomes a warm wash instead of a bright rim. */
+  .stage-paper {
+    --rim: #FFFFFF;
+    --ambient: rgb(245 230 66 / 0.3);
+    border-color: rgb(16 16 16 / 0.2);
+    background-color: #F7F7F2;
+    color: #101010;
+  }
+  .stage-paper p { color: #575750; }
+
+  .lit { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px; max-width: 760px; }
+</style>
+
+<div class="lit">
+  <section class="stage">
+    <span class="live">Recording</span>
+    <h2>Studio B</h2>
+    <p>Two microphones open, 14 minutes in. Levels look healthy.</p>
+  </section>
+  <section class="stage stage-paper">
+    <strong>Producer's note</strong>
+    <h2>Keep take three</h2>
+    <p>The pause before the last line is what makes it work.</p>
+  </section>
+</div>

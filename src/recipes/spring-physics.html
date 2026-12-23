@@ -1,0 +1,99 @@
+<!-- Spring Animations: click a new tab while the pill is still moving; it keeps its speed and bends toward the new target instead of restarting. -->
+<style>
+  .demo {
+    --ink: #101010;
+    max-width: 480px;
+    font: 15px/1.5 system-ui, sans-serif;
+    color: var(--ink);
+  }
+  .segments {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 4px;
+    border: 1px solid #A5A59D;
+    border-radius: 12px;
+    background: #E8E8E2;
+  }
+  .pill {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / 3);
+    border: 1px solid var(--ink);
+    border-radius: 9px;
+    box-sizing: border-box;
+    background: #F5E642;
+  }
+  .segments button {
+    position: relative; /* sits above the pill */
+    min-height: 48px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: inherit;
+    font: 600 15px system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .demo :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 28px 0 0; padding: 0; border: 0; }
+  .presets legend { margin-bottom: 4px; font-weight: 600; }
+  .presets label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+  .presets input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+</style>
+
+<div class="demo">
+  <div class="segments" role="group" aria-label="Report range">
+    <div class="pill" aria-hidden="true"></div>
+    <button type="button" aria-pressed="true">Day</button>
+    <button type="button" aria-pressed="false">Week</button>
+    <button type="button" aria-pressed="false">Month</button>
+  </div>
+  <fieldset class="presets">
+    <legend>Spring</legend>
+    <label><input type="radio" name="spring" value="crisp" checked> Crisp, no bounce</label>
+    <label><input type="radio" name="spring" value="bouncy"> Bouncy</label>
+    <label><input type="radio" name="spring" value="heavy"> Heavy</label>
+  </fieldset>
+</div>
+
+<script>
+  // No overshoot happens at damping = 2 * sqrt(stiffness * mass). Less damping bounces.
+  const springs = {
+    crisp: { stiffness: 420, damping: 41, mass: 1 },
+    bouncy: { stiffness: 420, damping: 14, mass: 1 },
+    heavy: { stiffness: 420, damping: 92, mass: 5 },
+  };
+  let spring = springs.crisp;
+  let position = 0; // in tabs: 0, 1 or 2
+  let velocity = 0;
+  let target = 0;
+  let last = null;
+
+  const pill = document.querySelector('.pill');
+  const tabs = [...document.querySelectorAll('.segments button')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function frame(now) {
+    const elapsed = Math.min((now - last) / 1000, 1 / 30);
+    last = now;
+    for (let i = 0; i < 4; i++) { // small steps keep stiff springs stable
+      const force = -spring.stiffness * (position - target) - spring.damping * velocity;
+      velocity += (force / spring.mass) * (elapsed / 4);
+      position += velocity * (elapsed / 4);
+    }
+    const resting = Math.abs(position - target) < 0.001 && Math.abs(velocity) < 0.01;
+    if (resting) { position = target; velocity = 0; last = null; }
+    pill.style.transform = `translateX(${position * 100}%)`;
+    if (!resting) requestAnimationFrame(frame);
+  }
+
+  tabs.forEach((tab, index) => tab.addEventListener('click', () => {
+    tabs.forEach((other) => other.setAttribute('aria-pressed', other === tab));
+    target = index; // velocity is left alone: that is what makes it interruptible
+    if (reduced.matches) { position = index; velocity = 0; }
+    if (last === null) { last = performance.now(); requestAnimationFrame(frame); }
+  }));
+  document.querySelector('.presets').addEventListener('change', (event) => { spring = springs[event.target.value]; });
+</script>

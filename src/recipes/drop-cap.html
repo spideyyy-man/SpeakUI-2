@@ -1,0 +1,44 @@
+<!-- Drop Cap: only the opening paragraph gets one, and its foot rests exactly on the third line; change --lines to 2 or 4. -->
+<style>
+  .story {
+    --lines: 3;
+    --leading: 1.6;
+    --cap-height: .7; /* how tall this font's capitals are, as a share of its size */
+    max-width: 58ch;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 18px;
+    line-height: var(--leading);
+    color: #101010;
+  }
+  .story h2 { margin: 0 0 4px; font-size: 30px; line-height: 1.15; }
+  .story .byline { margin: 0 0 20px; color: #575750; font: 15px system-ui, sans-serif; }
+  .story p { margin: 0 0 1em; }
+
+  /* From the top of line one to the bottom of the last line, turned into a font size. */
+  .story .opening::first-letter {
+    float: left;
+    margin: .02em .08em 0 0;
+    font-size: calc(((var(--lines) - 1) * var(--leading) + var(--cap-height)) / var(--cap-height) * 1em);
+    line-height: .83;
+    font-weight: 700;
+  }
+
+  /* Browsers with initial-letter do the same sum themselves. */
+  @supports (initial-letter: 3) or (-webkit-initial-letter: 3) {
+    .story .opening::first-letter {
+      float: none;
+      margin: 0 .4em 0 0;
+      font-size: inherit;
+      line-height: inherit;
+      -webkit-initial-letter: var(--lines);
+      initial-letter: var(--lines);
+    }
+  }
+</style>
+
+<article class="story">
+  <h2>The lighthouse keeper’s radio</h2>
+  <p class="byline">Words by Hanne Solberg</p>
+  <p class="opening">Before the cable came, the island heard the news at six each evening, when Peder carried his set to the window and turned the sound up as far as it would go. People stood in the lane with their collars up and nobody spoke until the weather had been read.</p>
+  <p>My grandmother remembered the cold more than the news. She said you could tell a storm was coming by how quickly Peder walked back inside.</p>
+</article>

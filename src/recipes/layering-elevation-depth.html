@@ -1,0 +1,87 @@
+<!-- Surface Layering & Luminance Hierarchy: each step towards you is a little lighter, so depth is clear without shadows; change the three surface values. -->
+<style>
+  .studio {
+    --canvas: #101010;
+    --panel: #1c1c1a;
+    --raised: #262623;
+    --line: #3d3d38;
+    padding: 24px;
+    border-radius: 12px;
+    background: var(--canvas);
+    color: #f7f7f2;
+    font-family: system-ui, sans-serif;
+  }
+  .studio h2 { margin: 0 0 4px; font-size: 1.25rem; }
+  .studio p { margin: 0; color: #a5a59d; line-height: 1.5; }
+
+  .studio-panel {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 16px;
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+  }
+  .studio-panel h3 { margin: 0 0 4px; font-size: 1rem; }
+
+  .studio-menu, .studio button { background: var(--raised); border: 1px solid var(--line); }
+  .studio button {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 8px;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .studio button:focus-visible { outline: 3px solid #f5e642; outline-offset: 2px; }
+
+  .studio-menu {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 6px;
+    border-radius: 10px;
+    list-style: none;
+  }
+  .studio-menu[hidden] { display: none; }
+  .studio-menu button { width: 100%; border-color: transparent; text-align: left; }
+  .studio-menu [aria-pressed='true'] { background: #f5e642; color: #101010; font-weight: 600; }
+
+  /* Variation: add class="studio two-tier" for a calmer page with no middle layer. */
+  .studio.two-tier .studio-panel { padding-inline: 0; border-color: transparent; background: none; }
+</style>
+
+<section class="studio">
+  <h2>Export settings</h2>
+  <p>The page itself is the darkest layer.</p>
+  <div class="studio-panel">
+    <div>
+      <h3>File format</h3>
+      <p>The panel sits one step above it.</p>
+    </div>
+    <button type="button" aria-expanded="true" aria-controls="formats">PNG</button>
+    <ul class="studio-menu" id="formats">
+      <li><button type="button" aria-pressed="true">PNG</button></li>
+      <li><button type="button" aria-pressed="false">JPEG</button></li>
+      <li><button type="button" aria-pressed="false">SVG</button></li>
+    </ul>
+  </div>
+</section>
+
+<script>
+  const trigger = document.querySelector('[aria-controls="formats"]');
+  const menu = document.querySelector('#formats');
+
+  trigger.addEventListener('click', () => {
+    menu.hidden = !menu.hidden;
+    trigger.setAttribute('aria-expanded', !menu.hidden);
+  });
+  menu.addEventListener('click', (event) => {
+    const choice = event.target.closest('button');
+    if (!choice) return;
+    menu.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === choice));
+    trigger.textContent = choice.textContent;
+  });
+</script>

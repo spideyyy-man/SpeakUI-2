@@ -1,0 +1,90 @@
+<!-- Icon Morph: press either button; the shape changes into its opposite in 220ms, and the button's state or name changes with it for screen readers. -->
+<style>
+  .morphs {
+    --time: 220ms;
+    --ease: ease-out;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    color: #101010;
+    font: 15px/1.5 system-ui, sans-serif;
+  }
+  .morphs section { width: 210px; }
+  .icon-button {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border: 1px solid #101010;
+    border-radius: 12px;
+    background: #F5E642;
+    color: inherit;
+    cursor: pointer;
+  }
+  .icon-button:focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+  .icon-button svg { width: 28px; height: 28px; }
+
+  /* Line morph: three lines rotate around the middle of the icon. */
+  .lines line {
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    transform-origin: 12px 12px;
+    transition: transform var(--time) var(--ease), opacity var(--time) var(--ease);
+  }
+  [aria-expanded="true"] .top { transform: rotate(45deg) translateY(6px); }
+  [aria-expanded="true"] .middle { opacity: 0; transform: scaleX(0); }
+  [aria-expanded="true"] .bottom { transform: rotate(-45deg) translateY(-6px); }
+
+  /* Path morph: works because both shapes have the same number of points. Safari swaps at once. */
+  .shape path { fill: currentColor; transition: d var(--time) var(--ease); }
+
+  @media (prefers-reduced-motion: reduce) { .lines line, .shape path { transition: none; } }
+
+  .morphs ul { margin: 12px 0 0; padding: 0; list-style: none; }
+  .morphs li { padding: 8px 0; border-top: 1px solid #A5A59D; }
+  .morphs p { margin: 12px 0 0; }
+</style>
+
+<div class="morphs">
+  <section>
+    <button class="icon-button" id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links">
+      <svg class="lines" viewBox="0 0 24 24" aria-hidden="true">
+        <line class="top" x1="4" y1="6" x2="20" y2="6"/>
+        <line class="middle" x1="4" y1="12" x2="20" y2="12"/>
+        <line class="bottom" x1="4" y1="18" x2="20" y2="18"/>
+      </svg>
+    </button>
+    <ul id="links" hidden><li>Exhibitions</li><li>Plan a visit</li><li>Membership</li></ul>
+  </section>
+  <section>
+    <button class="icon-button" id="play" type="button" aria-label="Play">
+      <svg class="shape" viewBox="0 0 24 24" aria-hidden="true"><path/></svg>
+    </button>
+    <p><strong>Room 4: The blue period</strong><br><span id="state">Paused at 1:12</span></p>
+  </section>
+</div>
+
+<script>
+  const menu = document.querySelector('#menu');
+  menu.addEventListener('click', () => {
+    const open = menu.getAttribute('aria-expanded') === 'false';
+    menu.setAttribute('aria-expanded', open);
+    document.querySelector('#links').hidden = !open;
+  });
+
+  const shapes = {
+    play: 'M6 4 L12 8 L12 16 L6 20 Z M12 8 L18 12 L18 12 L12 16 Z', // a triangle cut in two
+    pause: 'M6 4 L10 4 L10 20 L6 20 Z M14 4 L18 4 L18 20 L14 20 Z',
+  };
+  const play = document.querySelector('#play');
+  let playing = false;
+  function draw() {
+    play.querySelector('path').setAttribute('d', playing ? shapes.pause : shapes.play);
+    play.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    document.querySelector('#state').textContent = playing ? 'Playing' : 'Paused at 1:12';
+  }
+  play.addEventListener('click', () => { playing = !playing; draw(); });
+  draw();
+</script>

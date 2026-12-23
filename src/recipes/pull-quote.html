@@ -1,0 +1,45 @@
+<!-- Pull Quote: the large line repeats a sentence from further down, so it is hidden from screen readers; a quotation from someone else is a blockquote and is not hidden. -->
+<style>
+  .article {
+    --body: 17px;
+    --quote: 1.6; /* times the body size */
+    max-width: 660px;
+    color: #101010;
+    font: var(--body)/1.65 Georgia, "Times New Roman", serif;
+  }
+  .article h2 { margin: 0 0 12px; font: 700 28px/1.15 system-ui, sans-serif; letter-spacing: -0.02em; }
+  .article p { margin: 0 0 1em; }
+
+  .pull-quote {
+    margin: 24px 0;
+    padding: 14px 0 0;
+    border-top: 4px solid #F5E642;
+    font: 600 calc(var(--body) * var(--quote))/1.2 system-ui, sans-serif;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  @media (min-width: 640px) { /* enough room to let the text run beside it */
+    .pull-quote { float: right; width: 44%; margin: 6px 0 16px 32px; }
+  }
+
+  .source { margin: 0 0 1em; padding-left: 20px; border-left: 1px solid #101010; }
+  .source p { margin: 0; font-style: italic; }
+  .source footer { font: 14px/1.5 system-ui, sans-serif; color: #575750; }
+
+  .key-fact { clear: both; padding: 16px 20px; border-radius: 8px; background: #E8E8E2; font: 15px/1.5 system-ui, sans-serif; }
+  .key-fact strong { display: block; }
+</style>
+
+<article class="article">
+  <h2>The last lighthouse keeper</h2>
+  <p>Aldo Ferri climbs 142 steps every evening, although nobody asks him to any more. The lamp has been automatic since 1989.</p>
+  <!-- The same words appear in the third paragraph, so aria-hidden stops them being read twice. -->
+  <aside class="pull-quote" aria-hidden="true">The sea does not know that I retired.</aside>
+  <p>He checks the glass, wipes the salt from the rail and writes the weather in a book. There are thirty-one of these books in his kitchen, one for each year on the rock.</p>
+  <p>His daughter once asked why he still bothers. "The sea does not know that I retired," he told her, and went back up.</p>
+  <blockquote class="source">
+    <p>Keeper courteous. Log complete to the hour.</p>
+    <footer>Harbour inspector's report, 1974</footer>
+  </blockquote>
+  <aside class="key-fact"><strong>Still lit</strong>The beam can be seen from 19 nautical miles, further than when it burned oil.</aside>
+</article>

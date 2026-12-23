@@ -1,0 +1,78 @@
+<!-- Pricing Table: every plan lists the same features in the same order, so you can compare straight across; only one plan is marked. -->
+<style>
+  .pricing {
+    --accent: #F5E642;
+    --ink: #101010;
+    max-width: 840px;
+    color: var(--ink);
+    font: 15px/1.45 system-ui, sans-serif;
+  }
+  .billing { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 20px; padding: 0; border: 0; }
+  .billing label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+  .billing input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+  .pricing :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  .plan {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid; /* names, prices, features and buttons line up across cards */
+    gap: 12px;
+    padding: 18px;
+    border: 1px solid #A5A59D;
+    border-radius: 12px;
+    background: #FFFFFF;
+  }
+  .plan h3 { margin: 0; font-size: 18px; }
+  .plan p { margin: 0; color: #575750; }
+  .plan p strong { display: block; font-size: 32px; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .plan ul { margin: 0; padding: 0; list-style: none; }
+  .plan li { padding: 7px 0; border-top: 1px solid #E8E8E2; }
+  .plan button { min-height: 44px; border: 1px solid var(--ink); border-radius: 6px; background: #FFFFFF; color: inherit; font: 600 15px system-ui, sans-serif; cursor: pointer; }
+
+  .plan.is-recommended { border: 2px solid var(--ink); padding: 17px; }
+  .plan.is-recommended button { background: var(--accent); }
+  .plan h3 span { margin-left: 8px; padding: 2px 8px; border-radius: 4px; background: var(--accent); font-size: 13px; font-weight: 600; white-space: nowrap; }
+</style>
+
+<section class="pricing" aria-label="Plans">
+  <fieldset class="billing" aria-label="Billing">
+    <label><input type="radio" name="billing" value="month" checked> Pay monthly</label>
+    <label><input type="radio" name="billing" value="year"> Pay yearly, two months free</label>
+  </fieldset>
+  <div class="plans">
+    <article class="plan">
+      <h3>Solo</h3>
+      <p><strong data-month="9"></strong><span></span></p>
+      <ul><li>1 person</li><li>3 booking pages</li><li>Email reminders</li><li>Help within 2 days</li></ul>
+      <button type="button">Choose Solo</button>
+    </article>
+    <article class="plan is-recommended">
+      <h3>Studio <span>Most chosen</span></h3>
+      <p><strong data-month="24"></strong><span></span></p>
+      <ul><li>Up to 6 people</li><li>Unlimited booking pages</li><li>Email and text reminders</li><li>Help within 4 hours</li></ul>
+      <button type="button">Choose Studio</button>
+    </article>
+    <article class="plan">
+      <h3>Company</h3>
+      <p><strong data-month="65"></strong><span></span></p>
+      <ul><li>Up to 40 people</li><li>Unlimited booking pages</li><li>Email and text reminders</li><li>Help by phone, any time</li></ul>
+      <button type="button">Choose Company</button>
+    </article>
+  </div>
+</section>
+
+<script>
+  const pricing = document.querySelector('.pricing');
+
+  function render() {
+    const yearly = pricing.querySelector(':checked').value === 'year';
+    pricing.querySelectorAll('[data-month]').forEach((price) => {
+      const monthly = Number(price.dataset.month);
+      price.textContent = `£${yearly ? monthly * 10 : monthly}`;
+      price.nextElementSibling.textContent = yearly ? `a year, saves £${monthly * 2}` : 'a month';
+    });
+  }
+  pricing.addEventListener('change', render);
+  render();
+</script>

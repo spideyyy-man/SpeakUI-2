@@ -1,0 +1,80 @@
+<!-- Optimistic Update: the heart fills before the server answers; tick the box to see the change rolled back with a message and a retry. -->
+<style>
+  .post { max-width: 440px; color: #101010; font-family: system-ui, sans-serif; }
+  .post article { padding: 20px; border: 1px solid #a5a59d; border-radius: 14px; background: #f7f7f2; }
+  .post h2 { margin: 0 0 8px; font-size: 1.25rem; }
+  .post p { margin: 0 0 16px; color: #575750; line-height: 1.5; }
+  .post button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #101010;
+    border-radius: 999px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .post button:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+  .like svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .like[aria-pressed='true'] { background: #f5e642; font-weight: 600; }
+  .like[aria-pressed='true'] svg { fill: currentColor; }
+
+  .post-test { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 12px; }
+  .post-test input { width: 24px; height: 24px; margin: 0; accent-color: #101010; }
+  .post-error { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 12px; background: #101010; color: #f7f7f2; }
+  .post-error:empty { display: none; }
+  .post-error button { border: 0; background: #f5e642; color: #101010; }
+  .post-error button:focus-visible { outline-color: #f7f7f2; }
+</style>
+
+<section class="post">
+  <article>
+    <h2>Rhubarb and ginger jam</h2>
+    <p>Three jars from one bunch, and it sets without pectin.</p>
+    <button type="button" class="like" aria-pressed="false" aria-label="Like this recipe">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20C5 15 3 11 3 8a4.5 4.5 0 0 1 9-1.5a4.5 4.5 0 0 1 9 1.5c0 3-2 7-9 12z" /></svg>
+      <span>128</span>
+    </button>
+  </article>
+  <label class="post-test"><input type="checkbox">Make the next save fail</label>
+  <div role="alert"><div class="post-error"></div></div>
+</section>
+
+<script>
+  const like = document.querySelector('.like');
+  const fail = document.querySelector('.post-test input');
+  const error = document.querySelector('.post-error');
+  let saved = { liked: false, count: 128 }; // The last thing the server agreed to.
+  let latest = 0;
+
+  // Replace this with your own request.
+  const send = () => new Promise((resolve, reject) => setTimeout(fail.checked ? reject : resolve, 900));
+
+  function render({ liked, count }) {
+    like.setAttribute('aria-pressed', liked);
+    like.querySelector('span').textContent = count;
+  }
+
+  async function setLiked(liked) {
+    const id = ++latest;
+    const next = { liked, count: saved.count + (liked - saved.liked) };
+    error.replaceChildren();
+    render(next); // Show it now, ask the server afterwards.
+    try {
+      await send(next);
+      if (id === latest) saved = next;
+    } catch {
+      if (id !== latest) return; // A newer tap has already replaced this one.
+      render(saved);
+      const retry = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Retry' });
+      retry.addEventListener('click', () => { like.focus(); setLiked(liked); });
+      error.append('Your like wasn’t saved.', retry);
+    }
+  }
+
+  like.addEventListener('click', () => setLiked(like.getAttribute('aria-pressed') !== 'true'));
+</script>

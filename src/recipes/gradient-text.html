@@ -1,0 +1,56 @@
+<!-- Gradient Text: one headline only, clipped from a gradient whose two ends are both easy to read on the background; everything else stays plain. -->
+<style>
+  .launch {
+    --from: #F5E642;
+    --to: #F7F7F2;
+    --stop: 85%; /* lower it to reach the second colour sooner */
+    padding: clamp(28px, 8vw, 64px) clamp(20px, 6vw, 48px);
+    border-radius: 18px;
+    background: #101010;
+    color: #D6D6CE;
+    font-family: system-ui, sans-serif;
+  }
+  .launch h1 {
+    width: fit-content; /* the blend spans the words, not the empty space after them */
+    margin: 0 0 16px;
+    padding-bottom: .1em; /* keeps the tails of g and y inside the painted area */
+    font-size: clamp(36px, 10vw, 76px);
+    line-height: 1.05;
+    letter-spacing: -.03em;
+    color: var(--from); /* solid fallback */
+  }
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    .launch h1 {
+      background: linear-gradient(100deg, var(--from) 15%, var(--to) var(--stop));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+  }
+  /* Variation: a blend that drifts slowly through the letters. */
+  .launch h1.drifting {
+    background-image: linear-gradient(100deg, var(--from), var(--to), var(--from));
+    background-size: 200% 100%;
+    animation: drift 8s linear infinite;
+  }
+  @keyframes drift { to { background-position: -200% 0; } }
+  .launch p { max-width: 46ch; margin: 0 0 20px; font-size: 18px; line-height: 1.5; }
+  .launch label { display: inline-flex; align-items: center; gap: 10px; min-height: 32px; }
+  .launch input { width: 20px; height: 20px; margin: 0; accent-color: #F5E642; }
+  .launch input:focus-visible { outline: 3px solid #F5E642; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .launch h1.drifting { animation: none; } }
+  /* High contrast modes drop backgrounds, so give the letters a real colour back. */
+  @media (forced-colors: active) { .launch h1 { background: none; color: CanvasText; } }
+</style>
+
+<section class="launch">
+  <h1>Maps you can hear</h1>
+  <p>Spoken directions that name the bakery on the corner, so you can keep your phone in your pocket.</p>
+  <label><input type="checkbox"> Let the colour drift</label>
+</section>
+
+<script>
+  document.querySelector('.launch input').addEventListener('change', (event) => {
+    document.querySelector('.launch h1').classList.toggle('drifting', event.target.checked);
+  });
+</script>

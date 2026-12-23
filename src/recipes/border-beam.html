@@ -1,0 +1,71 @@
+<!-- Border Beam: a conic gradient turns slowly behind one card only; change --lap for the speed and --edge for the thickness. -->
+<style>
+  /* Registering the angle as a property is what lets CSS animate it. */
+  @property --beam-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+  }
+  .plans {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 20px;
+    max-width: 640px;
+    color: #101010;
+    font-family: system-ui, sans-serif;
+  }
+  .plan {
+    --lap: 5s;
+    --edge: 3px;
+    padding: 24px;
+    border: var(--edge) solid #d5d5cd;
+    border-radius: 16px;
+    background: #f7f7f2;
+  }
+  .plan h2 { margin: 0 0 4px; font-size: 1.125rem; }
+  .plan p { margin: 0 0 16px; color: #575750; line-height: 1.5; }
+  .plan .price { color: #101010; font-size: 1.75rem; font-weight: 700; }
+  .plan button {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid #101010;
+    border-radius: 8px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .plan button:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+
+  .plan.recommended {
+    border-color: transparent;
+    /* One background fills the card; the other shows only in the border area. */
+    background:
+      linear-gradient(#f7f7f2, #f7f7f2) padding-box,
+      conic-gradient(from var(--beam-angle), #333 0 70%, #f5e642 88%, #333 100%) border-box;
+    animation: beam var(--lap) linear infinite;
+  }
+  .plan.recommended button { background: #f5e642; }
+  @keyframes beam { to { --beam-angle: 360deg; } }
+
+  /* A still accent edge keeps the meaning without the movement. */
+  @media (prefers-reduced-motion: reduce) {
+    .plan.recommended { border-color: #101010; animation: none; }
+  }
+</style>
+
+<div class="plans">
+  <article class="plan">
+    <h2>Solo</h2>
+    <p class="price">£6 a month</p>
+    <p>One calendar and unlimited bookings.</p>
+    <button type="button">Choose Solo</button>
+  </article>
+  <article class="plan recommended">
+    <h2>Studio, recommended</h2>
+    <p class="price">£14 a month</p>
+    <p>Up to five calendars, with reminders by text.</p>
+    <button type="button">Choose Studio</button>
+  </article>
+</div>

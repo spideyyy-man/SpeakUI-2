@@ -1,0 +1,57 @@
+<!-- Drop & Inner Shadows: raised surfaces use a tight shadow plus a soft one, both pushed downward; sunken ones use an inset shadow. -->
+<style>
+  .player {
+    /* Contact shadow first, ambient shadow second. Both have a positive Y offset. */
+    --raised: 0 2px 4px rgb(16 16 16 / 14%), 0 14px 28px rgb(16 16 16 / 12%);
+    --low: 0 1px 2px rgb(16 16 16 / 20%), 0 3px 6px rgb(16 16 16 / 10%);
+    --sunken: inset 0 2px 4px rgb(16 16 16 / 24%);
+    max-width: 380px;
+    margin: 8px auto 32px;
+    padding: 24px;
+    border-radius: 16px;
+    background: #f7f7f2;
+    box-shadow: var(--raised);
+    color: #101010;
+    font-family: system-ui, sans-serif;
+  }
+  .player h2 { margin: 0 0 4px; font-size: 1.25rem; }
+  .player p { margin: 0 0 24px; color: #575750; }
+  .player fieldset { margin: 0 0 24px; padding: 0; border: 0; }
+  .player legend, .player-field { margin-bottom: 8px; font-weight: 600; }
+
+  .track { display: flex; padding: 4px; border-radius: 12px; background: #e8e8e2; box-shadow: var(--sunken); }
+  .track label { position: relative; flex: 1; display: grid; place-items: center; min-height: 40px; border-radius: 8px; cursor: pointer; }
+  .track input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .track label:has(:checked) { background: #fff; box-shadow: var(--low); font-weight: 600; }
+  .track label:has(:focus-visible) { outline: 3px solid #101010; }
+
+  .player-field { display: block; }
+  .player-note {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #77776f;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: var(--sunken);
+    color: inherit;
+    font: inherit;
+  }
+  .player-note:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+</style>
+
+<section class="player">
+  <h2>Evening playlist</h2>
+  <p>18 songs, 1 hour 4 minutes</p>
+  <fieldset>
+    <legend>Play order</legend>
+    <div class="track">
+      <label><input type="radio" name="order" checked>In order</label>
+      <label><input type="radio" name="order">Shuffle</label>
+      <label><input type="radio" name="order">Repeat</label>
+    </div>
+  </fieldset>
+  <label class="player-field" for="playlist-note">Note for friends</label>
+  <input class="player-note" id="playlist-note" value="Best with the lights low">
+</section>

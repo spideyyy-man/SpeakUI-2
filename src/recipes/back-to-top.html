@@ -1,0 +1,64 @@
+<!-- Back to Top Button: scroll the guide; the button arrives after two screens, says where it goes, and moves focus as well as the page. -->
+<style>
+  .guide-frame { position: relative; max-width: 560px; font-family: system-ui, sans-serif; color: #101010; }
+  .guide {
+    height: 360px;
+    overflow-y: auto;
+    padding: 0 20px;
+    border: 1px solid #A5A59D;
+    border-radius: 14px;
+    background: #F7F7F2;
+    line-height: 1.6;
+    scroll-behavior: smooth;
+  }
+  .guide h2:focus { outline: none; }
+  .guide h3 { margin: 40px 0 8px; }
+  .guide p { margin: 0 0 16px; }
+  .guide:focus-visible, .to-top:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+  .to-top {
+    position: absolute;
+    right: 20px;
+    bottom: 16px;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #101010;
+    border-radius: 22px;
+    background: #F5E642;
+    color: #101010;
+    font: 600 15px system-ui, sans-serif;
+    box-shadow: 0 4px 14px rgb(16 16 16 / .2);
+  }
+  @media (prefers-reduced-motion: reduce) { .guide { scroll-behavior: auto; } }
+</style>
+
+<div class="guide-frame">
+  <article class="guide" tabindex="0" aria-labelledby="guide-title">
+    <h2 id="guide-title" tabindex="-1">Looking after a cast iron pan</h2>
+    <p>A good pan outlives its owner. It asks for heat, a little oil and no soaking. This guide covers a whole year of use.</p>
+    <h3>The first wash</h3><p>New pans carry a thin factory coat. Rinse it in warm water, scrub lightly, and dry it on the hob until no steam rises.</p>
+    <h3>Seasoning</h3><p>Rub on a few drops of oil, then wipe until the pan looks dry. Bake it upside down for an hour. Too much oil leaves sticky patches, so when unsure, wipe again.</p>
+    <h3>Everyday cooking</h3><p>Warm the pan slowly for five minutes. Food sticks to a cold pan and to a rushed one. Start with onions, flatbread and anything fried.</p>
+    <h3>What to avoid</h3><p>Long tomato stews strip the coat. So does a night in the sink. Neither ruins the pan, but both mean seasoning it again.</p>
+    <h3>Cleaning</h3><p>Wash while the pan is still warm. A stiff brush and hot water are enough for most meals. For stuck food, simmer water for two minutes and scrape with wood.</p>
+    <h3>Removing rust</h3><p>Orange spots are only on the surface. Scrub them with steel wool until grey metal shows, dry at once, and season three times in a row.</p>
+    <h3>Storing it</h3><p>Keep it somewhere dry with a sheet of paper between it and the next pan. Lids trap damp, so store those beside it.</p>
+    <h3>Handing it on</h3><p>Write the year on a tag and tie it to the handle. The next cook will want to know how long it has been going.</p>
+  </article>
+  <button class="to-top" type="button" hidden><span aria-hidden="true">↑</span> Back to top</button>
+</div>
+
+<script>
+  // On a normal page, use window and scrollY here instead of this scrolling box.
+  const guide = document.querySelector('.guide');
+  const toTop = document.querySelector('.to-top');
+  const screens = 2;
+
+  guide.addEventListener('scroll', () => {
+    toTop.hidden = guide.scrollTop < guide.clientHeight * screens;
+  }, { passive: true });
+  toTop.addEventListener('click', () => {
+    // Without the focus move, the next Tab would jump back down the page.
+    document.querySelector('#guide-title').focus({ preventScroll: true });
+    guide.scrollTo({ top: 0 });
+  });
+</script>

@@ -1,0 +1,88 @@
+<!-- Autosave Indicator: stop typing for a second and the state beside the title changes; tick the box to see an honest failure. -->
+<style>
+  .note {
+    max-width: 520px;
+    padding: 20px;
+    border: 1px solid #a5a59d;
+    border-radius: 12px;
+    background: #f7f7f2;
+    color: #101010;
+    font-family: system-ui, sans-serif;
+  }
+  .note-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 44px; }
+  .note-top label { font-size: 1.25rem; font-weight: 700; }
+  .note-state { display: flex; align-items: center; gap: 8px; color: #575750; font-size: 0.875rem; }
+  .note-state::before { content: ''; width: 10px; height: 10px; border: 2px solid currentColor; border-radius: 50%; }
+  .note[data-state='saved'] .note-state::before { background: currentColor; }
+  .note[data-state='failed'] .note-state { color: #9f1d1d; font-weight: 600; }
+  .note[data-state='failed'] .note-state::before { border-radius: 0; transform: rotate(45deg); }
+  .note textarea {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 140px;
+    margin: 8px 0;
+    padding: 14px;
+    border: 1px solid #77776f;
+    border-radius: 8px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  .note :focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+  .note-test { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+  .note-test input { width: 24px; height: 24px; margin: 0; accent-color: #101010; }
+</style>
+
+<section class="note" data-state="saved">
+  <div class="note-top">
+    <label for="note-text">Allotment diary</label>
+    <span class="note-state" role="status">Saved</span>
+  </div>
+  <textarea id="note-text">Sowed the broad beans today. The soil is still cold, so they are under fleece.</textarea>
+  <label class="note-test"><input type="checkbox" id="offline">Pretend the connection is down</label>
+</section>
+
+<script>
+  const SAVE_DELAY = 1000;
+  const note = document.querySelector('.note');
+  const text = document.querySelector('#note-text');
+  const offline = document.querySelector('#offline');
+  const messages = { waiting: 'Unsaved changes', saving: 'Saving', saved: 'Saved', failed: 'Not saved. Keep this page open' };
+  let timer;
+  let savedText = text.value;
+  let latestSave = 0;
+
+  function setState(state) {
+    note.dataset.state = state;
+    note.querySelector('.note-state').textContent = messages[state];
+  }
+
+  // Replace this with a request to your server.
+  const send = () => new Promise((resolve, reject) => setTimeout(offline.checked ? reject : resolve, 500));
+
+  async function save() {
+    clearTimeout(timer);
+    if (text.value === savedText) return setState('saved');
+    const draft = text.value;
+    const id = ++latestSave;
+    setState('saving');
+    try {
+      await send(draft);
+      savedText = draft;
+      // Typing may have carried on while this was saving.
+      if (id === latestSave) setState(text.value === draft ? 'saved' : 'waiting');
+    } catch {
+      if (id === latestSave) setState('failed');
+    }
+  }
+
+  text.addEventListener('input', () => {
+    setState('waiting');
+    clearTimeout(timer);
+    timer = setTimeout(save, SAVE_DELAY);
+  });
+  text.addEventListener('blur', save);
+  offline.addEventListener('change', save);
+</script>

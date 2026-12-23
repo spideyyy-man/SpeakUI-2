@@ -1,0 +1,82 @@
+<!-- Split Panes: drag the handle, or focus it and use the arrow keys; neither pane can get too thin to use, and on a narrow screen they stack. -->
+<style>
+  .split {
+    --first: 50%;       /* the only value the handle changes */
+    --minimum: 200px;   /* keep in step with minimum in the script */
+    display: grid;
+    grid-template-columns: minmax(var(--minimum), var(--first)) 24px minmax(var(--minimum), 1fr);
+    height: 340px;
+    max-width: 860px;
+    overflow: hidden;
+    border: 1px solid #A5A59D;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #101010;
+    font: 16px/1.6 system-ui, sans-serif;
+  }
+  .pane { min-width: 0; padding: 16px 20px; overflow: auto; }
+  .pane h2 { margin: 0 0 8px; font-size: 14px; color: #575750; }
+  .pane p { margin: 0 0 0.8em; }
+
+  /* 24px to grab, but only a hairline and a grip to look at. */
+  .handle {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(#A5A59D, #A5A59D) center / 1px 100% no-repeat;
+    cursor: col-resize;
+    touch-action: none; /* so a finger drags the handle instead of scrolling */
+  }
+  .handle::after { content: ""; width: 8px; height: 40px; box-sizing: border-box; border: 1px solid #101010; border-radius: 4px; background: #FFFFFF; }
+  .handle:hover::after, .handle:active::after { background: #F5E642; }
+  .handle:focus-visible { outline: 2px solid #101010; outline-offset: -2px; border-radius: 6px; }
+
+  @media (max-width: 600px) { /* two squeezed columns help nobody */
+    .split { grid-template-columns: 1fr; height: auto; }
+    .handle { display: none; }
+    .pane + .handle + .pane { border-top: 1px solid #A5A59D; }
+  }
+</style>
+
+<div class="split">
+  <section class="pane" id="original" lang="fr">
+    <h2>Français</h2>
+    <p>Le matin, la ville sent le pain et la pluie.</p>
+    <p>Les volets s'ouvrent un à un, et la rue commence à parler.</p>
+  </section>
+  <div class="handle" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize panes" aria-controls="original" aria-valuemin="0" aria-valuemax="100"></div>
+  <section class="pane">
+    <h2>English</h2>
+    <p>In the morning the town smells of bread and rain.</p>
+    <p>The shutters open one by one, and the street begins to talk.</p>
+  </section>
+</div>
+
+<script>
+  const minimum = 200;
+  const split = document.querySelector('.split');
+  const handle = split.querySelector('.handle');
+  let share = 50; // width of the first pane, in percent. Save this to remember the split.
+
+  function resize(next) {
+    const least = (minimum / split.clientWidth) * 100;
+    const most = 100 - least - (handle.offsetWidth / split.clientWidth) * 100;
+    share = Math.min(most, Math.max(least, next));
+    split.style.setProperty('--first', `${share}%`);
+    handle.setAttribute('aria-valuenow', Math.round(share));
+  }
+
+  handle.addEventListener('pointerdown', (event) => handle.setPointerCapture(event.pointerId));
+  handle.addEventListener('pointermove', (event) => {
+    if (!handle.hasPointerCapture(event.pointerId)) return;
+    const box = split.getBoundingClientRect();
+    resize(((event.clientX - box.left - handle.offsetWidth / 2) / box.width) * 100);
+  });
+  handle.addEventListener('dblclick', () => resize(50));
+  handle.addEventListener('keydown', (event) => {
+    const next = { ArrowLeft: share - 5, ArrowRight: share + 5, Home: 0, End: 100 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    resize(next);
+  });
+  resize(share);
+</script>

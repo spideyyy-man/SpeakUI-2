@@ -1,0 +1,95 @@
+<!-- Inline Editing: click the title to change it in place; Enter or clicking away saves, Escape cancels, and a failed save puts the old name back. -->
+<style>
+  .board {
+    --ink: #101010;
+    max-width: 480px;
+    color: var(--ink);
+    font: 15px/1.5 system-ui, sans-serif;
+  }
+  .board h2 { margin: 0 0 4px -11px; }
+
+  /* The button and the input share every measurement, so nothing moves when they swap. */
+  .title, .title-input {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin: 0;
+    padding: 4px 10px;
+    box-sizing: border-box;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    font: 700 26px/1.3 system-ui, sans-serif;
+    letter-spacing: -0.01em;
+    text-align: left;
+  }
+  .title { cursor: text; overflow-wrap: anywhere; }
+  .title svg { width: 18px; height: 18px; margin-left: 6px; fill: none; stroke: #575750; stroke-width: 1.8; stroke-linejoin: round; }
+  .title:hover { background: #E8E8E2; }
+  .title:focus-visible, .title-input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .title-input { background: #FFFFFF; border-color: var(--ink); }
+  .title[hidden], .title-input[hidden] { display: none; }
+
+  .note { min-height: 24px; margin: 0; color: #575750; }
+  .note.is-problem { color: #A3261B; font-weight: 600; }
+  .fail { display: flex; align-items: center; gap: 10px; min-height: 40px; margin-top: 24px; }
+  .fail input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+</style>
+
+<section class="board">
+  <h2>
+    <button class="title" type="button" title="Rename"><span>Autumn window display</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l1-4L14 3l3 3L7 16z"/></svg></button>
+    <input class="title-input" aria-label="Board name" maxlength="60" hidden>
+  </h2>
+  <p class="note" role="status">Created by Lena, 6 people</p>
+  <label class="fail"><input type="checkbox" id="fail"> Pretend the server is down</label>
+</section>
+
+<script>
+  const [title, input, note, fail] = ['.title', '.title-input', '.note', '#fail'].map((s) => document.querySelector(s));
+  const label = title.querySelector('span');
+
+  function say(message, problem = false) {
+    note.textContent = message;
+    note.classList.toggle('is-problem', problem);
+  }
+  function save(name) { // replace with your request
+    return new Promise((done, failed) => setTimeout(() => (fail.checked ? failed(new Error('offline')) : done()), 700));
+  }
+
+  title.addEventListener('click', () => {
+    input.value = label.textContent;
+    title.hidden = true;
+    input.hidden = false;
+    input.select();
+    say('Enter saves, Escape cancels');
+  });
+
+  async function finish(keep) {
+    if (input.hidden) return; // hiding the input also fires blur
+    const before = label.textContent;
+    const after = input.value.trim();
+    const hadFocus = document.activeElement === input;
+    input.hidden = true;
+    title.hidden = false;
+    if (hadFocus) title.focus();
+    if (!keep || after === before) return say('No changes');
+    if (!after) return say('A board needs a name, so we kept the old one.', true);
+
+    label.textContent = after; // show it now, check with the server after
+    say('Saving…');
+    try {
+      await save(after);
+      say('Saved');
+    } catch {
+      label.textContent = before;
+      say(`Could not save "${after}". Check your connection and try again.`, true);
+    }
+  }
+  input.addEventListener('blur', () => finish(true));
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') { event.preventDefault(); finish(true); } // or the same Enter would press the title button
+    if (event.key === 'Escape') finish(false);
+  });
+</script>

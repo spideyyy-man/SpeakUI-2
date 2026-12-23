@@ -1,0 +1,84 @@
+<!-- Filters: every option shows how many mugs it would leave, and choices that lead nowhere switch off; on a narrow screen the same form opens as a sheet. -->
+<style>
+  .shop { --ink: #101010; --line: #A5A59D; display: grid; grid-template-columns: 190px 1fr; gap: 24px; max-width: 720px; color: var(--ink); font: 15px/1.4 system-ui, sans-serif; }
+  .shop button { min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: #FFFFFF; color: inherit; font: inherit; cursor: pointer; }
+  .shop :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  .filters { position: static; display: block; width: auto; margin: 0; padding: 0; border: 0; background: none; color: inherit; }
+  .filters fieldset { margin: 0 0 16px; padding: 0; border: 0; }
+  .filters legend { margin-bottom: 4px; font-weight: 600; }
+  .filters label { display: flex; align-items: center; gap: 10px; min-height: 32px; }
+  .filters input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+  .filters small { margin-left: auto; font-size: 13px; color: #575750; font-variant-numeric: tabular-nums; }
+  .filters label:has(:disabled) { color: #6B6B64; text-decoration: line-through; }
+
+  .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 36px; }
+  .chips .chip { background: #F5E642; border-color: var(--ink); }
+  .mugs { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0 20px; margin: 8px 0 0; padding: 0; list-style: none; }
+  .mugs li { padding: 10px 0; border-top: 1px solid var(--line); }
+  .mugs small { display: block; color: #575750; }
+
+  .open, .done { display: none; }
+  @media (max-width: 600px) {
+    .shop { grid-template-columns: 1fr; gap: 12px; }
+    .shop .open, .shop .done { display: block; justify-self: start; }
+    /* The popover attribute gives the sheet Escape, outside click and the top layer. */
+    .filters { position: fixed; inset: auto 0 0; padding: 20px; border-top: 1px solid var(--ink); border-radius: 16px 16px 0 0; background: #FFFFFF; }
+    .filters:not(:popover-open) { display: none; }
+    .filters::backdrop { background: rgb(16 16 16 / 0.4); }
+  }
+</style>
+
+<section class="shop">
+  <button class="open" type="button" popovertarget="filters">Filters</button>
+  <form class="filters" id="filters" popover aria-label="Filters">
+    <fieldset><legend>Size</legend></fieldset>
+    <fieldset><legend>Glaze</legend></fieldset>
+    <button class="done" type="button" popovertarget="filters" popovertargetaction="hide">Show results</button>
+  </form>
+  <div>
+    <strong role="status"></strong>
+    <div class="chips"></div>
+    <ul class="mugs"></ul>
+  </div>
+</section>
+
+<script>
+  const mugs = [['Harbour', 'Small', 'White'], ['Pebble', 'Small', 'Speckled'], ['Orchard', 'Medium', 'White'], ['Fell', 'Medium', 'Black'], ['Drift', 'Medium', 'Speckled'], ['Quarry', 'Large', 'Black'], ['Kiln', 'Large', 'Black']]
+    .map(([name, size, glaze]) => ({ name, size, glaze }));
+  const facets = { size: ['Small', 'Medium', 'Large'], glaze: ['White', 'Speckled', 'Black'] };
+  const form = document.querySelector('.filters');
+  const chips = document.querySelector('.chips');
+
+  Object.entries(facets).forEach(([facet, options], i) => form.querySelectorAll('fieldset')[i].insertAdjacentHTML('beforeend',
+    options.map((option) => `<label><input type="checkbox" name="${facet}" value="${option}">${option}<small></small></label>`).join('')));
+
+  // Options in one facet mean "or"; separate facets mean "and".
+  const matches = (mug, chosen) => Object.keys(facets).every((facet) => !chosen[facet].length || chosen[facet].includes(mug[facet]));
+
+  function render() {
+    const data = new FormData(form); // in a real shop, copy this into the page address too
+    const chosen = { size: data.getAll('size'), glaze: data.getAll('glaze') };
+    const found = mugs.filter((mug) => matches(mug, chosen));
+    document.querySelector('.shop [role="status"]').textContent = `${found.length} ${found.length === 1 ? 'mug' : 'mugs'}`;
+    document.querySelector('.mugs').innerHTML = found.map((mug) => `<li>${mug.name}<small>${mug.size}, ${mug.glaze.toLowerCase()}</small></li>`).join('');
+
+    form.querySelectorAll('input').forEach((input) => {
+      const count = mugs.filter((mug) => matches(mug, { ...chosen, [input.name]: [input.value] })).length;
+      input.parentElement.querySelector('small').textContent = count;
+      input.disabled = count === 0 && !input.checked;
+    });
+    const picked = Object.values(chosen).flat();
+    chips.innerHTML = picked.map((value) => `<button class="chip" type="button" value="${value}" aria-label="Remove ${value}">${value} &times;</button>`).join('')
+      + (picked.length ? '<button type="button" value="">Clear all</button>' : '');
+  }
+  form.addEventListener('change', render);
+  form.addEventListener('submit', (event) => event.preventDefault());
+  chips.addEventListener('click', ({ target }) => {
+    if (target.type !== 'button') return;
+    form.querySelectorAll(':checked').forEach((input) => { if (!target.value || input.value === target.value) input.checked = false; });
+    render();
+    chips.querySelector('button')?.focus();
+  });
+  render();
+</script>

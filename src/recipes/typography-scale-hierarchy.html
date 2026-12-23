@@ -1,0 +1,48 @@
+<!-- Typography Scale, Measure & Pairing: three numbers do the work: line length, line height and letter spacing; tick the box on a wide screen to feel what goes wrong without them. -->
+<style>
+  .article {
+    --measure: 62ch;     /* 60 to 72 characters per line */
+    --leading: 1.6;      /* body text: 1.55 to 1.65 */
+    --tracking: -0.025em; /* large headings only */
+    --display: "Space Grotesk", system-ui, sans-serif; /* falls back when not installed */
+    --mono: ui-monospace, "SF Mono", Consolas, monospace;
+    color: #101010;
+    font: 16px/var(--leading) Inter, system-ui, sans-serif;
+  }
+  .article h2 {
+    margin: 0 0 12px;
+    font: 700 clamp(28px, 5vw, 38px)/1.12 var(--display);
+    letter-spacing: var(--tracking);
+    text-wrap: balance;
+  }
+  .article p { max-width: var(--measure); margin: 0 0 16px; text-wrap: pretty; }
+
+  .splits { border-collapse: collapse; }
+  .splits caption { padding-bottom: 4px; text-align: left; font-weight: 600; }
+  .splits th { padding: 4px 32px 4px 0; text-align: left; font-weight: 400; color: #575750; }
+  .splits td {
+    text-align: right;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums; /* equal-width digits line up in columns */
+  }
+  .splits tr + tr > * { border-top: 1px solid #A5A59D; }
+
+  /* The version to avoid: long, cramped lines and loose heading letters. */
+  .article:has(#avoid:checked) { --measure: 95ch; --leading: 1.25; --tracking: 0; }
+
+  .switch { display: flex; align-items: center; gap: 10px; min-height: 40px; margin-top: 12px; }
+  .switch input { width: 20px; height: 20px; margin: 0; accent-color: #101010; }
+  .switch input:focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+</style>
+
+<article class="article">
+  <h2>Why runners slow down before they stop</h2>
+  <p>A long race is lost in the middle. The first hour feels easy, so most people spend energy they will want back later. By the time the legs complain, the mistake is already forty minutes old, and no amount of effort will buy those minutes again.</p>
+  <table class="splits">
+    <caption>Pace by stage</caption>
+    <tr><th scope="row">First 10 km</th><td>51:08</td></tr>
+    <tr><th scope="row">Second 10 km</th><td>54:41</td></tr>
+    <tr><th scope="row">Third 10 km</th><td>1:02:17</td></tr>
+  </table>
+  <label class="switch"><input type="checkbox" id="avoid"> Show the version to avoid</label>
+</article>

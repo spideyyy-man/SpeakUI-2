@@ -1,0 +1,96 @@
+<!-- Pull to Refresh: at the top of the list, drag down with a finger or mouse; the list moves half as far and refreshes past THRESHOLD. -->
+<style>
+  .feed { max-width: 380px; overflow: hidden; border: 1px solid #a5a59d; border-radius: 16px; background: #f7f7f2; color: #101010; font-family: system-ui, sans-serif; }
+  .feed-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid #a5a59d; }
+  .feed h2 { margin: 0; font-size: 1.125rem; }
+  .feed-top small { color: #575750; font-size: 0.875rem; }
+  .feed button { min-height: 44px; padding: 0 14px; border: 1px solid #101010; border-radius: 8px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+  .feed :focus-visible { outline: 3px solid #101010; outline-offset: -3px; }
+
+  .feed-area { position: relative; background: #e8e8e2; }
+  .feed-hint { position: absolute; inset: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 10px; height: 72px; margin: 0; }
+  .feed-hint svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; transition: transform 150ms; }
+  .feed-area.ready svg { transform: rotate(180deg); }
+  .feed-area.loading svg { animation: feed-spin 800ms linear infinite; }
+  @keyframes feed-spin { to { transform: rotate(360deg); } }
+
+  .feed ul {
+    position: relative;
+    height: 270px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    /* Stops the browser's own page refresh from starting too. */
+    overscroll-behavior-y: contain;
+    background: #f7f7f2;
+    list-style: none;
+    transform: translateY(var(--pull, 0));
+    transition: transform 200ms ease-out;
+    user-select: none;
+  }
+  .feed-area.pulling ul { transition: none; }
+  .feed li { padding: 16px; border-bottom: 1px solid #d5d5cd; }
+  @media (prefers-reduced-motion: reduce) {
+    .feed ul, .feed-hint svg { transition: none; }
+    .feed-area.loading svg { animation: none; }
+  }
+</style>
+
+<section class="feed">
+  <div class="feed-top"><div><h2>Surf report</h2><small role="status">Updated 06:10</small></div><button type="button">Refresh</button></div>
+  <div class="feed-area">
+    <p class="feed-hint" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 3v14M4 11l6 6 6-6" /></svg><span></span></p>
+    <ul tabindex="0" aria-label="Beaches"><li>Fistral: 1.2 m, clean</li><li>Croyde: 0.9 m, light wind</li><li>Saunton: 0.8 m, gentle</li><li>Polzeath: 1.0 m, busy</li><li>Woolacombe: 0.9 m, clean</li><li>Bude: 1.4 m, choppy</li></ul>
+  </div>
+</section>
+
+<script>
+  const THRESHOLD = 80;
+  const RESISTANCE = 0.5;
+  const area = document.querySelector('.feed-area');
+  const list = area.querySelector('ul');
+  let startY = null;
+  let distance = 0;
+
+  function setPull(px, hint) {
+    area.style.setProperty('--pull', `${px}px`);
+    area.querySelector('span').textContent = hint;
+  }
+  function refresh() {
+    area.classList.add('loading');
+    setPull(72, 'Refreshing');
+    setTimeout(() => { // Your request goes here.
+      area.classList.remove('loading');
+      setPull(0, '');
+      const time = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      document.querySelector('.feed small').textContent = `Updated ${time}`;
+    }, 1000);
+  }
+  function start(y) {
+    if (list.scrollTop <= 0 && !area.matches('.loading')) { startY = y; distance = 0; }
+  }
+  function move(y, event) {
+    if (startY === null) return;
+    distance = y - startY;
+    if (distance <= 0) return setPull(0, '');
+    event.preventDefault();
+    area.classList.add('pulling');
+    area.classList.toggle('ready', distance >= THRESHOLD);
+    setPull(Math.min(distance * RESISTANCE, 72), distance >= THRESHOLD ? 'Let go to refresh' : 'Pull to refresh');
+  }
+  function end() {
+    if (startY === null) return;
+    startY = null;
+    area.classList.remove('pulling', 'ready');
+    if (distance >= THRESHOLD) refresh(); else setPull(0, '');
+  }
+
+  list.addEventListener('touchstart', (e) => start(e.touches[0].clientY), { passive: true });
+  list.addEventListener('touchmove', (e) => move(e.touches[0].clientY, e), { passive: false });
+  list.addEventListener('touchend', end);
+  list.addEventListener('touchcancel', () => { distance = 0; end(); });
+  list.addEventListener('mousedown', (e) => start(e.clientY));
+  addEventListener('mousemove', (e) => move(e.clientY, e));
+  addEventListener('mouseup', end);
+  document.querySelector('.feed button').addEventListener('click', () => { if (!area.matches('.loading')) refresh(); });
+</script>

@@ -1,0 +1,83 @@
+<!-- Contrast, Legibility & WCAG AA: move the slider and watch the ratio; normal text needs at least 4.5:1, and the result uses words and a shape, not only colour. -->
+<style>
+  .contrast {
+    --surface: #f7f7f2;
+    --text: #575750;
+    max-width: 480px;
+    padding: 24px;
+    border: 1px solid #a5a59d;
+    border-radius: 12px;
+    background: var(--surface);
+    color: #101010;
+    font-family: system-ui, sans-serif;
+  }
+  .contrast h2 { margin: 0 0 8px; font-size: 1.25rem; }
+  .contrast-sample { margin: 0 0 24px; color: var(--text); line-height: 1.5; }
+  .contrast label { display: block; font-weight: 600; }
+  .contrast input { width: 100%; height: 24px; margin: 8px 0 16px; accent-color: #101010; }
+  .contrast input:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+
+  .contrast-result { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0; }
+  .contrast-ratio { font-size: 1.75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .contrast-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid #101010;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .contrast-badge.pass { background: #101010; color: #f7f7f2; }
+  .contrast-badge svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.5; }
+</style>
+
+<section class="contrast">
+  <h2>Collect your parcel</h2>
+  <p class="contrast-sample">Bring photo ID and the code from your email. The desk is open until 8 pm.</p>
+
+  <label for="lightness">Text lightness</label>
+  <input type="range" id="lightness" min="0" max="85" value="34">
+
+  <p class="contrast-result" role="status">
+    <span class="contrast-ratio"></span>
+    <span class="contrast-badge">
+      <svg viewBox="0 0 14 14" aria-hidden="true"><path /></svg>
+      <span></span>
+    </span>
+  </p>
+</section>
+
+<script>
+  const card = document.querySelector('.contrast');
+  const slider = document.querySelector('#lightness');
+  const badge = card.querySelector('.contrast-badge');
+  const surface = [247, 247, 242];
+
+  // The WCAG formula: turn each channel into linear light, then weight it for the eye.
+  function luminance(rgb) {
+    const [r, g, b] = rgb.map((value) => {
+      const c = value / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+  function contrast(a, b) {
+    const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (light + 0.05) / (dark + 0.05);
+  }
+
+  function update() {
+    const grey = Math.round(slider.value * 2.55);
+    const ratio = contrast([grey, grey, grey], surface);
+    const passes = ratio >= 4.5;
+    card.style.setProperty('--text', `rgb(${grey} ${grey} ${grey})`);
+    // Round down, so 4.49 is never shown as a pass.
+    card.querySelector('.contrast-ratio').textContent = `${(Math.floor(ratio * 10) / 10).toFixed(1)}:1`;
+    badge.classList.toggle('pass', passes);
+    badge.querySelector('path').setAttribute('d', passes ? 'M2 7l4 4 6-8' : 'M3 3l8 8M11 3l-8 8');
+    badge.querySelector('span').textContent = passes ? 'Passes AA' : 'Too faint for body text';
+  }
+  slider.addEventListener('input', update);
+  update();
+</script>

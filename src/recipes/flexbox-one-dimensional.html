@@ -1,0 +1,69 @@
+<!-- Flexbox Layout & Axis Distribution: change the main-axis setting and watch the spare space move; the tags below wrap instead of overflowing. -->
+<style>
+  .flex-demo { max-width: 720px; color: #101010; font-family: system-ui, sans-serif; }
+
+  .toolbar {
+    display: flex;
+    justify-content: space-between; /* main axis: where the spare space goes */
+    align-items: center;            /* cross axis: how items line up */
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px; border: 1px solid #101010; border-radius: 12px; background: #F7F7F2;
+  }
+  .doc { font-weight: 700; font-size: 1.25rem; }
+  .actions { display: flex; gap: 8px; }
+  .actions button {
+    min-height: 40px; padding: 0 14px; border: 1px solid #101010; border-radius: 8px;
+    background: none; color: inherit; font: inherit; cursor: pointer;
+  }
+  .actions .primary { background: #F5E642; font-weight: 600; }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 24px; padding: 0; list-style: none; }
+  .tags li { padding: 4px 12px; border-radius: 999px; background: #E8E8E2; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+  .controls label { display: grid; gap: 4px; flex: 1 1 200px; color: #575750; font-size: 0.875rem; }
+  .controls select {
+    height: 40px; padding: 0 8px; border: 1px solid #575750; border-radius: 8px;
+    background: #FFFFFF; color: #101010; font: 1rem ui-monospace, monospace;
+  }
+  .flex-demo :focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+</style>
+
+<div class="flex-demo">
+  <div class="toolbar">
+    <span class="doc">Spring report</span>
+    <span>Saved</span>
+    <div class="actions">
+      <button type="button">Preview</button>
+      <button class="primary" type="button">Share</button>
+    </div>
+  </div>
+
+  <ul class="tags" aria-label="Topics">
+    <li>Research</li><li>Customer interviews</li><li>Q2</li><li>Pricing</li>
+    <li>Northern region</li><li>Draft</li><li>Needs review</li>
+  </ul>
+
+  <div class="controls">
+    <label>justify-content (main axis)
+      <select data-property="justifyContent">
+        <option>space-between</option><option>flex-start</option><option>center</option>
+        <option>flex-end</option><option>space-evenly</option>
+      </select>
+    </label>
+    <label>align-items (cross axis)
+      <select data-property="alignItems">
+        <option>center</option><option>flex-start</option><option>flex-end</option>
+        <option>baseline</option><option>stretch</option>
+      </select>
+    </label>
+  </div>
+</div>
+
+<script>
+  const toolbar = document.querySelector('.toolbar');
+  document.querySelector('.controls').addEventListener('change', ({ target }) => {
+    toolbar.style[target.dataset.property] = target.value;
+  });
+</script>

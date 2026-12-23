@@ -1,0 +1,80 @@
+<!-- Waveform Player: the bars are both the drawing and the seek bar; a real range input lies over them, so tapping and arrow keys both jump. -->
+<style>
+  .voice {
+    --bar-height: 48px;
+    display: flex; align-items: center; gap: 12px; max-width: 440px; padding: 12px 14px; box-sizing: border-box;
+    border: 1px solid #A5A59D; border-radius: 16px; background: #F7F7F2; color: #101010; font-family: system-ui, sans-serif;
+  }
+  .voice button { flex: none; border: 1px solid #101010; color: inherit; cursor: pointer; }
+  .play { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; background: #F5E642; }
+  .play svg { width: 22px; height: 22px; fill: currentColor; }
+  .voice .speed { min-width: 48px; min-height: 32px; padding: 0 6px; border-radius: 8px; background: none; font: 600 0.875rem system-ui, sans-serif; }
+  .voice :focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+
+  .track { flex: 1; min-width: 0; }
+  .wave { position: relative; display: flex; align-items: center; gap: 2px; height: var(--bar-height); }
+  .wave span { flex: 1; height: calc(var(--level) * 100%); border-radius: 2px; background: #A5A59D; }
+  .wave span.is-played { background: #101010; }
+  .wave input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .wave:has(input:focus-visible) { outline: 2px solid #101010; outline-offset: 3px; border-radius: 4px; }
+  .time { color: #575750; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+</style>
+
+<section class="voice" aria-label="Voice message from Elif">
+  <button class="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button>
+  <div class="track">
+    <div class="wave"><input type="range" min="0" step="0.1" value="0" aria-label="Position in the recording"></div>
+    <span class="time"></span>
+  </div>
+  <button class="speed" type="button" aria-label="Playback speed 1×">1×</button>
+</section>
+
+<script>
+  // Loudness from 0 to 1, one value per bar. Work this out once, when the file is uploaded.
+  const levels = [.2, .5, .8, .6, .3, .7, 1, .8, .5, .3, .2, .4, .7, .9, .6, .4, .6, .9, .7, .4, .2, .3, .6, .8, 1, .7, .5, .6, .3, .15];
+  const duration = 9;
+
+  // A soft hum that follows those bars, made here so the example needs no file. Use new Audio('message.mp3').
+  function makeSound(rate = 8000) {
+    const bytes = new Uint8Array(44 + duration * rate);
+    const view = new DataView(bytes.buffer);
+    const text = (at, value) => [...value].forEach((letter, i) => { bytes[at + i] = letter.charCodeAt(0); });
+    text(0, 'RIFF'); view.setUint32(4, bytes.length - 8, true); text(8, 'WAVEfmt ');
+    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, rate, true);
+    view.setUint32(28, rate, true); view.setUint16(32, 1, true); view.setUint16(34, 8, true); text(36, 'data'); view.setUint32(40, duration * rate, true);
+    for (let i = 0; i < duration * rate; i++) {
+      const place = (i / (duration * rate)) * levels.length;
+      const swell = levels[Math.floor(place)] * Math.sin((place % 1) * Math.PI);
+      bytes[44 + i] = 128 + 40 * swell * Math.sin((i / rate) * 2 * Math.PI * 220);
+    }
+    return URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
+  }
+
+  const audio = new Audio(makeSound());
+  const [play, speed] = document.querySelectorAll('.voice button');
+  const seek = document.querySelector('.wave input');
+  const icons = { play: 'M7 4l13 8-13 8z', pause: 'M6 4h4v16H6zM14 4h4v16h-4z' };
+  const clock = (seconds) => `0:${String(Math.floor(seconds)).padStart(2, '0')}`;
+  seek.max = duration;
+  seek.insertAdjacentHTML('beforebegin', levels.map((level) => `<span style="--level: ${level}"></span>`).join(''));
+  const bars = document.querySelectorAll('.wave span');
+
+  function draw() {
+    const played = audio.currentTime / duration;
+    bars.forEach((bar, i) => bar.classList.toggle('is-played', i < played * bars.length));
+    seek.value = audio.currentTime;
+    seek.setAttribute('aria-valuetext', `${clock(audio.currentTime)} of ${clock(duration)}`);
+    document.querySelector('.time').textContent = `${clock(audio.currentTime)} / ${clock(duration)}`;
+    play.setAttribute('aria-label', audio.paused ? 'Play' : 'Pause');
+    play.querySelector('path').setAttribute('d', audio.paused ? icons.play : icons.pause);
+  }
+  ['timeupdate', 'play', 'pause', 'ended', 'seeked'].forEach((name) => audio.addEventListener(name, draw));
+  play.addEventListener('click', () => (audio.paused ? audio.play().catch(draw) : audio.pause()));
+  seek.addEventListener('input', () => { audio.currentTime = seek.value; });
+  speed.addEventListener('click', () => {
+    audio.playbackRate = { 1: 1.5, 1.5: 2, 2: 1 }[audio.playbackRate];
+    speed.textContent = `${audio.playbackRate}×`;
+    speed.setAttribute('aria-label', `Playback speed ${audio.playbackRate}×`);
+  });
+  draw();
+</script>

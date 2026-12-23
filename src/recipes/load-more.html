@@ -1,0 +1,79 @@
+<!-- Load More Button: each press adds one batch, the count shows how far you are and the footer stays reachable; change BATCH. -->
+<style>
+  .shop { color: #101010; font-family: system-ui, sans-serif; }
+  .shop h2 { margin: 0 0 16px; }
+  .shop ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .shop li { min-width: 0; }
+  .shop-swatch { height: 90px; margin-bottom: 8px; border-radius: 10px; background: var(--glaze); }
+  .shop li span { color: #575750; }
+
+  .shop-more { display: grid; justify-items: center; gap: 10px; margin: 24px 0; }
+  .shop-more p { margin: 0; color: #575750; font-variant-numeric: tabular-nums; }
+  .shop-more p:focus { outline: none; }
+  .shop-more progress { width: 180px; height: 6px; accent-color: #101010; }
+  .shop-more button {
+    min-height: 48px;
+    padding: 0 28px;
+    border: 1px solid #101010;
+    border-radius: 10px;
+    background: #f5e642;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .shop-more button:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+  .shop footer { padding: 16px 0; border-top: 1px solid #a5a59d; color: #575750; }
+</style>
+
+<section class="shop">
+  <h2>Bowls and mugs</h2>
+  <ul></ul>
+  <div class="shop-more">
+    <p role="status" tabindex="-1"></p>
+    <progress aria-label="Pieces shown" value="0"></progress>
+    <button type="button">Show more</button>
+  </div>
+  <footer>Delivery is free over £40. Returns within 30 days.</footer>
+</section>
+
+<script>
+  const BATCH = 6;
+  const shapes = ['Mug', 'Soup bowl', 'Espresso cup', 'Serving bowl', 'Beaker'];
+  const glazes = [['oat', '#e3d8c4'], ['moss', '#8a9679'], ['slate', '#7d8588'], ['clay', '#c49a7c']];
+  const products = Array.from({ length: 20 }, (_, i) => {
+    const [glaze, colour] = glazes[i % glazes.length];
+    return { name: `${shapes[i % shapes.length]}, ${glaze}`, colour, price: 12 + (i % 5) * 4 };
+  });
+
+  const list = document.querySelector('.shop ul');
+  const count = document.querySelector('.shop-more p');
+  const bar = document.querySelector('.shop-more progress');
+  const button = document.querySelector('.shop-more button');
+
+  function showMore() {
+    products.slice(list.children.length, list.children.length + BATCH).forEach(({ name, colour, price }) => {
+      const item = document.createElement('li');
+      item.innerHTML = `<div class="shop-swatch" style="--glaze: ${colour}"></div>${name}<br><span>£${price}</span>`;
+      list.append(item);
+    });
+    const shown = list.children.length;
+    count.textContent = `Showing ${shown} of ${products.length}`;
+    bar.max = products.length;
+    bar.value = shown;
+    // In a real page, also save "shown" with history.replaceState so Back can restore it.
+    if (shown === products.length) {
+      if (document.activeElement === button) count.focus(); // Do not leave the keyboard nowhere.
+      button.hidden = true;
+    }
+  }
+  button.addEventListener('click', showMore);
+  showMore();
+</script>

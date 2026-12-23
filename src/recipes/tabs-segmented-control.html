@@ -1,0 +1,80 @@
+<!-- Tabs & Segmented Controls: tabs switch whole sections with the arrow keys, while the small Monthly / Yearly control switches one mode inside a section. -->
+<style>
+  .plan {
+    --accent: #F5E642;
+    max-width: 520px;
+    font-family: system-ui, sans-serif;
+    color: #101010;
+  }
+  .tabs { display: flex; border-bottom: 1px solid #A5A59D; }
+  .tabs [role="tab"] {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+    background: none;
+    color: #575750;
+    font: inherit;
+  }
+  .tabs [aria-selected="true"] { border-color: #101010; color: #101010; font-weight: 700; }
+  .plan :focus-visible, .segment label:has(:focus-visible) { outline: 3px solid #101010; outline-offset: 2px; }
+  [role="tabpanel"] { padding: 20px 0; line-height: 1.5; }
+  .segment {
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    margin: 0;
+    padding: 4px;
+    border: 0;
+    border-radius: 12px;
+    background: #E8E8E2;
+  }
+  .segment label { padding: 9px 16px; border-radius: 9px; text-align: center; cursor: pointer; }
+  .segment label:has(:checked) { background: var(--accent); font-weight: 600; box-shadow: 0 1px 3px rgb(16 16 16 / .25); }
+  .segment input { position: absolute; opacity: 0; }
+  .price { display: block; margin-top: 16px; font-size: 32px; font-weight: 700; }
+</style>
+
+<section class="plan">
+  <div class="tabs" role="tablist" aria-label="Studio plan">
+    <button role="tab" id="tab-price" aria-controls="panel-price" aria-selected="true">Price</button>
+    <button role="tab" id="tab-features" aria-controls="panel-features" aria-selected="false" tabindex="-1">Features</button>
+    <button role="tab" id="tab-support" aria-controls="panel-support" aria-selected="false" tabindex="-1">Support</button>
+  </div>
+  <div role="tabpanel" id="panel-price" aria-labelledby="tab-price" tabindex="0">
+    <fieldset class="segment" aria-label="Billing period">
+      <label><input type="radio" name="billing" value="$12 a month" checked>Monthly</label>
+      <label><input type="radio" name="billing" value="$115 a year">Yearly</label>
+    </fieldset>
+    <output class="price">$12 a month</output>
+  </div>
+  <div role="tabpanel" id="panel-features" aria-labelledby="tab-features" tabindex="0" hidden>Unlimited projects, shared libraries and 30 days of version history.</div>
+  <div role="tabpanel" id="panel-support" aria-labelledby="tab-support" tabindex="0" hidden>Replies by email within one working day, from the people who build it.</div>
+</section>
+
+<script>
+  const tabs = [...document.querySelectorAll('.tabs [role="tab"]')];
+
+  function select(tab) {
+    for (const each of tabs) {
+      const on = each === tab;
+      each.setAttribute('aria-selected', on);
+      each.tabIndex = on ? 0 : -1;
+      document.getElementById(each.getAttribute('aria-controls')).hidden = !on;
+    }
+    tab.focus();
+  }
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', (event) => {
+      const next = { ArrowRight: i + 1, ArrowLeft: i - 1 + tabs.length, Home: 0, End: tabs.length - 1 }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      select(tabs[next % tabs.length]);
+    });
+  });
+  document.querySelector('.segment').addEventListener('change', (event) => {
+    document.querySelector('.price').textContent = event.target.value;
+  });
+</script>

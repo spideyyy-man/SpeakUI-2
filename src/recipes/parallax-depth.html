@@ -1,0 +1,53 @@
+<!-- Parallax Depth Layers: scroll inside the frame; far layers lag behind by their --depth, while the text you read scrolls normally. -->
+<style>
+  .story {
+    height: 380px; overflow-y: auto; border: 1px solid #A5A59D; border-radius: 12px;
+    background: #F7F7F2; color: #101010; font-family: system-ui, sans-serif;
+  }
+  .story:focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+  .scene { position: relative; height: 260px; overflow: hidden; background: #E8E8E2; }
+
+  /* 0 moves with the page, 0.25 lags a quarter behind. Keep it subtle. */
+  .layer {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    transform: translateY(calc(var(--scroll, 0) * var(--depth) * 1px));
+  }
+  .far  { --depth: 0.25; fill: #F5E642; }
+  .mid  { --depth: 0.12; fill: #A5A59D; }
+  .near { --depth: 0; fill: #101010; }
+
+  .copy { max-width: 56ch; padding: 24px; line-height: 1.6; }
+  .copy h2 { margin: 0 0 8px; }
+  .copy p { margin: 0 0 16px; color: #333333; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .layer { transform: none; }
+  }
+</style>
+
+<article class="story" tabindex="0" aria-labelledby="walk-title">
+  <div class="scene" role="img" aria-label="A yellow sun behind grey hills and a dark pine ridge">
+    <svg class="layer far" viewBox="0 0 800 260" preserveAspectRatio="xMidYMax slice"><circle cx="400" cy="92" r="58"/></svg>
+    <svg class="layer mid" viewBox="0 0 800 260" preserveAspectRatio="xMidYMax slice">
+      <path d="M0 170 Q120 90 240 150 T480 130 T800 150 V260 H0Z"/>
+    </svg>
+    <svg class="layer near" viewBox="0 0 800 260" preserveAspectRatio="xMidYMax slice">
+      <path d="M0 225l40-8 18-40 18 38 44-6 22-52 22 50 60 2 20-44 20 46 90 6 24-56 24 54 70-4 18-40 18 42 70-2 22-50 22 48 100 4v47H0Z"/>
+    </svg>
+  </div>
+  <div class="copy">
+    <h2 id="walk-title">The ridge walk at Hollin Edge</h2>
+    <p>Start from the old quarry gate before eight and you will have the first hour to yourself. The path climbs gently through pines, then opens onto the ridge.</p>
+    <p>Carry a layer even in summer. The wind crosses the top without warning, and the only shelter is a stone wall near the halfway cairn.</p>
+    <p>The descent follows the stream back to the village, where the bakery sells out of cheese scones by noon.</p>
+  </div>
+</article>
+
+<script>
+  const story = document.querySelector('.story');
+
+  // One number drives every layer; CSS multiplies it by each layer's depth.
+  story.addEventListener('scroll', () => {
+    story.style.setProperty('--scroll', story.scrollTop);
+  }, { passive: true });
+</script>

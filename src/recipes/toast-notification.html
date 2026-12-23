@@ -1,0 +1,87 @@
+<!-- Toast & Inline Status Feedback: archiving happens at once and the toast offers Undo; change UNDO_TIME to give people longer. -->
+<style>
+  .inbox { min-height: 340px; max-width: 520px; color: #101010; font-family: system-ui, sans-serif; }
+  .inbox h2 { margin: 0 0 12px; }
+  .inbox ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid #a5a59d; }
+  .inbox li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid #a5a59d;
+  }
+  .inbox li[hidden] { display: none; }
+  .inbox button {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #101010;
+    border-radius: 8px;
+    background: #fff;
+    color: #101010;
+    font: inherit;
+    cursor: pointer;
+  }
+  .inbox button:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+
+  .toasts { position: fixed; right: 16px; bottom: 16px; left: 16px; display: grid; justify-items: end; gap: 8px; pointer-events: none; }
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 8px 8px 16px;
+    border-radius: 10px;
+    background: #101010;
+    color: #f7f7f2;
+    pointer-events: auto;
+    animation: toast-in 180ms ease-out;
+  }
+  .toast button { border: 0; background: #f5e642; font-weight: 600; }
+  .toast button:focus-visible { outline-color: #f7f7f2; }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+  @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+</style>
+
+<section class="inbox">
+  <h2 tabindex="-1">Messages</h2>
+  <ul>
+    <li><span>Invoice from Bright Print</span><button type="button" aria-label="Archive Invoice from Bright Print">Archive</button></li>
+    <li><span>Notes from Monday’s review</span><button type="button" aria-label="Archive Notes from Monday’s review">Archive</button></li>
+    <li><span>New booking for 12 June</span><button type="button" aria-label="Archive New booking for 12 June">Archive</button></li>
+  </ul>
+  <!-- The live region is in the page from the start, so screen readers announce what is added to it. -->
+  <div class="toasts" role="status" aria-live="polite"></div>
+</section>
+
+<script>
+  const UNDO_TIME = 6000;
+  const list = document.querySelector('.inbox ul');
+  const toasts = document.querySelector('.toasts');
+
+  function showToast(message, onUndo) {
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.innerHTML = '<span></span><button type="button">Undo</button>';
+    toast.firstChild.textContent = message;
+    let timer;
+    const start = () => { clearTimeout(timer); timer = setTimeout(() => toast.remove(), UNDO_TIME); };
+    const pause = () => clearTimeout(timer);
+    // Nobody should lose the button while they are reaching for it.
+    toast.addEventListener('pointerenter', pause);
+    toast.addEventListener('pointerleave', start);
+    toast.addEventListener('focusin', pause);
+    toast.addEventListener('focusout', start);
+    toast.lastChild.addEventListener('click', () => { pause(); onUndo(); toast.remove(); });
+    toasts.append(toast);
+    start();
+  }
+
+  list.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const row = button.closest('li');
+    row.hidden = true;
+    (list.querySelector('li:not([hidden]) button') || document.querySelector('.inbox h2')).focus();
+    showToast('Message archived', () => { row.hidden = false; button.focus(); });
+  });
+</script>

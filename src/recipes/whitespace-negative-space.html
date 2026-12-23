@@ -1,0 +1,66 @@
+<!-- Whitespace & Negative Space: both cards hold the same words; the second swaps boxes for a small gap inside groups and a large gap between them. -->
+<style>
+  .compare-space {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    align-items: start;
+    gap: 24px;
+    color: #101010;
+    font-family: system-ui, sans-serif;
+  }
+  .compare-space h2, .compare-space h3, .compare-space p { margin: 0; }
+  .compare-space h2 { font-size: 1.375rem; }
+  .compare-space h3 { font-size: 1rem; }
+
+  /* Cramped: every gap is the same, so borders have to do the grouping. */
+  .cramped { padding: 8px; border: 1px solid #77776f; background: #fff; line-height: 1.2; }
+  .cramped > * { margin-bottom: 6px; padding: 6px; border: 1px solid #a5a59d; }
+  .cramped .inner { padding: 4px; border: 1px solid #a5a59d; }
+
+  /* Spacious: distance alone shows what belongs together. */
+  .spacious {
+    --inside: 8px;
+    --between: 40px;
+    display: grid;
+    gap: var(--between);
+    padding: 32px;
+    border-radius: 12px;
+    background: #f7f7f2;
+    line-height: 1.55;
+  }
+  .spacious .group { display: grid; gap: var(--inside); }
+  .spacious p { max-width: 38ch; color: #575750; }
+  .spacious h2 { line-height: 1.2; }
+</style>
+
+<div class="compare-space">
+  <article class="cramped">
+    <div>
+      <h2>Weekend pottery</h2>
+      <p class="inner">Two mornings at the wheel, for complete beginners.</p>
+    </div>
+    <div>
+      <h3>What you make</h3>
+      <p class="inner">A mug and a small bowl, glazed and fired for you.</p>
+    </div>
+    <div>
+      <h3>What it costs</h3>
+      <p class="inner">£85, with clay, tools and coffee included.</p>
+    </div>
+  </article>
+
+  <article class="spacious">
+    <div class="group">
+      <h2>Weekend pottery</h2>
+      <p>Two mornings at the wheel, for complete beginners.</p>
+    </div>
+    <div class="group">
+      <h3>What you make</h3>
+      <p>A mug and a small bowl, glazed and fired for you.</p>
+    </div>
+    <div class="group">
+      <h3>What it costs</h3>
+      <p>£85, with clay, tools and coffee included.</p>
+    </div>
+  </article>
+</div>

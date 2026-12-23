@@ -1,0 +1,70 @@
+<!-- 3D Tilt Card: move the pointer over the card; it leans at most 8 degrees and the light follows, then it settles back when you leave. -->
+<style>
+  .tilt {
+    --max: 8;        /* degrees at the edge; past 10 the text gets hard to read */
+    --glare: 0.3;    /* strength of the light */
+    width: min(360px, 100%);
+    perspective: 700px;
+  }
+  .card {
+    /* The script sets these two, from -1 to 1. Zero is the middle. */
+    --x: 0;
+    --y: 0;
+    position: relative;
+    display: grid;
+    align-content: space-between;
+    aspect-ratio: 8 / 5;
+    padding: 24px;
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 1px solid #333333;
+    border-radius: 16px;
+    background: #101010;
+    color: #F7F7F2;
+    font: 15px/1.4 system-ui, sans-serif;
+    box-shadow: 0 16px 32px rgb(16 16 16 / 0.25);
+    transform: rotateX(calc(var(--y) * var(--max) * -1deg)) rotateY(calc(var(--x) * var(--max) * 1deg));
+    transition: transform 500ms ease-out;
+  }
+  .card.is-tilting { transition-duration: 80ms; } /* follow quickly, return slowly */
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at calc(50% + var(--x) * 50%) calc(50% + var(--y) * 50%), rgb(255 255 255 / var(--glare)), transparent 60%);
+    opacity: 0;
+    transition: opacity 300ms;
+    pointer-events: none;
+  }
+  .card.is-tilting::after { opacity: 1; }
+  .card h2 { margin: 0; font-size: 26px; line-height: 1.1; }
+  .card p { display: flex; justify-content: space-between; margin: 0; }
+  .card mark { justify-self: start; padding: 3px 10px; border-radius: 4px; background: #F5E642; color: #101010; font-weight: 600; }
+  @media (prefers-reduced-motion: reduce) { .card { transform: none; transition: none; } }
+</style>
+
+<div class="tilt">
+  <article class="card">
+    <mark>Founding member</mark>
+    <h2>Harbour Film Club</h2>
+    <p><span>Noor Haddad</span><span>No. 0027</span></p>
+  </article>
+</div>
+
+<script>
+  const tilt = document.querySelector('.tilt'); // stays flat, so it gives steady measurements
+  const card = tilt.querySelector('.card');
+
+  tilt.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'touch') return; // a finger is scrolling, not hovering
+    const box = tilt.getBoundingClientRect();
+    card.style.setProperty('--x', ((event.clientX - box.left) / box.width) * 2 - 1);
+    card.style.setProperty('--y', ((event.clientY - box.top) / box.height) * 2 - 1);
+    card.classList.add('is-tilting');
+  });
+  tilt.addEventListener('pointerleave', () => {
+    card.classList.remove('is-tilting');
+    card.style.setProperty('--x', 0);
+    card.style.setProperty('--y', 0);
+  });
+</script>

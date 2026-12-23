@@ -1,0 +1,58 @@
+<!-- Neumorphism: raised and pressed are the same two shadows, outside or inset; because that is hard to see, a word and a yellow dot carry the state too. -->
+<style>
+  .remote {
+    /* One surface colour and one light, from the top left, for everything. */
+    --surface: #E8E8E2;
+    --light: #FFFFFF;
+    --shade: #BDBDB4;
+    --depth: 7px;
+    --raised: calc(var(--depth) * -1) calc(var(--depth) * -1) calc(var(--depth) * 2) var(--light), var(--depth) var(--depth) calc(var(--depth) * 2) var(--shade);
+    --pressed: inset var(--depth) var(--depth) calc(var(--depth) * 2) var(--shade), inset calc(var(--depth) * -1) calc(var(--depth) * -1) calc(var(--depth) * 2) var(--light);
+    display: grid;
+    gap: 26px;
+    max-width: 440px;
+    padding: 28px;
+    border-radius: 28px;
+    background: var(--surface);
+    font-family: system-ui, sans-serif;
+    color: #101010;
+  }
+  .remote h2 { margin: 0; font-size: 20px; }
+  .remote .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .remote button {
+    display: grid;
+    gap: 4px;
+    padding: 18px;
+    border: 1px solid transparent; /* shows up in high contrast modes, where shadows vanish */
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: var(--raised);
+    color: inherit;
+    font: 600 16px system-ui, sans-serif;
+    text-align: left;
+    transition: box-shadow .15s;
+  }
+  .remote button::before { content: ""; width: 12px; height: 12px; margin-bottom: 10px; border: 2px solid #101010; border-radius: 50%; }
+  .remote button[aria-pressed="true"] { box-shadow: var(--pressed); }
+  .remote button[aria-pressed="true"]::before { background: #F5E642; }
+  .remote button::after { content: "Off"; color: #4A4A44; font-weight: 400; }
+  .remote button[aria-pressed="true"]::after { content: "On"; }
+  .remote button:focus-visible { outline: 3px solid #101010; outline-offset: 3px; }
+</style>
+
+<section class="remote">
+  <h2>Living room</h2>
+  <div class="grid">
+    <button type="button" aria-pressed="true">Floor lamp</button>
+    <button type="button" aria-pressed="false">Ceiling</button>
+    <button type="button" aria-pressed="false">Fan</button>
+    <button type="button" aria-pressed="true">Heating</button>
+  </div>
+</section>
+
+<script>
+  document.querySelector('.remote').addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (button) button.setAttribute('aria-pressed', button.getAttribute('aria-pressed') !== 'true');
+  });
+</script>

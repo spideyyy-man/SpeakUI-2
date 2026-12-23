@@ -1,0 +1,84 @@
+<!-- Navigation Bar: scroll the page and the bar stays put; aria-current marks where you are, and the links fold into a menu when space runs out. -->
+<style>
+  .site {
+    --bar-height: 56px;
+    height: 360px; overflow-y: auto; container-type: inline-size;
+    background: #F7F7F2; color: #101010; border: 1px solid #A5A59D; border-radius: 12px;
+    font-family: system-ui, sans-serif;
+  }
+  .nav {
+    position: sticky; top: 0;
+    display: flex; align-items: center; gap: 0 16px;
+    padding: 0 16px; background: #F7F7F2; border-bottom: 1px solid #A5A59D;
+  }
+  .brand { margin-right: auto; font-weight: 700; line-height: var(--bar-height); }
+  .links { display: flex; }
+  .links a { padding: 0 12px; line-height: var(--bar-height); color: #575750; text-decoration: none; }
+  .links a:hover { color: #101010; }
+  .links a[aria-current="page"] { color: #101010; font-weight: 600; box-shadow: inset 0 -3px #101010; }
+  .cta, .menu-button {
+    min-height: 36px; padding: 0 14px; border: 1px solid #101010; border-radius: 8px;
+    background: #F5E642; color: #101010; font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .menu-button { display: none; background: none; }
+  .site :focus-visible { outline: 2px solid #101010; outline-offset: -4px; }
+  .page { max-width: 56ch; padding: 32px 16px; line-height: 1.6; }
+  .page h2 { margin: 0 0 8px; }
+  .page p { margin: 0 0 24px; color: #333333; }
+
+  /* The bar responds to its own width, not the window's. */
+  @container (max-width: 620px) {
+    .nav { flex-wrap: wrap; }
+    .menu-button { display: block; }
+    .links { display: none; order: 1; width: 100%; flex-direction: column; padding-bottom: 8px; }
+    .menu-button[aria-expanded="true"] + .links { display: flex; }
+    .links a { line-height: 44px; }
+    .links a[aria-current="page"] { box-shadow: inset 3px 0 #101010; }
+  }
+</style>
+
+<div class="site" tabindex="0" role="region" aria-label="Example page">
+  <header class="nav">
+    <span class="brand">Fieldnote</span>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+    <nav class="links" id="links" aria-label="Main">
+      <a href="#product" aria-current="page">Product</a>
+      <a href="#templates">Templates</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#help">Help</a>
+    </nav>
+    <button class="cta" type="button">Start free</button>
+  </header>
+  <div class="page">
+    <h2 class="title">Product</h2>
+    <p>Fieldnote keeps interviews, photos and quotes from one research trip in a single place your whole team can search.</p>
+    <p>Record on your phone, tag moments as they happen, and arrive back at your desk with the notes already sorted.</p>
+    <p>Everything works offline. When you find a signal again, your notes sync in the background without asking.</p>
+    <p>Share one read-only link with a client, or invite colleagues to comment beside the original recording.</p>
+  </div>
+</div>
+
+<script>
+  const menuButton = document.querySelector('.menu-button');
+  const links = document.querySelector('.links');
+  const setMenu = (open) => menuButton.setAttribute('aria-expanded', open);
+
+  menuButton.addEventListener('click', () => setMenu(menuButton.getAttribute('aria-expanded') === 'false'));
+
+  document.querySelector('.nav').addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || menuButton.getAttribute('aria-expanded') === 'false') return;
+    setMenu(false);
+    menuButton.focus();
+  });
+
+  // In a real site the server or router sets aria-current; this demo stays on one page.
+  links.addEventListener('click', (event) => {
+    const link = event.target.closest('a');
+    if (!link) return;
+    event.preventDefault();
+    links.querySelector('[aria-current]').removeAttribute('aria-current');
+    link.setAttribute('aria-current', 'page');
+    document.querySelector('.title').textContent = link.textContent;
+    setMenu(false);
+  });
+</script>

@@ -1,0 +1,66 @@
+<!-- Onboarding Checklist: finish a step and it ticks itself, the next one lights up, and after the last one the card says so once and gets out of the way. -->
+<style>
+  .setup { max-width: 460px; padding: 20px; border: 1px solid #A5A59D; border-radius: 16px; background: #F7F7F2; font-family: system-ui, sans-serif; color: #101010; }
+  .setup header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .setup h2 { margin: 0; font-size: 20px; }
+  .setup .later { min-height: 32px; border: 0; background: none; color: #575750; font: inherit; text-decoration: underline; }
+  .setup .count { display: block; margin: 8px 0 6px; color: #575750; }
+  .setup progress { width: 100%; height: 10px; accent-color: #101010; }
+  .setup ol { margin: 14px 0 0; padding: 0; list-style: none; }
+  .setup li { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 12px; border-radius: 10px; }
+  .setup li::before { content: ""; display: grid; place-items: center; flex: none; width: 24px; height: 24px; box-sizing: border-box; border: 2px solid #575750; border-radius: 50%; font-size: 14px; }
+  .setup li span { flex: 1; }
+  .setup li button { min-height: 40px; padding: 0 14px; border: 1px solid #101010; border-radius: 8px; background: #fff; color: #101010; font: 600 15px system-ui, sans-serif; }
+  .setup .done::before { content: "✓"; border-color: #101010; background: #101010; color: #F7F7F2; }
+  .setup .done span { color: #575750; text-decoration: line-through; }
+  .setup .next { background: #F5E642; font-weight: 700; }
+  .setup :focus-visible, .after:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+  .after { font-family: system-ui, sans-serif; color: #101010; }
+</style>
+
+<section class="setup" aria-labelledby="setup-title">
+  <header><h2 id="setup-title">Open your shop</h2><button type="button" class="later">Not now</button></header>
+  <output class="count"></output>
+  <progress aria-labelledby="setup-title"></progress>
+  <ol></ol>
+</section>
+<p class="after" role="status" tabindex="-1"></p>
+
+<script>
+  const steps = [
+    { title: 'Name your shop', action: 'Name', done: true },
+    { title: 'Add a first product', action: 'Add', done: false },
+    { title: 'Choose how you get paid', action: 'Set up', done: false },
+    { title: 'Set delivery prices', action: 'Set', done: false },
+  ];
+  const setup = document.querySelector('.setup');
+  const after = document.querySelector('.after');
+
+  function close(message) {
+    setup.hidden = true;
+    after.textContent = message;
+    after.focus();
+  }
+  function draw() {
+    const done = steps.filter((step) => step.done).length;
+    const next = steps.findIndex((step) => !step.done);
+    if (next < 0) return close('Your shop is ready. Share the link with your first customer.');
+    setup.querySelector('.count').textContent = `${done} of ${steps.length} done`;
+    setup.querySelector('progress').max = steps.length;
+    setup.querySelector('progress').value = done;
+    setup.querySelector('ol').innerHTML = steps.map((step, i) => `
+      <li class="${step.done ? 'done' : i === next ? 'next' : ''}">
+        <span>${step.title}</span>
+        ${step.done ? '' : `<button type="button" value="${i}" aria-label="${step.action}: ${step.title}">${step.action}</button>`}
+      </li>`).join('');
+  }
+  setup.querySelector('ol').addEventListener('click', (event) => {
+    if (!event.target.value) return;
+    // In a product this opens the page where the step is done, and saving there sets done to true.
+    steps[event.target.value].done = true;
+    draw();
+    setup.querySelector('.next button')?.focus({ preventScroll: true });
+  });
+  setup.querySelector('.later').addEventListener('click', () => close('Setup is waiting for you in Settings.'));
+  draw();
+</script>

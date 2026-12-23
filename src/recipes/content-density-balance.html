@@ -1,0 +1,53 @@
+<!-- Content Density & Scannability: the same stock list in two densities; one attribute changes row height, text size and which details show. -->
+<style>
+  .stock {
+    --row: 60px;
+    --text: 1rem;
+    max-width: 720px; color: #101010; font-family: system-ui, sans-serif;
+  }
+  .stock[data-density="compact"] { --row: 38px; --text: 0.875rem; }
+
+  .stock-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
+  .stock h2 { margin: 0; font-size: 1.25rem; }
+  .density { display: flex; gap: 16px; margin: 0; padding: 0; border: 0; }
+  .density label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+  .density input { width: 18px; height: 18px; margin: 0; accent-color: #101010; }
+  .density input:focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+
+  .stock table { width: 100%; border-collapse: collapse; font-size: var(--text); }
+  .stock tr { height: var(--row); border-bottom: 1px solid #E8E8E2; }
+  .stock thead tr { height: 36px; border-color: #101010; }
+  .stock :is(th, td) { padding: 0 8px; text-align: left; font-weight: 400; }
+  .stock thead th { color: #575750; font-size: 0.875rem; }
+  .stock tbody th { font-weight: 600; }
+  .stock .number { text-align: right; font-variant-numeric: tabular-nums; } /* digits line up for scanning */
+  .stock small { display: block; color: #575750; font-size: 0.875rem; font-weight: 400; }
+  .stock[data-density="compact"] small { display: none; }
+  .stock tbody tr:hover { background: #E8E8E2; }
+  .low { padding: 2px 6px; border-radius: 4px; background: #F5E642; }
+</style>
+
+<section class="stock" data-density="comfortable">
+  <div class="stock-head">
+    <h2 id="stock-title">Stock</h2>
+    <fieldset class="density" aria-label="Row density">
+      <label><input type="radio" name="density" value="comfortable" checked> Comfortable</label>
+      <label><input type="radio" name="density" value="compact"> Compact</label>
+    </fieldset>
+  </div>
+  <table aria-labelledby="stock-title">
+    <thead><tr><th scope="col">Item</th><th scope="col" class="number">In stock</th><th scope="col" class="number">Price</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Linen apron<small>Shelf A2, reordered in March</small></th><td class="number">148</td><td class="number">€32.00</td></tr>
+      <tr><th scope="row">Oak spoon<small>Shelf B1, sold singly</small></th><td class="number"><span class="low">9 left</span></td><td class="number">€8.50</td></tr>
+      <tr><th scope="row">Clay teapot<small>Shelf C4, fragile</small></th><td class="number">61</td><td class="number">€54.00</td></tr>
+      <tr><th scope="row">Wool blanket<small>Shelf D3, winter range</small></th><td class="number">1,020</td><td class="number">€119.00</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<script>
+  document.querySelector('.density').addEventListener('change', (event) => {
+    document.querySelector('.stock').dataset.density = event.target.value;
+  });
+</script>

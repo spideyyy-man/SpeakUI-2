@@ -1,0 +1,61 @@
+<!-- Linear, Radial & Conic Gradients: three jobs for one yellow and one ink: light falling down a panel, a spotlight, and a meter. -->
+<style>
+  .gradients {
+    --ink: #101010;
+    --glow: 245 230 66;
+    --amount: 72%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    font-family: system-ui, sans-serif;
+  }
+  .panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 220px;
+    padding: 20px;
+    border-radius: 16px;
+    background-color: var(--ink);
+    color: #F7F7F2;
+  }
+  .panel h3 { margin: 0 0 6px; font-size: 19px; }
+  .panel p { margin: 0; color: #D6D6CE; font-size: 15px; line-height: 1.45; }
+
+  /* Linear: light from above, fading out before it reaches the text. */
+  .panel.linear { background-image: linear-gradient(180deg, rgb(var(--glow) / .22), transparent 70%); }
+
+  /* Radial: a soft lamp fixed to the top edge. */
+  .panel.radial { background-image: radial-gradient(120% 80% at 50% 0%, rgb(var(--glow) / .3), transparent 70%); }
+
+  /* Conic: hard stops at the same angle turn a sweep into a ring chart. */
+  .meter {
+    display: grid;
+    place-items: center;
+    width: 104px;
+    aspect-ratio: 1;
+    margin: 0 auto auto;
+    border-radius: 50%;
+    background:
+      radial-gradient(closest-side, var(--ink) 78%, transparent 79%),
+      conic-gradient(rgb(var(--glow)) var(--amount), #333 0);
+    font-size: 22px;
+    font-weight: 700;
+  }
+</style>
+
+<div class="gradients">
+  <article class="panel linear">
+    <h3>Night mode</h3>
+    <p>A linear ramp gives a flat panel a lit top edge.</p>
+  </article>
+  <article class="panel radial">
+    <h3>On stage</h3>
+    <p>A radial glow points at whatever sits under it.</p>
+  </article>
+  <article class="panel conic">
+    <div class="meter" role="img" aria-label="Storage 72 percent full">72%</div>
+    <h3>Storage</h3>
+    <p>A conic sweep draws the amount used.</p>
+  </article>
+</div>

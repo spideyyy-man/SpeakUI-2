@@ -1,0 +1,59 @@
+<!-- Before & After Slider: a real range input moves the line, so dragging, tapping and arrow keys all work; clip-path cuts the top picture at --split. -->
+<style>
+  .compare {
+    --split: 50%;
+    --grip: 44px;
+    position: relative; overflow: hidden; max-width: 680px; aspect-ratio: 16 / 9; margin: 0;
+    border-radius: 12px; color: #101010; font-family: system-ui, sans-serif;
+  }
+  .compare svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .after-view  { --wall: #F7F7F2; --floor: #C9A77C; --sofa: #F5E642; --lamp: #101010; --leaf: #4F6B50; --sky: #BFD6E0; }
+  .before-view { --wall: #A5A59D; --floor: #6E6A62; --sofa: #8B857A; --lamp: #575750; --leaf: #7D7D73; --sky: #C9C9C2;
+    clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+
+  .tag { position: absolute; top: 12px; padding: 4px 10px; border-radius: 6px; background: #101010; color: #F7F7F2; font-size: 0.875rem; }
+  .tag-before { left: 12px; }
+  .tag-after { right: 12px; }
+
+  .line { position: absolute; inset: 0 auto 0 var(--split); width: 3px; translate: -50%; background: #FFFFFF; pointer-events: none; }
+  .line span {
+    position: absolute; top: 50%; left: 50%; translate: -50% -50%; display: grid; place-items: center;
+    width: var(--grip); height: var(--grip); border: 2px solid #101010; border-radius: 50%; background: #FFFFFF; box-sizing: border-box;
+  }
+  .line svg { position: static; width: 24px; height: 24px; fill: none; stroke: #101010; stroke-width: 2; }
+
+  /* The invisible input is one grip wider than the picture, so its thumb centre meets both edges. */
+  .compare input {
+    position: absolute; inset: 0 auto 0 calc(var(--grip) / -2); width: calc(100% + var(--grip)); height: 100%; margin: 0;
+    appearance: none; opacity: 0; cursor: ew-resize; touch-action: pan-y;
+  }
+  .compare input::-webkit-slider-thumb { appearance: none; width: var(--grip); height: var(--grip); }
+  .compare input::-moz-range-thumb { width: var(--grip); height: var(--grip); border: 0; }
+  .compare input:focus-visible ~ .line span { outline: 3px solid #F5E642; outline-offset: 0; box-shadow: 0 0 0 6px #101010; }
+</style>
+
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <symbol id="room" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice">
+    <path fill="var(--wall)" d="M0 0h640v270H0z"/><path fill="var(--floor)" d="M0 270h640v90H0z"/>
+    <path fill="var(--sky)" stroke="var(--lamp)" stroke-width="6" d="M70 60h130v120H70zM135 60v120"/>
+    <rect x="230" y="190" width="250" height="60" rx="18" fill="var(--sofa)"/>
+    <path fill="var(--sofa)" d="M214 220h282v70H214z"/><path stroke="var(--lamp)" stroke-width="6" d="M240 290v18M470 290v18M540 300V130"/>
+    <path fill="var(--lamp)" d="M512 130l14-44h28l14 44z"/>
+    <path fill="var(--leaf)" d="M130 262q-46-32-34-70 30 12 34 52 4-46 36-58 8 44-36 76"/><path fill="var(--lamp)" d="M108 260h44l-8 46h-28z"/>
+  </symbol>
+</svg>
+
+<figure class="compare">
+  <svg class="after-view" role="img" aria-label="Living room after repainting: white wall, yellow sofa"><use href="#room"/></svg>
+  <svg class="before-view" role="img" aria-label="Living room before: grey wall, faded sofa"><use href="#room"/></svg>
+  <span class="tag tag-before">Before</span>
+  <span class="tag tag-after">After</span>
+  <input type="range" min="0" max="100" value="50" aria-label="How much of the before picture to show, in percent">
+  <span class="line"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></span></span>
+</figure>
+
+<script>
+  document.querySelector('.compare input').addEventListener('input', (event) => {
+    document.querySelector('.compare').style.setProperty('--split', event.target.value + '%');
+  });
+</script>

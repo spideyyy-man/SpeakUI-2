@@ -1,0 +1,105 @@
+<!-- Formatting Toolbar: select a few words and four buttons appear just above them; the filled button tells you which format those words already have. -->
+<style>
+  .writer {
+    --bar: #101010;
+    --active: #F5E642;
+    position: relative;
+    max-width: 560px;
+    padding-top: 48px; /* room for the toolbar above the first line */
+    color: #101010;
+    font: 17px/1.65 system-ui, sans-serif;
+  }
+  .page { min-height: 150px; padding: 16px 20px; border: 1px solid #A5A59D; border-radius: 10px; background: #FFFFFF; }
+  .page:focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+  .page p { margin: 0 0 12px; }
+  .page a { color: inherit; text-decoration: underline; text-decoration-thickness: 2px; }
+
+  .bar { position: absolute; z-index: 1; display: flex; flex-wrap: wrap; gap: 2px; max-width: 100%; box-sizing: border-box; padding: 4px; border-radius: 8px; background: var(--bar); }
+  .bar[hidden], .bar form[hidden] { display: none; }
+  .bar button {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 5px;
+    background: none;
+    color: #F7F7F2;
+    font: 15px system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .bar button:hover { background: #333333; }
+  .bar button[aria-pressed="true"] { background: var(--active); color: #101010; }
+  .bar :focus-visible { outline: 2px solid var(--active); outline-offset: 1px; }
+  .bar form { display: flex; gap: 2px; }
+  .bar input { width: 150px; padding: 0 8px; border: 0; border-radius: 5px; font: 15px system-ui, sans-serif; }
+  .tip { margin: 10px 0 0; font-size: 14px; color: #575750; }
+</style>
+
+<div class="writer">
+  <div class="page" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Post">
+    <p>We moved the workshop to <b>Friday at ten</b>, because the clay needs one more day to dry.</p>
+    <p>Bring an apron and short nails. Tea and biscuits are on us.</p>
+  </div>
+  <div class="bar" role="group" aria-label="Formatting" hidden>
+    <button type="button" data-format="bold" aria-label="Bold"><b>B</b></button>
+    <button type="button" data-format="italic" aria-label="Italic"><i>I</i></button>
+    <button type="button" data-format="strikeThrough" aria-label="Strikethrough"><s>S</s></button>
+    <button type="button" class="link">Link</button>
+    <form hidden><input type="url" required aria-label="Web address" placeholder="https://"><button>Add</button></form>
+  </div>
+  <p class="tip">Select some words. Shortcuts: Ctrl or Cmd with B, I and K.</p>
+</div>
+
+<script>
+  const [writer, page, bar, link, form] = ['.writer', '.page', '.bar', '.link', '.bar form'].map((s) => document.querySelector(s));
+  let range = null; // the selected words, remembered while focus is in the toolbar
+
+  function update() {
+    if (bar.contains(document.activeElement)) return;
+    const selection = getSelection();
+    const selected = selection.rangeCount > 0 && !selection.isCollapsed && page.contains(selection.anchorNode) && page.contains(selection.focusNode);
+    bar.hidden = !selected;
+    if (!selected) return;
+    range = selection.getRangeAt(0).cloneRange();
+    form.hidden = true;
+    markActive();
+    const words = range.getBoundingClientRect();
+    const frame = writer.getBoundingClientRect();
+    const left = words.left - frame.left + words.width / 2 - bar.offsetWidth / 2;
+    bar.style.left = `${Math.max(0, Math.min(left, frame.width - bar.offsetWidth))}px`;
+    bar.style.top = `${words.top - frame.top - bar.offsetHeight - 6}px`;
+  }
+  function markActive() {
+    bar.querySelectorAll('[data-format]').forEach((button) => button.setAttribute('aria-pressed', document.queryCommandState(button.dataset.format)));
+  }
+  // execCommand is old but works in every browser. For a large editor use a library such as ProseMirror.
+  function format(command, value) {
+    page.focus();
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    document.execCommand(command, false, value);
+    range = getSelection().getRangeAt(0).cloneRange();
+    markActive();
+  }
+  function askForLink() {
+    form.hidden = false;
+    bar.style.left = `${Math.max(0, Math.min(bar.offsetLeft, writer.clientWidth - bar.offsetWidth))}px`; // the bar just grew
+    form.querySelector('input').focus();
+  }
+
+  document.addEventListener('selectionchange', update);
+  bar.addEventListener('mousedown', (event) => { if (event.target.closest('button')) event.preventDefault(); }); // keep the selection
+  bar.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-format]');
+    if (button) format(button.dataset.format);
+  });
+  link.addEventListener('click', askForLink);
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const { value } = form.querySelector('input');
+    if (/^https?:/.test(value)) { format('createLink', value); form.reset(); form.hidden = true; }
+  });
+  page.addEventListener('keydown', (event) => { // browsers already handle B and I
+    if ((event.ctrlKey || event.metaKey) && event.key === 'k' && !bar.hidden) { event.preventDefault(); askForLink(); }
+  });
+</script>

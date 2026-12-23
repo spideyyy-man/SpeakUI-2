@@ -1,0 +1,65 @@
+<!-- Avatar & Initials: a photo sits on top of the initials, so a missing or broken photo still shows who it is; the colour comes from the person's id and never changes. -->
+<style>
+  .team {
+    --size: 44px;
+    max-width: 440px; color: #101010; font-family: system-ui, sans-serif;
+  }
+  .avatar { position: relative; flex: none; width: var(--size); height: var(--size); }
+  .avatar-face {
+    display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 50%;
+    background: var(--tone, #E8E8E2); color: #101010; font-size: calc(var(--size) * 0.36); font-weight: 600;
+  }
+  .avatar-face > * { grid-area: 1 / 1; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  .dot { position: absolute; right: 0; bottom: 0; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #101010; box-shadow: 0 0 0 2px #F7F7F2; box-sizing: border-box; background: #F7F7F2; }
+  .dot.is-online { background: #101010; } /* filled or hollow, so colour is not the only clue */
+
+  .people { margin: 0 0 24px; padding: 0; list-style: none; }
+  .people li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #E8E8E2; }
+  .people small { display: block; color: #575750; font-size: 0.875rem; }
+
+  .stack-row { display: flex; align-items: center; gap: 12px; }
+  .stack { --size: 36px; display: flex; }
+  .stack .avatar-face { box-shadow: 0 0 0 2px #F7F7F2; }
+  .stack .avatar + .avatar { margin-left: -10px; }
+</style>
+
+<section class="team" aria-label="Project team">
+  <ul class="people"></ul>
+  <div class="stack-row"><div class="stack" role="img"></div><span>working on Spring launch</span></div>
+</section>
+
+<script>
+  const portrait = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><path fill="#575750" d="M0 0h44v44H0z"/><circle cx="22" cy="18" r="9" fill="#E8D3BD"/><path d="M12 17q2-12 11-11t9 11q-9-1-13-5-2 4-7 5" fill="#101010"/><path d="M5 44q2-16 17-16t17 16" fill="#F5E642"/></svg>');
+  const people = [
+    { id: 'u_201', name: 'Amara Osei', role: 'Design lead', photo: portrait, online: true },
+    { id: 'u_318', name: 'Jonas Lindqvist', role: 'Engineer', online: true },
+    { id: 'u_422', name: 'Mei Tanaka', role: 'Researcher', online: false },
+    { id: 'u_507', name: 'Rafael Souza', role: 'Writer' },
+    { id: 'u_611', name: 'Ines Duarte' }, { id: 'u_645', name: 'Tom Birch' }, { id: 'u_702', name: 'Leila Nasser' },
+  ];
+  const tones = ['#F5E642', '#D9D4F0', '#CFE3D4', '#F3D2BE', '#CBDDEA'];
+
+  const initials = (name) => name.split(' ').map((word) => word[0]).slice(0, 2).join('');
+  const toneFor = (id) => tones[[...id].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % tones.length];
+
+  // onerror removes a broken photo, which uncovers the initials underneath.
+  const face = ({ id, name, photo }) => `
+    <span class="avatar-face" style="--tone: ${toneFor(id)}" aria-hidden="true">
+      <span>${initials(name)}</span>${photo ? `<img src="${photo}" alt="" onerror="this.remove()">` : ''}
+    </span>`;
+
+  document.querySelector('.people').innerHTML = people.slice(0, 3).map((person) => `
+    <li>
+      <span class="avatar">${face(person)}<span class="dot ${person.online ? 'is-online' : ''}"></span></span>
+      <span>${person.name}<small>${person.role}, ${person.online ? 'online' : 'away'}</small></span>
+    </li>`).join('');
+
+  const shown = people.slice(0, 4);
+  const rest = people.length - shown.length;
+  const stack = document.querySelector('.stack');
+  stack.setAttribute('aria-label', `${shown.map((person) => person.name).join(', ')} and ${rest} more`);
+  stack.innerHTML = shown.map((person) => `<span class="avatar">${face(person)}</span>`).join('')
+    + `<span class="avatar"><span class="avatar-face">+${rest}</span></span>`;
+</script>

@@ -1,0 +1,92 @@
+<!-- Language Switcher: each language is written in its own words and marked with lang; switching keeps you on the same page. -->
+<style>
+  .site { max-width: 560px; min-height: 340px; color: #101010; font-family: system-ui, sans-serif; }
+  .site-top { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #a5a59d; }
+  .site button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #101010;
+    border-radius: 8px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .site svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .site :focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+
+  .languages {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 180px;
+    margin: 0;
+    padding: 6px;
+    border: 1px solid #a5a59d;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 10px 28px rgb(16 16 16 / 15%);
+    list-style: none;
+  }
+  .languages[hidden] { display: none; }
+  .languages a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: inherit; text-decoration: none; }
+  .languages a:hover { background: #e8e8e2; }
+  .languages a[aria-current] { background: #f5e642; font-weight: 600; }
+  .site p { max-width: 44ch; color: #575750; line-height: 1.55; }
+</style>
+
+<div class="site">
+  <header class="site-top">
+    <strong>Casa Lume</strong>
+    <button type="button" aria-expanded="false" aria-controls="languages">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" /><path d="M2 10H18M10 2c6 5 6 11 0 16c-6-5-6-11 0-16" /></svg>
+      <span>English</span>
+    </button>
+    <!-- Real links let each language have its own address, which search engines need too. -->
+    <ul class="languages" id="languages" hidden>
+      <li><a href="/en/rooms" lang="en" hreflang="en" aria-current="true">English</a></li>
+      <li><a href="/de/zimmer" lang="de" hreflang="de">Deutsch</a></li>
+      <li><a href="/pt/quartos" lang="pt" hreflang="pt">Português</a></li>
+      <li><a href="/fr/chambres" lang="fr" hreflang="fr">Français</a></li>
+    </ul>
+  </header>
+  <main lang="en"><h1></h1><p></p></main>
+</div>
+
+<script>
+  const pages = {
+    en: ['Our rooms', 'Six quiet rooms above the harbour, each with its own balcony.'],
+    de: ['Unsere Zimmer', 'Sechs ruhige Zimmer über dem Hafen, jedes mit eigenem Balkon.'],
+    pt: ['Os nossos quartos', 'Seis quartos tranquilos sobre o porto, cada um com a sua varanda.'],
+    fr: ['Nos chambres', 'Six chambres calmes au-dessus du port, chacune avec son balcon.'],
+  };
+  const button = document.querySelector('.site button');
+  const menu = document.querySelector('#languages');
+  const main = document.querySelector('.site main');
+
+  function toggle(open) { menu.hidden = !open; button.setAttribute('aria-expanded', open); }
+  function show(locale) {
+    main.lang = locale;
+    [main.querySelector('h1').textContent, main.querySelector('p').textContent] = pages[locale];
+  }
+  button.addEventListener('click', () => toggle(menu.hidden));
+  document.addEventListener('click', (event) => { if (!event.target.closest('.site-top')) toggle(false); });
+  document.querySelector('.site-top').addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !menu.hidden) { toggle(false); button.focus(); }
+  });
+  menu.addEventListener('click', (event) => {
+    const link = event.target.closest('a');
+    if (!link) return;
+    event.preventDefault(); // Remove this on a real site, and store link.lang in a cookie.
+    menu.querySelector('[aria-current]').removeAttribute('aria-current');
+    link.setAttribute('aria-current', 'true');
+    Object.assign(button.querySelector('span'), { textContent: link.textContent, lang: link.lang });
+    show(link.lang);
+    toggle(false);
+    button.focus();
+  });
+  show('en');
+</script>

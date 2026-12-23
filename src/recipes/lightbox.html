@@ -1,0 +1,77 @@
+<!-- Lightbox: a native dialog holds focus and closes with Escape; arrow keys and swipes move through the set, and focus returns to the photo you are on. -->
+<style>
+  .thumbs { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; max-width: 680px; }
+  .thumbs button { padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: none; cursor: zoom-in; }
+  .thumbs svg { display: block; width: 100%; aspect-ratio: 3 / 2; }
+  .thumbs button:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+
+  .lightbox {
+    width: 100%; max-width: none; height: 100%; max-height: none; padding: 12px; border: 0; box-sizing: border-box;
+    background: none; color: #FFFFFF; font-family: system-ui, sans-serif;
+  }
+  .lightbox[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; }
+  .lightbox::backdrop { background: rgb(16 16 16 / 0.92); }
+  .lightbox-top { display: flex; justify-content: space-between; align-items: center; }
+  .stage { display: flex; justify-content: center; align-items: center; gap: 8px; touch-action: pan-y; }
+  .picture { flex: 0 1 720px; min-width: 0; height: 100%; }
+  .picture svg { width: 100%; height: 100%; }
+  .lightbox button {
+    flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid #A5A59D; border-radius: 50%;
+    background: #101010; color: inherit; font: 1.25rem system-ui, sans-serif; cursor: pointer;
+  }
+  .lightbox button:focus-visible { outline: 3px solid #F5E642; }
+  .lightbox .caption { margin: 0; text-align: center; }
+</style>
+
+<div class="thumbs" aria-label="Weekend in the hills" role="group"></div>
+
+<dialog class="lightbox" aria-label="Photo viewer">
+  <div class="lightbox-top"><span class="count"></span><button class="close" type="button" aria-label="Close">×</button></div>
+  <div class="stage">
+    <button type="button" data-step="-1" aria-label="Previous photo">‹</button>
+    <div class="picture"></div>
+    <button type="button" data-step="1" aria-label="Next photo">›</button>
+  </div>
+  <p class="caption" aria-live="polite"></p>
+</dialog>
+
+<script>
+  // Drawn here so the example needs no files; use <img> with your own photos.
+  const scene = (sky, sun, hill, front, y) => `<svg viewBox="0 0 300 200" aria-hidden="true"><path fill="${sky}" d="M0 0h300v200H0z"/><circle cx="205" cy="${y}" r="26" fill="${sun}"/><path fill="${hill}" d="M0 140 80 70l60 50 50-40 110 70v50H0z"/><path fill="${front}" d="M0 160q80-30 160 0t140-8v48H0z"/></svg>`;
+  const photos = [
+    { art: scene('#E8E8E2', '#F5E642', '#A5A59D', '#575750', 60), caption: 'First light from the hut' },
+    { art: scene('#F5E642', '#FFFFFF', '#B7A92B', '#333333', 45), caption: 'Noon on the south ridge' },
+    { art: scene('#C9D6DC', '#FFFFFF', '#7F929B', '#3E4C52', 85), caption: 'Mist rolling in after lunch' },
+    { art: scene('#101010', '#F7F7F2', '#333333', '#575750', 40), caption: 'Moonrise over the valley' },
+  ];
+  const thumbs = document.querySelector('.thumbs');
+  const lightbox = document.querySelector('.lightbox');
+  const picture = lightbox.querySelector('.picture');
+  let current = 0;
+  thumbs.innerHTML = photos.map(({ art, caption }, i) => `<button type="button" data-index="${i}" aria-label="Enlarge: ${caption}">${art}</button>`).join('');
+
+  function show(index) {
+    current = (index + photos.length) % photos.length;
+    picture.innerHTML = photos[current].art;
+    lightbox.querySelector('.count').textContent = `${current + 1} / ${photos.length}`;
+    lightbox.querySelector('.caption').textContent = photos[current].caption;
+  }
+  thumbs.addEventListener('click', ({ target }) => {
+    const button = target.closest('button');
+    if (!button) return;
+    show(Number(button.dataset.index));
+    lightbox.showModal();
+  });
+  lightbox.addEventListener('click', ({ target }) => {
+    if (target.dataset.step) show(current + Number(target.dataset.step));
+    else if (!target.closest('.picture')) lightbox.close(); // the ×, or anywhere dark
+  });
+  lightbox.addEventListener('keydown', ({ key }) => {
+    if (key === 'ArrowLeft') show(current - 1);
+    if (key === 'ArrowRight') show(current + 1);
+  });
+  let startX;
+  picture.addEventListener('pointerdown', (event) => { startX = event.clientX; picture.setPointerCapture(event.pointerId); });
+  picture.addEventListener('pointerup', ({ clientX }) => { if (Math.abs(clientX - startX) > 40) show(current + (clientX < startX ? 1 : -1)); });
+  lightbox.addEventListener('close', () => thumbs.children[current].focus());
+</script>

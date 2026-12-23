@@ -1,0 +1,68 @@
+<!-- Account Switcher: tap the picture to change account, then check that the picture and the "Posting as" line both follow. -->
+<style>
+  .composer {
+    max-width: 480px;
+    padding: 16px;
+    border: 1px solid #A5A59D;
+    border-radius: 14px;
+    background: #F7F7F2;
+    font-family: system-ui, sans-serif;
+    color: #101010;
+  }
+  .composer header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .composer h2 { margin: 0; font-size: 19px; }
+  .composer textarea { box-sizing: border-box; width: 100%; min-height: 84px; padding: 12px; border: 1px solid #6E6E66; border-radius: 10px; background: #fff; color: inherit; font: inherit; }
+  .avatar { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: #101010; color: #F7F7F2; font: 700 15px system-ui, sans-serif; }
+  .avatar.shop { border-radius: 12px; background: #F5E642; color: #101010; }
+  .avatar-button { padding: 0; border: 0; border-radius: 50%; background: none; }
+  .accounts { position: absolute; inset: auto; width: 270px; box-sizing: border-box; margin: 0; padding: 8px; border: 1px solid #A5A59D; border-radius: 14px; background: #fff; box-shadow: 0 10px 30px rgb(16 16 16 / .16); }
+  .accounts button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; border: 0; border-radius: 10px; background: none; color: #101010; font: 15px system-ui, sans-serif; text-align: left; }
+  .accounts button:hover { background: #E8E8E2; }
+  .accounts small { display: block; color: #575750; font-size: 13px; }
+  .accounts [aria-current]::after { content: "Active"; margin-left: auto; font-weight: 700; font-size: 13px; }
+  .composer :focus-visible, .accounts :focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+</style>
+
+<section class="composer">
+  <header>
+    <h2>New post</h2>
+    <button class="avatar-button" popovertarget="accounts"></button>
+  </header>
+  <textarea aria-label="Post" aria-describedby="posting-as">The spring glaze workshop is open for booking.</textarea>
+  <p id="posting-as" role="status"></p>
+</section>
+<div class="accounts" id="accounts" popover role="group" aria-label="Your accounts"></div>
+
+<script>
+  // Every account stays signed in; switching only changes which one is active.
+  const accounts = [
+    { name: 'Ines Duarte', handle: '@ines', initials: 'ID', kind: 'personal' },
+    { name: 'Duarte Ceramics', handle: '@duarteceramics', initials: 'DC', kind: 'shop' },
+  ];
+  const opener = document.querySelector('.avatar-button');
+  const panel = document.querySelector('.accounts');
+  const picture = (account) => `<span class="avatar ${account.kind}" aria-hidden="true">${account.initials}</span>`;
+
+  function activate(active) {
+    opener.innerHTML = picture(active);
+    opener.setAttribute('aria-label', `Switch account. Active: ${active.name}`);
+    document.querySelector('#posting-as').innerHTML = `Posting as <strong>${active.name}</strong>`;
+    panel.innerHTML = accounts.map((account) => `
+      <button type="button" ${account === active ? 'aria-current="true"' : ''}>
+        ${picture(account)}<span>${account.name}<small>${account.handle}</small></span>
+      </button>`).join('');
+  }
+  panel.addEventListener('beforetoggle', () => {
+    const box = opener.getBoundingClientRect();
+    panel.style.left = `${Math.max(8, box.right + scrollX - 270)}px`;
+    panel.style.top = `${box.bottom + scrollY + 8}px`;
+  });
+  panel.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    panel.hidePopover();
+    activate(accounts[[...panel.children].indexOf(button)]);
+    opener.focus();
+  });
+  activate(accounts[1]);
+</script>

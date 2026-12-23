@@ -1,0 +1,58 @@
+<!-- Footer: a few short link groups that stack when space is tight, the contact details people scroll down for, and a quiet legal row at the end. -->
+<style>
+  .site-footer {
+    --group: 140px; /* the narrowest a link group may get before it wraps */
+    padding: clamp(24px, 6vw, 48px); border-radius: 12px;
+    background: #101010; color: #F7F7F2; font-family: system-ui, sans-serif; line-height: 1.5;
+  }
+  .footer-main { display: flex; flex-wrap: wrap; gap: 32px 48px; }
+  .contact { flex: 1 1 220px; font-style: normal; }
+  .contact strong { display: block; margin-bottom: 8px; font-size: 1.25rem; }
+  .contact p { margin: 0 0 8px; color: #E8E8E2; }
+  .groups { flex: 3 1 420px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--group)), 1fr)); gap: 24px; min-width: 0; }
+  .groups h2 { margin: 0 0 4px; font-size: 0.9375rem; }
+  .site-footer ul { margin: 0; padding: 0; list-style: none; }
+  .site-footer a { display: inline-block; padding: 6px 0; color: #E8E8E2; text-decoration: none; }
+  .site-footer a:hover, .contact a { color: #F7F7F2; text-decoration: underline; text-underline-offset: 3px; }
+  .site-footer a:focus-visible { outline: 2px solid #F5E642; outline-offset: 2px; border-radius: 2px; }
+  .legal {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px;
+    margin-top: 32px; padding-top: 16px; border-top: 1px solid #575750; color: #A5A59D; font-size: 0.875rem;
+  }
+  .legal ul { display: flex; flex-wrap: wrap; gap: 0 20px; }
+</style>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <address class="contact">
+      <strong>Millbrook Pottery</strong>
+      <p>14 Weir Lane, Millbrook<br>Tuesday to Sunday, 10 to 5</p>
+      <a href="tel:+441632960142">01632 960142</a>
+    </address>
+    <nav class="groups" aria-label="Footer">
+      <div>
+        <h2>Visit</h2>
+        <ul><li><a href="#find-us">Find us</a></li><li><a href="#cafe">Café</a></li><li><a href="#groups">Group visits</a></li></ul>
+      </div>
+      <div>
+        <h2>Learn</h2>
+        <ul><li><a href="#courses">Evening courses</a></li><li><a href="#kids">Kids’ mornings</a></li><li><a href="#gift-cards">Gift cards</a></li></ul>
+      </div>
+      <div>
+        <h2>About</h2>
+        <ul><li><a href="#story">Our story</a></li><li><a href="#jobs">Jobs</a></li><li><a href="#press">Press</a></li></ul>
+      </div>
+    </nav>
+  </div>
+  <div class="legal">
+    <span>© 2026 Millbrook Pottery Ltd</span>
+    <ul><li><a href="#privacy">Privacy</a></li><li><a href="#accessibility">Accessibility</a></li></ul>
+  </div>
+</footer>
+
+<script>
+  // Only for this example: the links have no pages to go to. Delete this in your site.
+  document.querySelector('.site-footer').addEventListener('click', (event) => {
+    if (event.target.closest('a')) event.preventDefault();
+  });
+</script>

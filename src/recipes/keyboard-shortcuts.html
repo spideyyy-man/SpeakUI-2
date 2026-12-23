@@ -1,0 +1,76 @@
+<!-- Keyboard Shortcuts: click the example once, then press E, S or ?; each key is printed on its button, and single letters are ignored while you type. -->
+<style>
+  .inbox { --ink: #101010; max-width: 520px; color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
+  .inbox label { display: block; margin-bottom: 4px; font-weight: 600; }
+  .search { width: 100%; min-height: 42px; padding: 0 12px; box-sizing: border-box; border: 1px solid #575750; border-radius: 6px; background: #FFFFFF; color: inherit; font: 16px system-ui, sans-serif; }
+  .message { margin: 16px 0; padding: 16px; border: 1px solid #A5A59D; border-radius: 10px; background: #FFFFFF; }
+  .message h2 { margin: 0 0 4px; font-size: 18px; }
+  .message p { margin: 0; color: #575750; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .actions button, .sheet button { min-height: 40px; padding: 0 12px; border: 1px solid #A5A59D; border-radius: 6px; background: #F7F7F2; color: inherit; font: inherit; cursor: pointer; }
+  .actions button:hover { background: #E8E8E2; }
+  .inbox :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  kbd { display: inline-block; min-width: 20px; margin-left: 6px; padding: 1px 5px; box-sizing: border-box; border: 1px solid #A5A59D; border-bottom-width: 2px; border-radius: 4px; background: #FFFFFF; font: 13px ui-monospace, monospace; text-align: center; }
+  .result { min-height: 24px; }
+
+  .sheet { width: min(360px, calc(100vw - 32px)); padding: 20px; box-sizing: border-box; border: 1px solid var(--ink); border-radius: 12px; color: inherit; }
+  .sheet::backdrop { background: rgb(16 16 16 / 0.4); }
+  .sheet h2 { margin: 0 0 8px; font-size: 18px; }
+  .sheet dl { display: grid; grid-template-columns: 1fr auto; margin: 0 0 16px; }
+  .sheet :is(dt, dd) { margin: 0; padding: 8px 0; border-top: 1px solid #A5A59D; }
+</style>
+
+<section class="inbox">
+  <label for="search">Search mail <kbd data-key="Mod+K"></kbd></label>
+  <input class="search" id="search" type="search">
+  <article class="message"><h2>Keys for Saturday</h2><p>Ruth: I will leave them with the neighbour at number 9.</p></article>
+  <div class="actions"></div>
+  <p class="result" role="status"></p>
+
+  <dialog class="sheet" aria-labelledby="sheet-title">
+    <h2 id="sheet-title">Keyboard shortcuts</h2>
+    <dl></dl>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+</section>
+
+<script>
+  const $ = (selector) => document.querySelector(selector);
+  const say = (text) => () => { $('.result').textContent = text; };
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+
+  // One list drives the keys, the buttons and the sheet, so they can never disagree.
+  const shortcuts = [
+    { key: 'Mod+K', name: 'Search mail', run: () => $('.search').focus() },
+    { key: 'E', name: 'Archive', button: true, run: say('Archived. You can find it under All mail.') },
+    { key: 'S', name: 'Star', button: true, run: say('Starred.') },
+    { key: 'R', name: 'Reply', button: true, run: say('Reply opened.') },
+    { key: '?', name: 'Show shortcuts', button: true, run: () => $('.sheet').showModal() },
+    // Delete has no key on purpose: a slip would be costly.
+  ];
+  const hint = (key) => key.replace('Mod+', isMac ? '⌘ ' : 'Ctrl ');
+
+  for (const { key, name, button, run } of shortcuts) {
+    $('.sheet dl').insertAdjacentHTML('beforeend', `<dt>${name}</dt><dd><kbd>${hint(key)}</kbd></dd>`);
+    if (!button) continue;
+    const element = document.createElement('button');
+    element.type = 'button';
+    element.innerHTML = `${name} <kbd aria-hidden="true">${hint(key)}</kbd>`;
+    element.setAttribute('aria-keyshortcuts', key);
+    element.addEventListener('click', run);
+    $('.actions').append(element);
+  }
+  $('[data-key]').textContent = hint('Mod+K');
+
+  document.addEventListener('keydown', (event) => {
+    const typing = event.target.closest('input, textarea, select, [contenteditable]');
+    const mod = event.ctrlKey || event.metaKey;
+    if ($('.sheet').open || event.altKey || event.repeat || (typing && !mod)) return;
+    const pressed = (mod ? 'Mod+' : '') + event.key.toUpperCase();
+    const match = shortcuts.find(({ key }) => key === pressed);
+    if (!match) return;
+    event.preventDefault();
+    match.run();
+  });
+</script>

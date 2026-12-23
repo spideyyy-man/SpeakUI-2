@@ -1,0 +1,79 @@
+<!-- Modal Dialog: showModal() gives you the backdrop, focus trap, Escape key and focus return for free; change --scrim to dim the page more or less. -->
+<style>
+  .project {
+    --scrim: rgb(16 16 16 / 65%);
+    --radius: 12px;
+    font-family: system-ui, sans-serif;
+    color: #101010;
+  }
+  .project button {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid #101010;
+    border-radius: 8px;
+    background: #fff;
+    color: #101010;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .project button:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+  .project .danger { background: #9f1d1d; border-color: #9f1d1d; color: #fff; }
+
+  .confirm {
+    width: min(400px, calc(100% - 32px));
+    box-sizing: border-box;
+    padding: 24px;
+    border: 0;
+    border-radius: var(--radius);
+    background: #f7f7f2;
+    color: inherit;
+  }
+  .confirm::backdrop { background: var(--scrim); backdrop-filter: blur(2px); }
+  .confirm h2 { margin: 0 0 8px; font-size: 1.25rem; }
+  .confirm p { margin: 0 0 24px; color: #575750; line-height: 1.5; }
+  .confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+
+  /* Variation: add class="confirm sheet" to slide the same dialog in from the side. */
+  .confirm.sheet { height: 100%; max-height: none; margin: 0 0 0 auto; border-radius: 0; }
+
+  /* Stops the page behind from scrolling while the dialog is open. */
+  body:has(.confirm[open]) { overflow: hidden; }
+</style>
+
+<section class="project">
+  <h1>Harbour website</h1>
+  <p>24 pages, last edited by Priya on Tuesday.</p>
+  <button type="button" id="open-confirm">Delete project</button>
+  <p id="project-status" role="status"></p>
+
+  <dialog class="confirm" id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <h2 id="confirm-title">Delete Harbour website?</h2>
+    <p id="confirm-text">All 24 pages and their history will be removed for everyone. You can’t undo this.</p>
+    <div class="confirm-actions">
+      <!-- The safe choice gets focus first. -->
+      <button type="button" value="cancel" autofocus>Cancel</button>
+      <button type="button" value="delete" class="danger">Delete project</button>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  const dialog = document.querySelector('#confirm');
+  const status = document.querySelector('#project-status');
+
+  document.querySelector('#open-confirm').addEventListener('click', () => {
+    dialog.returnValue = '';
+    dialog.showModal();
+  });
+
+  dialog.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (button) dialog.close(button.value);
+  });
+
+  // Escape also ends up here, with an empty returnValue.
+  dialog.addEventListener('close', () => {
+    status.textContent = dialog.returnValue === 'delete' ? 'Project deleted.' : 'Nothing was deleted.';
+  });
+</script>

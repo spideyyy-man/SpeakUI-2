@@ -1,0 +1,87 @@
+<!-- Magic Link: after sending, the page says where the link went, how long it lasts and what to do if it is missing; Send again waits, so nobody floods an inbox. -->
+<style>
+  .sign-in {
+    max-width: 400px; padding: 24px; border: 1px solid #A5A59D; border-radius: 14px; box-sizing: border-box;
+    background: #F7F7F2; color: #101010; font-family: system-ui, sans-serif; line-height: 1.5;
+  }
+  .sign-in h2 { margin: 0 0 4px; font-size: 1.375rem; }
+  .sign-in h2:focus { outline: none; } /* focused by script only, to read the new step */
+  .sign-in p { margin: 0 0 16px; color: #575750; overflow-wrap: anywhere; }
+  .sign-in strong { color: #101010; }
+  .sign-in label { display: block; margin-bottom: 6px; font-weight: 600; }
+  .sign-in input {
+    width: 100%; height: 44px; padding: 0 12px; border: 1px solid #575750; border-radius: 8px;
+    box-sizing: border-box; background: #FFFFFF; color: inherit; font: inherit;
+  }
+  .sign-in .code { width: 9ch; font-size: 1.25rem; letter-spacing: 0.15em; }
+  .sign-in button {
+    min-height: 44px; padding: 0 16px; border: 1px solid #101010; border-radius: 8px;
+    background: none; color: inherit; font: inherit; cursor: pointer;
+  }
+  .sign-in .main { width: 100%; margin-top: 12px; background: #F5E642; font-weight: 600; }
+  .sign-in button:disabled { border-color: #A5A59D; color: #575750; cursor: default; }
+  .sign-in :is(input, button):focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+</style>
+
+<section class="sign-in">
+  <form class="ask">
+    <h2>Sign in to Rowing Club</h2>
+    <p>No password needed. We email you a link instead.</p>
+    <label for="club-email">Email</label>
+    <input id="club-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+    <button class="main" type="submit">Email me a link</button>
+  </form>
+
+  <div class="sent" hidden>
+    <h2 tabindex="-1">Check your email</h2>
+    <p>We sent a link to <strong class="address"></strong>. It works once, for the next 15 minutes. Not there? Look in your spam folder.</p>
+    <label for="club-code">On another device? Type the code from the email</label>
+    <input class="code" id="club-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+    <div class="row">
+      <button class="again" type="button"></button>
+      <button class="change" type="button">Use another email</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  const waitSeconds = 60;
+  const ask = document.querySelector('.ask');
+  const sent = document.querySelector('.sent');
+  const email = ask.querySelector('input');
+  const again = sent.querySelector('.again');
+  let timer;
+
+  function send() {
+    // Ask your server to email a single-use token that expires after 15 minutes.
+    // Show this same page whether or not the address has an account.
+    let left = waitSeconds;
+    clearInterval(timer);
+    const tick = () => {
+      again.disabled = left > 0;
+      again.textContent = left > 0 ? `Send again in ${left} s` : 'Send again';
+      if (left-- <= 0) clearInterval(timer);
+    };
+    tick();
+    timer = setInterval(tick, 1000);
+  }
+
+  function showStep(isSent) {
+    ask.hidden = isSent;
+    sent.hidden = !isSent;
+    (isSent ? sent.querySelector('h2') : email).focus();
+  }
+
+  // Pressing Enter in the field also clicks the submit button.
+  ask.querySelector('.main').addEventListener('click', (event) => {
+    event.preventDefault();
+    if (!ask.reportValidity()) return;
+    sent.querySelector('.address').textContent = email.value;
+    send();
+    showStep(true);
+  });
+  // Check .code with your server too: it signs in people whose email is on another device.
+  again.addEventListener('click', () => { send(); sent.querySelector('h2').focus(); });
+  sent.querySelector('.change').addEventListener('click', () => showStep(false));
+</script>

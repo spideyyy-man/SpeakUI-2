@@ -1,0 +1,80 @@
+<!-- Responsive Breakpoints & Fluid Reflow: make the preview narrower and wider; the plan stays first on a phone and moves beside its settings at 640px. -->
+<style>
+  .planner {
+    --touch: 44px;
+    --gap: 16px;
+    display: grid;
+    gap: var(--gap);
+    color: #101010;
+    font-family: system-ui, sans-serif;
+  }
+  .planner > * { padding: 16px; border-radius: 12px; }
+  .planner h2 { margin: 0; font-size: clamp(1.375rem, 1rem + 2vw, 2.25rem); line-height: 1.15; }
+  .planner p { margin: 8px 0 0; color: #575750; }
+
+  .planner-stage { min-height: 150px; background: #f5e642; }
+  .planner-stage p { color: #101010; }
+  .planner-rail { display: flex; flex-wrap: wrap; gap: 8px; background: #e8e8e2; }
+  .planner-settings { display: grid; gap: 8px; border: 1px solid #a5a59d; background: #f7f7f2; }
+  .planner-settings label { display: flex; align-items: center; gap: 12px; min-height: var(--touch); }
+  .planner-settings input { width: 24px; height: 24px; margin: 0; accent-color: #101010; }
+
+  .planner button {
+    flex: 1;
+    min-width: var(--touch);
+    min-height: var(--touch);
+    padding: 0 12px;
+    border: 1px solid #101010;
+    border-radius: 8px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .planner button[aria-pressed='true'] { background: #101010; color: #f7f7f2; }
+  .planner :focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+
+  /* Start with the phone, then add columns when there is room for them. */
+  @media (min-width: 640px) {
+    .planner { grid-template-columns: 2fr 1fr; }
+    .planner-rail { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1024px) {
+    .planner { grid-template-columns: 160px 1fr 260px; }
+    .planner-rail { grid-column: 1; grid-row: 1; flex-direction: column; }
+    .planner-rail button { flex: none; }
+  }
+</style>
+
+<div class="planner">
+  <main class="planner-stage">
+    <h2>Saturday at the coast</h2>
+    <p>Train at 09:12, lunch at the pier, home by seven.</p>
+  </main>
+  <aside class="planner-settings" aria-label="Trip settings">
+    <label><input type="checkbox" checked>Show walking times</label>
+    <label><input type="checkbox">Step-free routes only</label>
+  </aside>
+  <nav class="planner-rail" aria-label="Days">
+    <button type="button" aria-pressed="false">Fri</button>
+    <button type="button" aria-pressed="true">Sat</button>
+    <button type="button" aria-pressed="false">Sun</button>
+  </nav>
+</div>
+
+<script>
+  const days = {
+    Fri: ['Friday evening', 'Pack a small bag and charge the camera.'],
+    Sat: ['Saturday at the coast', 'Train at 09:12, lunch at the pier, home by seven.'],
+    Sun: ['Slow Sunday', 'Nothing planned until the market at eleven.'],
+  };
+  const rail = document.querySelector('.planner-rail');
+  rail.addEventListener('click', (event) => {
+    const day = event.target.closest('button');
+    if (!day) return;
+    rail.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === day));
+    const [title, plan] = days[day.textContent];
+    document.querySelector('.planner-stage h2').textContent = title;
+    document.querySelector('.planner-stage p').textContent = plan;
+  });
+</script>

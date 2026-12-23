@@ -1,0 +1,91 @@
+<!-- Dropdown Menu: open it with a click or the Down arrow, move with the arrow keys, and Escape hands focus back to the button. -->
+<style>
+  .menu-demo {
+    font-family: system-ui, sans-serif;
+    color: #101010;
+    min-height: 260px;
+  }
+  .menu-trigger {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid #101010;
+    border-radius: 10px;
+    background: #F7F7F2;
+    color: inherit;
+    font: 600 16px system-ui, sans-serif;
+  }
+  .menu-trigger:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+  .menu {
+    position: absolute;
+    inset: auto;
+    margin: 0;
+    min-width: 200px;
+    padding: 6px;
+    border: 1px solid #A5A59D;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgb(16 16 16 / .14);
+  }
+  .menu [role="menuitem"] {
+    display: block;
+    width: 100%;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: #101010;
+    font: 15px system-ui, sans-serif;
+    text-align: left;
+  }
+  .menu [role="menuitem"]:is(:hover, :focus) { background: #F5E642; outline: none; }
+  .menu hr { margin: 6px; border: 0; border-top: 1px solid #E8E8E2; }
+</style>
+
+<div class="menu-demo">
+  <button class="menu-trigger" popovertarget="project-menu" aria-haspopup="menu" aria-expanded="false">Project actions</button>
+  <div class="menu" id="project-menu" popover role="menu" aria-label="Project actions">
+    <button role="menuitem" tabindex="-1">Rename</button>
+    <button role="menuitem" tabindex="-1">Duplicate</button>
+    <button role="menuitem" tabindex="-1">Move to folder</button>
+    <hr>
+    <button role="menuitem" tabindex="-1">Archive project</button>
+  </div>
+  <p role="status">Nothing chosen yet.</p>
+</div>
+
+<script>
+  const trigger = document.querySelector('.menu-trigger');
+  const menu = document.querySelector('.menu');
+  const items = [...menu.querySelectorAll('[role="menuitem"]')];
+
+  // popover gives us the top layer, Escape and outside-click dismissal; we only add the position and arrow keys.
+  menu.addEventListener('beforetoggle', () => {
+    const box = trigger.getBoundingClientRect();
+    menu.style.left = `${box.left + scrollX}px`;
+    menu.style.top = `calc(${box.bottom + scrollY}px + 6px)`;
+  });
+  menu.addEventListener('toggle', (event) => {
+    const open = event.newState === 'open';
+    trigger.setAttribute('aria-expanded', open);
+    if (open) items[0].focus();
+  });
+  trigger.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown') { event.preventDefault(); menu.showPopover(); }
+  });
+  menu.addEventListener('keydown', (event) => {
+    const at = items.indexOf(document.activeElement);
+    const next = { ArrowDown: at + 1, ArrowUp: at - 1 + items.length, Home: 0, End: items.length - 1 }[event.key];
+    if (event.key === 'Tab') menu.hidePopover();
+    if (next === undefined) return;
+    event.preventDefault();
+    items[next % items.length].focus();
+  });
+  menu.addEventListener('click', (event) => {
+    const item = event.target.closest('[role="menuitem"]');
+    if (!item) return;
+    document.querySelector('.menu-demo [role="status"]').textContent = `You chose: ${item.textContent}`;
+    menu.hidePopover();
+    trigger.focus();
+  });
+</script>

@@ -1,0 +1,77 @@
+<!-- Staggered Choreography: each card starts a little after the one before; push the delay past 60ms and feel the list start to make you wait. -->
+<style>
+  .stagger {
+    --step: 40ms;
+    --rise: 12px;
+    --duration: 260ms;
+    max-width: 640px;
+    font-family: system-ui, sans-serif;
+    color: #101010;
+  }
+  .stagger ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+  }
+  .stagger li {
+    padding: 16px;
+    border: 1px solid #A5A59D;
+    border-radius: 12px;
+    background: #F7F7F2;
+    animation: rise var(--duration) ease-out both;
+    animation-delay: calc(var(--i) * var(--step));
+  }
+  .stagger strong { display: block; font-size: 22px; }
+  @keyframes rise {
+    from { opacity: 0; translate: 0 var(--rise); }
+  }
+  .stagger-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .stagger-controls label { display: grid; gap: 6px; }
+  .stagger-controls input { width: 200px; height: 24px; accent-color: #101010; }
+  .stagger-controls button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #F5E642; color: #101010; font: inherit; font-weight: 600; }
+  .stagger :focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    .stagger { --step: 0ms !important; --rise: 0px; }
+  }
+</style>
+
+<div class="stagger">
+  <ul>
+    <li style="--i:0"><strong>128</strong> Orders</li>
+    <li style="--i:1"><strong>$4,310</strong> Sales</li>
+    <li style="--i:2"><strong>36</strong> New buyers</li>
+    <li style="--i:3"><strong>4.8</strong> Rating</li>
+    <li style="--i:4"><strong>7</strong> Returns</li>
+    <li style="--i:5"><strong>12</strong> Messages</li>
+  </ul>
+  <div class="stagger-controls">
+    <button type="button">Play again</button>
+    <label><span>Delay per card: <output></output></span>
+      <input type="range" min="0" max="200" step="10" value="40">
+    </label>
+  </div>
+</div>
+
+<script>
+  const stage = document.querySelector('.stagger');
+  const slider = stage.querySelector('input');
+  const cards = [...stage.querySelectorAll('li')];
+
+  function play() {
+    const total = (cards.length - 1) * slider.value + 260;
+    stage.querySelector('output').textContent = `${slider.value}ms, ${total}ms in all`;
+    stage.style.setProperty('--step', `${slider.value}ms`);
+    for (const card of cards) {
+      for (const animation of card.getAnimations()) {
+        animation.currentTime = 0;
+        animation.play();
+      }
+    }
+  }
+  slider.addEventListener('input', play);
+  stage.querySelector('button').addEventListener('click', play);
+  play();
+</script>

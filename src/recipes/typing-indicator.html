@@ -1,0 +1,66 @@
+<!-- Typing Indicator: the dots sit where the reply will appear and leave 5 seconds after the last signal, so nobody waits for a message that is not coming. -->
+<style>
+  .chat {
+    --stagger: 160ms;
+    max-width: 440px; padding: 16px; border: 1px solid #A5A59D; border-radius: 14px; box-sizing: border-box;
+    background: #F7F7F2; color: #101010; font-family: system-ui, sans-serif; line-height: 1.45;
+  }
+  .messages { display: flex; flex-direction: column; gap: 8px; height: 220px; overflow-y: auto; }
+  .bubble { max-width: 80%; margin: 0; padding: 8px 14px; border-radius: 16px; background: #E8E8E2; align-self: flex-start; }
+  .bubble.is-mine { align-self: flex-end; background: #101010; color: #F7F7F2; }
+
+  .typing { display: flex; align-items: center; gap: 5px; align-self: flex-start; height: 38px; margin-top: 8px; padding: 0 14px; border-radius: 16px; background: #E8E8E2; box-sizing: border-box; width: fit-content; }
+  .typing:not(.is-shown) { visibility: hidden; } /* keeps its space, so messages never jump */
+  .typing i { width: 8px; height: 8px; border-radius: 50%; background: #575750; }
+  .typing i:nth-child(2) { animation-delay: var(--stagger); }
+  .typing i:nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
+  @media (prefers-reduced-motion: no-preference) {
+    .typing.is-shown i { animation: hop 1.2s ease-in-out infinite backwards; }
+    .typing.is-shown i:nth-child(2) { animation-delay: var(--stagger); }
+    .typing.is-shown i:nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
+    @keyframes hop { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-5px); } }
+  }
+  .for-readers { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .simulate { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #A5A59D; }
+  .simulate button { min-height: 40px; padding: 0 14px; border: 1px solid #101010; border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .simulate button:focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+</style>
+
+<section class="chat" aria-label="Chat with Nora">
+  <div class="messages" role="log" tabindex="0" aria-label="Messages">
+    <p class="bubble">Hi, this is Nora from the bike shop.</p>
+    <p class="bubble is-mine">Hello! Is my wheel ready?</p>
+  </div>
+  <div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>
+  <span class="for-readers" role="status"></span>
+  <div class="simulate" role="group" aria-label="Pretend to be Nora">
+    <button class="types" type="button">Nora types</button>
+    <button class="sends" type="button">Nora sends</button>
+  </div>
+</section>
+
+<script>
+  const timeout = 5000;
+  const messages = document.querySelector('.messages');
+  const typing = document.querySelector('.typing');
+  const status = document.querySelector('.chat [role="status"]');
+  const replies = ['Yes, it is ready to collect.', 'We are open until six today.', 'Bring the ticket if you still have it.'];
+  let timer;
+
+  function setTyping(on) {
+    clearTimeout(timer);
+    typing.classList.toggle('is-shown', on);
+    status.textContent = on ? 'Nora is typing' : ''; // unchanged text is not announced again
+    if (on) timer = setTimeout(() => setTyping(false), timeout);
+  }
+
+  // Call these from your chat connection. The sender's app should signal at most every 3 seconds.
+  document.querySelector('.types').addEventListener('click', () => setTyping(true));
+  document.querySelector('.sends').addEventListener('click', () => {
+    setTyping(false);
+    const bubble = Object.assign(document.createElement('p'), { className: 'bubble', textContent: replies[0] });
+    replies.push(replies.shift());
+    messages.append(bubble);
+    messages.scrollTop = messages.scrollHeight;
+  });
+</script>

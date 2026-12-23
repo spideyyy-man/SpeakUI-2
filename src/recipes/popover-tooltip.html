@@ -1,0 +1,92 @@
+<!-- Popovers & Tooltips: the tooltip only describes a button on hover or focus; the popover opens on click and can hold controls. -->
+<style>
+  .toolbar {
+    --gap: 8px;
+    display: flex;
+    gap: 12px;
+    width: max-content;
+    margin: 72px auto 0;
+    padding: 8px;
+    border: 1px solid #a5a59d;
+    border-radius: 12px;
+    background: #f7f7f2;
+    color: #101010;
+    font-family: system-ui, sans-serif;
+  }
+  .toolbar button {
+    min-width: 44px;
+    height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 8px;
+    background: #e8e8e2;
+    font: inherit;
+  }
+  .toolbar :focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+
+  .tip-wrap { position: relative; }
+  .tip {
+    position: absolute;
+    bottom: calc(100% + var(--gap));
+    left: 0;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: #101010;
+    color: #f7f7f2;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    visibility: hidden;
+  }
+  .tip kbd { color: #f5e642; font: inherit; }
+  .tip-wrap:is(:hover, :focus-within):not(.dismissed) .tip { visibility: visible; }
+
+  .settings {
+    inset: auto;
+    width: 240px;
+    margin: 0;
+    padding: 16px;
+    border: 1px solid #a5a59d;
+    border-radius: 12px;
+    box-shadow: 0 10px 28px rgb(16 16 16 / 18%);
+  }
+  .settings input { width: 100%; height: 24px; margin: 8px 0 0; accent-color: #101010; }
+</style>
+
+<div class="toolbar">
+  <span class="tip-wrap">
+    <button type="button" aria-label="Bold" aria-describedby="bold-tip"><b>B</b></button>
+    <span class="tip" role="tooltip" id="bold-tip">Bold <kbd>Ctrl B</kbd></span>
+  </span>
+  <button type="button" id="size-button" popovertarget="size-panel">Text size</button>
+  <div class="settings" id="size-panel" popover aria-label="Text size settings">
+    <label>Text size: <output id="size-value">16px</output>
+      <input type="range" id="size" min="12" max="24" value="16">
+    </label>
+  </div>
+</div>
+
+<script>
+  const wrap = document.querySelector('.tip-wrap');
+  const button = document.querySelector('#size-button');
+  const panel = document.querySelector('#size-panel');
+  const size = document.querySelector('#size');
+
+  // Escape hides the tooltip without moving the pointer or focus.
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') wrap.classList.add('dismissed'); });
+  ['pointerenter', 'focusin'].forEach((type) => wrap.addEventListener(type, () => wrap.classList.remove('dismissed')));
+
+  // Prefer above the button, flip below when there is no room, and stay 8px inside the screen.
+  panel.addEventListener('toggle', (event) => {
+    if (event.newState !== 'open') return;
+    const gap = 8;
+    const anchor = button.getBoundingClientRect();
+    const above = anchor.top - panel.offsetHeight - gap;
+    const furthest = document.documentElement.clientWidth - panel.offsetWidth - gap;
+    panel.style.top = `${above >= gap ? above : anchor.bottom + gap}px`;
+    panel.style.left = `${Math.max(gap, Math.min(anchor.left, furthest))}px`;
+  });
+
+  size.addEventListener('input', () => {
+    document.querySelector('#size-value').textContent = `${size.value}px`;
+  });
+</script>

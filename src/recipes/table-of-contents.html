@@ -1,0 +1,78 @@
+<!-- Table of Contents: the list is built from the h2 headings, follows you down the page, and marks where you are; on narrow screens it folds into one line. -->
+<style>
+  .guide {
+    container-type: inline-size; height: 400px; overflow-y: auto; position: relative; box-sizing: border-box;
+    border: 1px solid #A5A59D; border-radius: 12px; background: #F7F7F2; color: #101010;
+    font-family: system-ui, sans-serif; line-height: 1.6;
+  }
+  .guide-layout { display: grid; grid-template-columns: 190px minmax(0, 60ch); gap: 32px; padding: 0 24px; }
+  .toc { position: sticky; top: 0; align-self: start; padding: 20px 0; }
+  .toc summary { display: none; padding: 10px 0; font-weight: 600; cursor: pointer; }
+  .toc a { display: block; padding: 5px 12px; border-left: 3px solid #E8E8E2; color: #575750; text-decoration: none; line-height: 1.4; }
+  .toc a:hover { color: #101010; }
+  .toc a[aria-current] { border-color: #101010; background: #F5E642; color: #101010; font-weight: 600; }
+  .guide :focus-visible { outline: 2px solid #101010; outline-offset: -2px; }
+  .guide h2 { margin: 28px 0 8px; font-size: 1.25rem; scroll-margin-top: var(--offset, 20px); }
+  .guide p { margin: 0 0 14px; color: #333333; }
+
+  @container (max-width: 600px) {
+    .guide-layout { display: block; }
+    .toc { margin: 0 -24px; padding: 0 24px; border-bottom: 1px solid #A5A59D; background: #F7F7F2; }
+    .toc summary { display: list-item; }
+    .toc nav { padding-bottom: 12px; }
+    .guide h2 { --offset: 60px; }
+  }
+</style>
+
+<div class="guide" tabindex="0" role="region" aria-label="Moving house guide">
+  <div class="guide-layout">
+    <details class="toc" open><summary>On this page</summary><nav aria-label="On this page"></nav></details>
+    <article>
+      <h2>Two months before</h2>
+      <p>Ask three moving firms for a fixed price in writing. Prices rise sharply at the end of the month, so a Tuesday in the middle can save you a third.</p>
+      <p>Start with the rooms you use least. Anything you have not opened since the last move can probably go.</p>
+      <h2>Packing that survives</h2>
+      <p>Books go in small boxes, pillows in large ones. Write the room on two sides of every box, never on the lid, because lids disappear in a stack.</p>
+      <p>Photograph the back of the television before you unplug it. Tape each cable to the thing it belongs to.</p>
+      <h2>The day itself</h2>
+      <p>Keep one bag with you: chargers, medicine, a kettle, toilet paper and a lamp. You will want all five before the first box is open.</p>
+      <p>Read the meters at both homes and take a picture with the date showing.</p>
+      <h2>The first week</h2>
+      <p>Make the beds first and the kitchen second. Register your new address, then test the smoke alarms before you hang a single picture.</p>
+    </article>
+  </div>
+</div>
+
+<script>
+  const guide = document.querySelector('.guide');
+  const toc = document.querySelector('.toc');
+  const headings = [...guide.querySelectorAll('h2')];
+
+  headings.forEach((heading) => { heading.id = heading.textContent.toLowerCase().replace(/\W+/g, '-'); });
+  toc.querySelector('nav').innerHTML = headings.map(({ id, textContent }) => `<a href="#${id}">${textContent}</a>`).join('');
+  const links = [...toc.querySelectorAll('a')];
+
+  const isNarrow = () => guide.clientWidth <= 600;
+  new ResizeObserver(() => { toc.open = !isNarrow(); }).observe(guide);
+
+  // The current section is the last heading that has passed the top, or the last one at the very end.
+  function markCurrent() {
+    const line = guide.getBoundingClientRect().top + 80;
+    const atEnd = guide.scrollTop + guide.clientHeight >= guide.scrollHeight - 2;
+    const passed = headings.filter((heading) => heading.getBoundingClientRect().top <= line).length;
+    const current = atEnd ? headings.length - 1 : Math.max(0, passed - 1);
+    links.forEach((link, i) => (i === current ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current')));
+  }
+  guide.addEventListener('scroll', markCurrent, { passive: true });
+  markCurrent();
+
+  // Plain anchor links work on a normal page; scrolling by hand keeps this embedded example in place.
+  toc.addEventListener('click', (event) => {
+    const index = links.indexOf(event.target);
+    if (index < 0) return;
+    event.preventDefault();
+    if (isNarrow()) toc.open = false;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    headings[index].scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+  });
+</script>

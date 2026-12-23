@@ -1,0 +1,75 @@
+<!-- Loading & Infinite Loop Motion: unknown wait gets a shimmering skeleton that only appears after 150ms, a measurable wait gets a real progress bar. -->
+<style>
+  .loading {
+    --bone: #E8E8E2;
+    --sweep: 1.4s;
+    display: grid;
+    gap: 20px;
+    max-width: 440px;
+    font-family: system-ui, sans-serif;
+    color: #101010;
+  }
+  .profile { display: grid; grid-template-columns: 56px 1fr; gap: 14px; align-items: center; min-height: 72px; padding: 16px; border: 1px solid #A5A59D; border-radius: 12px; }
+  .profile .face { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #F5E642; font-weight: 700; }
+  .profile p { margin: 0; line-height: 1.5; }
+  .skeleton :is(.face, p) { position: relative; overflow: hidden; background: var(--bone); color: transparent; }
+  .skeleton p { height: 14px; margin: 8px 0; border-radius: 7px; }
+  .skeleton p + p { width: 60%; }
+  .skeleton :is(.face, p)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / .75), transparent);
+    translate: -100%;
+    animation: shimmer var(--sweep) ease-in-out infinite;
+  }
+  @keyframes shimmer { to { translate: 100%; } }
+  .loading progress { width: 100%; height: 12px; accent-color: #101010; }
+  .loading label { display: grid; gap: 8px; }
+  .loading button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #F5E642; color: #101010; font: inherit; font-weight: 600; }
+  .loading button:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton :is(.face, p)::after { animation: none; }
+  }
+</style>
+
+<div class="loading">
+  <div class="profile" aria-live="polite"></div>
+  <label><span>Uploading portfolio.pdf: <output>0%</output></span>
+    <progress max="100" value="0"></progress>
+  </label>
+  <div><button type="button">Load again</button></div>
+</div>
+
+<script>
+  const profile = document.querySelector('.profile');
+  const bar = document.querySelector('.loading progress');
+  let timers = [];
+
+  function load() {
+    timers.forEach(clearTimeout);
+    profile.setAttribute('aria-busy', 'true');
+    profile.classList.remove('skeleton');
+    profile.innerHTML = '';
+    timers = [
+      // A fast answer never flashes a placeholder.
+      setTimeout(() => {
+        profile.classList.add('skeleton');
+        profile.innerHTML = '<div class="face"></div><div><p></p><p></p></div>';
+      }, 150),
+      setTimeout(() => {
+        profile.classList.remove('skeleton');
+        profile.innerHTML = '<div class="face" aria-hidden="true">MO</div><div><p><strong>Mina Okafor</strong></p><p>Product designer, Lagos</p></div>';
+        profile.setAttribute('aria-busy', 'false');
+      }, 3000),
+    ];
+    upload(0);
+  }
+  function upload(percent) {
+    bar.value = percent;
+    document.querySelector('.loading output').textContent = percent < 100 ? `${percent}%` : 'done';
+    if (percent < 100) timers.push(setTimeout(upload, 160, percent + 4));
+  }
+  document.querySelector('.loading button').addEventListener('click', load);
+  load();
+</script>

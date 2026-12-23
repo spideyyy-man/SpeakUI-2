@@ -1,0 +1,75 @@
+<!-- Star Rating: the top row fills in tenths, so 4.6 is not mistaken for 5; the row below asks for a score and gives every step a word. -->
+<style>
+  .reviews {
+    --star: 24px;
+    --ink: #101010;
+    max-width: 400px;
+    color: var(--ink);
+    font: 16px/1.5 system-ui, sans-serif;
+  }
+  .reviews h2 { margin: 0 0 6px; font-size: 20px; }
+
+  .average { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 28px; }
+  /* Two rows of stars on top of each other: empty ones, and filled ones cut off at the score. */
+  .stars, .stars::before {
+    display: block;
+    width: calc(var(--star) * 5);
+    height: var(--star);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23FFFFFF' stroke='%23101010' stroke-width='1.3' stroke-linejoin='round'%3E%3Cpath d='M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5L2.5 9.4l6.6-.9z'/%3E%3C/svg%3E") 0 0 / var(--star) repeat-x;
+  }
+  .stars::before {
+    content: "";
+    width: calc(var(--score) / 5 * 100%);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23F5E642' stroke='%23101010' stroke-width='1.3' stroke-linejoin='round'%3E%3Cpath d='M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5L2.5 9.4l6.6-.9z'/%3E%3C/svg%3E");
+  }
+  .average span { color: #575750; }
+
+  .rate { margin: 0; padding: 0; border: 0; }
+  .rate legend { margin-bottom: 6px; font-weight: 600; }
+  .choices { display: flex; width: fit-content; }
+  .choices label { position: relative; width: 48px; height: 48px; cursor: pointer; }
+  .choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+  .choices svg { display: block; padding: 4px; fill: #FFFFFF; stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; }
+  .choices label:has(:focus-visible) { outline: 2px solid var(--ink); border-radius: 6px; }
+
+  /* Fill a star when it, or any star after it, is chosen. While pointing, the pointer decides instead. */
+  .choices:not(:hover) label:is(:has(:checked), :has(~ label :checked)) svg,
+  .choices label:is(:hover, :has(~ label:hover)) svg { fill: #F5E642; }
+  .word { min-height: 24px; margin: 6px 0 0; }
+</style>
+
+<section class="reviews">
+  <h2>Copper kettle, 1.5 litres</h2>
+  <p class="average">
+    <i class="stars" style="--score: 4.6" role="img" aria-label="4.6 out of 5 stars"></i>
+    <strong aria-hidden="true">4.6</strong>
+    <span>from 318 reviews</span>
+  </p>
+  <form>
+    <fieldset class="rate">
+      <legend>How is yours?</legend>
+      <div class="choices"></div>
+      <p class="word" role="status">Choose a star</p>
+    </fieldset>
+  </form>
+</section>
+
+<script>
+  const words = ['Poor', 'Not great', 'Fine', 'Very good', 'Excellent'];
+  const choices = document.querySelector('.choices');
+  const word = document.querySelector('.word');
+  let chosen = 'Choose a star';
+
+  // Real radio buttons underneath: arrow keys, form values and screen readers all work.
+  choices.innerHTML = words.map((name, i) => `<label>
+    <input type="radio" name="stars" value="${i + 1}" aria-label="${i + 1} of 5, ${name}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+  </label>`).join('');
+
+  choices.addEventListener('change', (event) => { chosen = words[event.target.value - 1]; word.textContent = chosen; });
+  choices.addEventListener('pointerover', (event) => {
+    const label = event.target.closest('label');
+    if (label) word.textContent = words[label.querySelector('input').value - 1];
+  });
+  choices.addEventListener('pointerleave', () => { word.textContent = chosen; });
+</script>

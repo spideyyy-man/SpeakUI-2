@@ -1,0 +1,84 @@
+<!-- Notification Centre: unread items have a dot and bold text, and the bell counts them; open one or mark all as read and watch the count. -->
+<style>
+  .centre { position: relative; max-width: 420px; min-height: 400px; margin-left: auto; color: #101010; font-family: system-ui, sans-serif; }
+  .centre button { border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .centre button:focus-visible { outline: 3px solid #101010; outline-offset: 1px; }
+
+  .bell { position: relative; display: grid; place-items: center; width: 48px; height: 48px; margin-left: auto; }
+  .centre .bell { border: 1px solid #a5a59d; background: #f7f7f2; }
+  .bell svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .bell-count {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    min-width: 24px;
+    box-sizing: border-box;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: #101010;
+    color: #f5e642;
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+  .bell-count:empty { display: none; }
+
+  .panel { margin-top: 12px; padding: 12px; border: 1px solid #a5a59d; border-radius: 14px; background: #fff; }
+  .panel[hidden] { display: none; }
+  .panel-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .panel h2, .panel h3 { margin: 0; padding-left: 8px; font-size: 1.125rem; }
+  .panel h3 { margin-top: 12px; color: #575750; font-size: 0.875rem; }
+  .centre .mark-all { min-height: 40px; padding: 0 8px; text-decoration: underline; }
+  .panel ul { margin: 0; padding: 0; list-style: none; }
+  .centre .item { display: grid; grid-template-columns: 10px 1fr; align-items: baseline; gap: 2px 10px; width: 100%; padding: 10px 8px; text-align: left; }
+  .item:hover { background: #e8e8e2; }
+  .item small { grid-column: 2; color: #575750; font-size: 0.875rem; font-weight: 400; }
+  .item.unread { font-weight: 700; }
+  .item::before { content: ''; width: 10px; height: 10px; border-radius: 50%; }
+  .item.unread::before { background: #f5e642; box-shadow: 0 0 0 1.5px #101010; }
+</style>
+
+<section class="centre">
+  <button type="button" class="bell" aria-expanded="true" aria-controls="panel">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14l-2-3V10a5 5 0 0 0-10 0v4zM10 20h4" /></svg>
+    <span class="bell-count" aria-hidden="true"></span>
+  </button>
+  <div class="panel" id="panel">
+    <div class="panel-top"><h2>Notifications</h2><button type="button" class="mark-all">Mark all as read</button></div>
+    <h3>New</h3>
+    <ul>
+      <li><button type="button" class="item unread">Leo replied to your question<small>5 minutes ago</small></button></li>
+      <li><button type="button" class="item unread">Your workshop moved to room 4<small>1 hour ago</small></button></li>
+    </ul>
+    <h3>Earlier</h3>
+    <ul>
+      <li><button type="button" class="item unread">Receipt for May is ready<small>Yesterday</small></button></li>
+      <li><button type="button" class="item">Hana joined your group<small>Monday</small></button></li>
+    </ul>
+  </div>
+</section>
+
+<script>
+  const bell = document.querySelector('.bell');
+  const panel = document.querySelector('#panel');
+
+  function update() {
+    const unread = panel.querySelectorAll('.unread').length;
+    bell.querySelector('.bell-count').textContent = unread > 99 ? '99+' : unread || '';
+    bell.setAttribute('aria-label', `Notifications, ${unread} unread`);
+    panel.querySelectorAll('.item').forEach((item) => {
+      item.setAttribute('aria-description', item.matches('.unread') ? 'Unread' : 'Read');
+    });
+  }
+  function toggle(open) { panel.hidden = !open; bell.setAttribute('aria-expanded', open); }
+
+  bell.addEventListener('click', () => toggle(panel.hidden));
+  document.querySelector('.centre').addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') { toggle(false); bell.focus(); }
+  });
+  panel.addEventListener('click', (event) => {
+    if (event.target.closest('.mark-all')) panel.querySelectorAll('.unread').forEach((item) => item.classList.remove('unread'));
+    event.target.closest('.item')?.classList.remove('unread');
+    update();
+  });
+  update();
+</script>

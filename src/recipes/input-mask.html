@@ -1,0 +1,72 @@
+<!-- Input Mask: type or paste a number in any style and it is grouped 5-3-3; edit the middle and the caret stays where you were. -->
+<style>
+  .phone { display: grid; gap: 8px; max-width: 360px; color: #101010; font-family: system-ui, sans-serif; }
+  .phone label { font-size: 1.125rem; font-weight: 600; }
+  .phone p { margin: 0; color: #575750; }
+  .phone input {
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid #77776f;
+    border-radius: 8px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .phone input:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+  .phone input[aria-invalid='true'] { border: 2px solid #9f1d1d; }
+  .phone .error { min-height: 1.5em; color: #9f1d1d; font-weight: 600; }
+  .phone .stored { padding-top: 12px; border-top: 1px solid #a5a59d; }
+  .phone code { color: #101010; font-size: 1rem; }
+</style>
+
+<section class="phone">
+  <label for="mobile">Mobile number</label>
+  <p id="mobile-hint">We only text you about this delivery.</p>
+  <input id="mobile" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="07700 900 123" aria-describedby="mobile-hint mobile-error">
+  <p class="error" id="mobile-error" role="alert"></p>
+  <p class="stored">What gets saved: <code>nothing yet</code></p>
+</section>
+
+<script>
+  // Change the groups for other numbers: [2, 2, 2] for a sort code, [4, 4, 4, 4] for a card.
+  const GROUPS = [5, 3, 3];
+  const LENGTH = GROUPS.reduce((sum, size) => sum + size);
+  const input = document.querySelector('#mobile');
+  const error = document.querySelector('#mobile-error');
+  const stored = document.querySelector('.stored code');
+  let digits = '';
+
+  // Drops spaces, dashes and brackets, and turns +44 into 0.
+  const clean = (text) => text.replace(/^\s*\+44\s*(\(0\))?/, '0').replace(/\D/g, '').slice(0, LENGTH);
+
+  function format(raw) {
+    let start = 0;
+    return GROUPS.map((size) => raw.slice(start, (start += size))).filter(Boolean).join(' ');
+  }
+
+  input.addEventListener('input', () => {
+    const beforeCaret = clean(input.value.slice(0, input.selectionStart)).length;
+    digits = clean(input.value);
+    input.value = format(digits);
+
+    // Walk forward until the same number of digits is on the left of the caret.
+    let caret = 0;
+    for (let seen = 0; seen < beforeCaret; caret++) if (/\d/.test(input.value[caret])) seen++;
+    input.setSelectionRange(caret, caret);
+
+    stored.textContent = digits || 'nothing yet';
+    if (digits.length === LENGTH) showError('');
+  });
+
+  function showError(message) {
+    error.textContent = message;
+    input.setAttribute('aria-invalid', Boolean(message));
+  }
+
+  // Wait until people leave the field before saying anything is wrong.
+  input.addEventListener('blur', () => {
+    showError(digits && digits.length < LENGTH ? `This number is ${LENGTH - digits.length} digits short.` : '');
+  });
+</script>

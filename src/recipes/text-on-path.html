@@ -1,0 +1,56 @@
+<!-- Text on a Path: the words follow an invisible circle, and textLength spreads them so the end meets the start; change the radius and both numbers change together. -->
+<style>
+  .badge-demo {
+    --turn: 24s;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 24px 40px;
+    color: #101010; font-family: system-ui, sans-serif; line-height: 1.55;
+  }
+  .badge { flex: none; width: 220px; height: 220px; }
+  .badge .disc { fill: #F5E642; stroke: #101010; stroke-width: 2; }
+  .badge .words { fill: #101010; font-size: 17px; font-weight: 700; }
+  .badge .centre { fill: none; stroke: #101010; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .badge .words { transform-origin: 100px 100px; animation: turn var(--turn) linear infinite; }
+    .badge.is-paused .words { animation-play-state: paused; }
+    @keyframes turn { to { transform: rotate(1turn); } }
+  }
+  @media (prefers-reduced-motion: reduce) { .badge-text button { display: none; } }
+
+  .badge-text { flex: 1 1 240px; max-width: 42ch; }
+  .badge-text h2 { margin: 0 0 8px; }
+  .badge-text p { margin: 0 0 16px; color: #333333; }
+  .badge-text button {
+    min-height: 40px; padding: 0 16px; border: 1px solid #101010; border-radius: 8px;
+    background: none; color: inherit; font: inherit; cursor: pointer;
+  }
+  .badge-text button:focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+</style>
+
+<section class="badge-demo">
+  <svg class="badge" viewBox="0 0 200 200" role="img" aria-labelledby="badge-title">
+    <title id="badge-title">Baked by hand every morning</title>
+    <defs>
+      <!-- A full circle with radius 74, drawn clockwise from the left. -->
+      <path id="badge-ring" d="M26 100a74 74 0 1 1 148 0a74 74 0 1 1-148 0"/>
+    </defs>
+    <circle class="disc" cx="100" cy="100" r="98"/>
+    <text class="words">
+      <!-- 2 x 3.1416 x 74 is about 465: the length of the circle. -->
+      <textPath href="#badge-ring" textLength="462" lengthAdjust="spacing">BAKED BY HAND • EVERY MORNING •</textPath>
+    </text>
+    <path class="centre" d="M66 112q0-34 34-34t34 34q0 10-10 10H76q-10 0-10-10zM86 88l6 12M102 86l6 12M118 92l4 9"/>
+  </svg>
+  <div class="badge-text">
+    <h2>Still warm at eight</h2>
+    <p>We light the oven at four. The first loaves are on the shelf when the door opens, and when they are gone, they are gone.</p>
+    <button type="button" aria-pressed="false">Pause the badge</button>
+  </div>
+</section>
+
+<script>
+  document.querySelector('.badge-text button').addEventListener('click', ({ target }) => {
+    const paused = document.querySelector('.badge').classList.toggle('is-paused');
+    target.setAttribute('aria-pressed', paused);
+  });
+</script>

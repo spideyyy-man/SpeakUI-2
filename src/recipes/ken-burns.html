@@ -1,0 +1,71 @@
+<!-- Ken Burns Effect: each picture drifts and grows by 15% over nine seconds, each in its own direction, and only transform and opacity ever move. -->
+<style>
+  .slides {
+    --zoom: 1.15;
+    position: relative;
+    overflow: hidden;
+    height: 320px;
+    max-width: 760px;
+    border-radius: 16px;
+    background: #101010;
+    font-family: system-ui, sans-serif;
+  }
+  .slides figure {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    animation: 24s linear infinite both;
+    animation-name: fade;
+    animation-delay: calc(var(--i) * 8s - 1s); /* each starts as the one before begins to fade */
+  }
+  .slides svg { display: block; width: 100%; height: 100%; animation: 24s linear infinite both drift; animation-delay: inherit; }
+  .slides figcaption { position: absolute; left: 16px; bottom: 16px; padding: 8px 12px; border-radius: 8px; background: #101010; color: #F7F7F2; }
+  /* 24s for three slides: 1s in, 7s alone, 1s out. */
+  @keyframes fade {
+    0% { opacity: 0; }
+    4.17%, 33.33% { opacity: 1; }
+    37.5%, 100% { opacity: 0; }
+  }
+  @keyframes drift {
+    0% { transform: none; }
+    37.5%, 100% { transform: scale(var(--zoom)) translate(var(--pan)); }
+  }
+  .slides.paused :is(figure, svg) { animation-play-state: paused; }
+  .slides button { position: absolute; top: 12px; right: 12px; min-width: 76px; min-height: 40px; border: 0; border-radius: 10px; background: #F5E642; color: #101010; font: 600 15px system-ui, sans-serif; }
+  .slides button:focus-visible { outline: 3px solid #F7F7F2; outline-offset: 2px; }
+  /* Still pictures that only crossfade. */
+  @media (prefers-reduced-motion: reduce) { .slides svg { animation: none; } }
+</style>
+
+<section class="slides" aria-label="A week on the coast">
+  <figure style="--i:0; --pan:-4%, -3%">
+    <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A lighthouse on a headland at dusk">
+      <path fill="#575750" d="M0 0h400v240H0z"/><circle cx="110" cy="80" r="34" fill="#F5E642"/><path fill="#333" d="M0 170h400v70H0z"/>
+      <path fill="#101010" d="M220 180q60-50 180-40v100H220z"/><path fill="#F7F7F2" d="M300 70h22l6 76h-34zM298 58h26v12h-26z"/><path fill="#101010" d="M298 92h25l2 16h-28z"/>
+    </svg>
+    <figcaption>Monday, the north light</figcaption>
+  </figure>
+  <figure style="--i:1; --pan:5%, 2%">
+    <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Boats in a calm harbour">
+      <path fill="#E8E8E2" d="M0 0h400v240H0z"/><path fill="#A5A59D" d="M0 120l70-40 80 30 90-50 160 60v20H0z"/><path fill="#575750" d="M0 140h400v100H0z"/>
+      <path fill="#101010" d="M60 160h110l-18 26H76z"/><path fill="#F5E642" d="M112 90v64H72z"/><path fill="#F7F7F2" d="M240 176h90l-14 20h-62zM284 122v48h30z"/>
+    </svg>
+    <figcaption>Wednesday, waiting for wind</figcaption>
+  </figure>
+  <figure style="--i:2; --pan:0%, 5%">
+    <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A path through tall dunes">
+      <path fill="#F5E642" d="M0 0h400v240H0z"/><path fill="#E8E8E2" d="M0 110q100-60 200 0t200-20v150H0z"/><path fill="#A5A59D" d="M0 170q120-60 240 0t160 0v70H0z"/>
+      <path fill="#333" d="M190 240q-10-40 20-66t0-52l10 2q24 28 0 56t10 60z"/>
+    </svg>
+    <figcaption>Friday, over the dunes</figcaption>
+  </figure>
+  <button type="button">Pause</button>
+</section>
+
+<script>
+  document.querySelector('.slides button').addEventListener('click', (event) => {
+    const paused = document.querySelector('.slides').classList.toggle('paused');
+    event.target.textContent = paused ? 'Play' : 'Pause';
+  });
+</script>

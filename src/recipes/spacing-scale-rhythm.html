@@ -1,0 +1,47 @@
+<!-- 4px/8px Spacing Scale & Vertical Rhythm: headings get far more space above than below, so each one belongs to its own paragraph; switch to random gaps to feel the difference. -->
+<style>
+  .guide {
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --space-8: 32px;
+    max-width: 58ch; padding: var(--space-6); border: 1px solid #A5A59D; border-radius: 12px;
+    background: #F7F7F2; color: #101010; font-family: system-ui, sans-serif; line-height: 24px;
+  }
+  .guide h2 { margin: 0 0 var(--space-3); font-size: 1.5rem; line-height: 32px; }
+  .guide h3 { margin: var(--space-8) 0 var(--space-2); font-size: 1.125rem; line-height: 24px; }
+  .guide p { margin: 0 0 var(--space-4); color: #333333; }
+  .guide > :last-child { margin-bottom: 0; }
+
+  /* What happens when every gap is picked by eye. */
+  .guide.is-random h2 { margin-bottom: 27px; }
+  .guide.is-random h3 { margin: 13px 0 19px; }
+  .guide.is-random p { margin-bottom: 22px; }
+
+  .switch { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 16px; padding: 0; border: 0; color: #101010; font-family: system-ui, sans-serif; }
+  .switch label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+  .switch input { width: 18px; height: 18px; margin: 0; accent-color: #101010; }
+  .switch input:focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+</style>
+
+<fieldset class="switch" aria-label="Spacing">
+  <label><input type="radio" name="spacing" value="scale" checked> On the scale</label>
+  <label><input type="radio" name="spacing" value="random"> Random gaps</label>
+</fieldset>
+
+<article class="guide">
+  <h2>Caring for a wooden board</h2>
+  <p>A good board lasts for decades if it never stays wet.</p>
+  <h3>After every use</h3>
+  <p>Rinse it with warm water, wipe it, and stand it on its edge so both faces dry evenly.</p>
+  <h3>Once a month</h3>
+  <p>Rub in a spoonful of food-safe oil along the grain. Leave it overnight, then wipe off what is left.</p>
+</article>
+
+<script>
+  document.querySelector('.switch').addEventListener('change', (event) => {
+    document.querySelector('.guide').classList.toggle('is-random', event.target.value === 'random');
+  });
+</script>

@@ -1,0 +1,85 @@
+<!-- Page & View Transitions: Continue slides the step in from the right, Back slides it in from the left, so the motion tells you which way you went. -->
+<style>
+  :root {
+    --distance: 16px; /* 8 to 16px is plenty */
+    --time: 200ms; /* 160 to 240ms */
+  }
+  .flow {
+    max-width: 440px;
+    padding: 24px;
+    border: 1px solid #A5A59D;
+    border-radius: 12px;
+    background: #FFFFFF;
+    color: #101010;
+    font: 16px/1.5 system-ui, sans-serif;
+  }
+  .step { min-height: 150px; view-transition-name: step; }
+  .step h2 { margin: 4px 0 8px; font-size: 24px; line-height: 1.2; }
+  .step h2:focus { outline: 0; }
+  .step p { margin: 0; color: #575750; }
+  .nav { display: flex; justify-content: space-between; }
+  .nav button {
+    min-height: 42px;
+    padding: 0 16px;
+    border: 1px solid #101010;
+    border-radius: 6px;
+    background: #FFFFFF;
+    color: #101010;
+    font: 600 15px system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .nav .next { margin-left: auto; background: #F5E642; }
+  .nav button:focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+
+  /* Only the step moves. The rest of the page swaps at once. */
+  ::view-transition-group(root) { animation: none; }
+  ::view-transition-old(root) { display: none; }
+  ::view-transition-new(root) { animation: none; }
+  ::view-transition-old(step) { animation: leave var(--time) ease both; }
+  ::view-transition-new(step) { animation: enter var(--time) ease both; }
+  /* --way is 1 going forward and -1 going back. */
+  @keyframes leave { to { opacity: 0; transform: translateX(calc(var(--way, 1) * -1 * var(--distance))); } }
+  @keyframes enter { from { opacity: 0; transform: translateX(calc(var(--way, 1) * var(--distance))); } }
+  @media (prefers-reduced-motion: reduce) {
+    :root { --way: 0 !important; } /* becomes a plain crossfade */
+  }
+</style>
+
+<section class="flow" aria-label="Set up your studio">
+  <div class="step"></div>
+  <div class="nav">
+    <button class="back" type="button">Back</button>
+    <button class="next" type="button">Continue</button>
+  </div>
+</section>
+
+<script>
+  const steps = [
+    ['Name your studio', 'Clients see this name on invoices and booking pages.'],
+    ['Set your hours', 'People can only book inside the hours you choose.'],
+    ['Invite your team', 'Add colleagues now, or do it later from Settings.'],
+  ];
+  const view = document.querySelector('.step');
+  const back = document.querySelector('.back');
+  const next = document.querySelector('.next');
+  let current = 0;
+
+  function render() {
+    const [title, text] = steps[current];
+    view.innerHTML = `<p>Step ${current + 1} of ${steps.length}</p><h2 tabindex="-1">${title}</h2><p>${text}</p>`;
+    back.hidden = current === 0;
+    next.hidden = current === steps.length - 1;
+  }
+
+  function go(direction) {
+    current += direction;
+    document.documentElement.style.setProperty('--way', direction);
+    const update = () => { render(); view.querySelector('h2').focus(); };
+    if (!document.startViewTransition) return update(); // older browsers just swap
+    document.startViewTransition(update).ready.catch(() => {}); // skipped when clicked quickly
+  }
+
+  back.addEventListener('click', () => go(-1));
+  next.addEventListener('click', () => go(1));
+  render();
+</script>

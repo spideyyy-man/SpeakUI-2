@@ -1,0 +1,95 @@
+<!-- One-Time Code Input: the six boxes are only drawn; one real input lies over them, which is why pasting and phone autofill simply work. -->
+<style>
+  .verify {
+    --box: 42px;
+    --ink: #101010;
+    max-width: 360px;
+    color: var(--ink);
+    font: 16px/1.5 system-ui, sans-serif;
+  }
+  .verify h2 { margin: 0 0 4px; font-size: 22px; }
+  .verify p { margin: 0; color: #575750; }
+  .verify label { display: block; margin: 20px 0 8px; font-weight: 600; font-size: 15px; }
+
+  .code { position: relative; width: fit-content; }
+  .boxes { display: flex; gap: 5px; }
+  .boxes span {
+    display: grid;
+    place-items: center;
+    width: var(--box);
+    height: 54px;
+    box-sizing: border-box;
+    border: 1px solid #575750;
+    border-radius: 8px;
+    background: #FFFFFF;
+    font-size: 24px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .boxes span:nth-child(4) { margin-left: 8px; } /* two groups of three are easier to read */
+  .code:focus-within .is-next { border-color: var(--ink); outline: 2px solid var(--ink); background: #F5E642; }
+  .code input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    opacity: 0; /* invisible, but still focusable, readable and fillable */
+    font-size: 16px;
+    cursor: text;
+  }
+  .verify .message { min-height: 48px; margin-top: 12px; color: var(--ink); }
+  .verify button { min-height: 40px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .verify button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+</style>
+
+<form class="verify">
+  <h2>Check your phone</h2>
+  <p>We sent a code to the number ending 482. For this example it is 240617.</p>
+  <label for="code">Six-digit code</label>
+  <div class="code">
+    <div class="boxes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" aria-describedby="message">
+  </div>
+  <p class="message" id="message" role="status"></p>
+  <button type="button">Send a new code</button>
+</form>
+
+<script>
+  const form = document.querySelector('.verify');
+  const input = form.querySelector('input');
+  const boxes = [...form.querySelectorAll('.boxes span')];
+  const message = form.querySelector('.message');
+
+  function draw() {
+    boxes.forEach((box, i) => {
+      box.textContent = input.value[i] ?? '';
+      box.classList.toggle('is-next', i === Math.min(input.value.length, boxes.length - 1));
+    });
+  }
+  // The caret is hidden, so keep it at the end: Backspace then always removes the last digit.
+  const caretToEnd = () => input.setSelectionRange(input.value.length, input.value.length);
+
+  input.addEventListener('input', () => {
+    input.value = input.value.replace(/\D/g, '').slice(0, boxes.length); // "240 617" pastes fine
+    message.textContent = '';
+    draw();
+    if (input.value.length === boxes.length) form.requestSubmit(); // no button needed
+  });
+  input.addEventListener('focus', caretToEnd);
+  input.addEventListener('click', caretToEnd);
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (input.value === '240617') { message.textContent = 'Code accepted. You are signed in.'; return; } // check it on your server
+    message.textContent = input.value.length < boxes.length ? 'Enter all six digits.' : 'That code did not match. Check the text message and try again.';
+    if (input.value.length === boxes.length) { input.value = ''; draw(); }
+  });
+  form.querySelector('button').addEventListener('click', () => {
+    input.value = '';
+    draw();
+    message.textContent = 'New code sent. The old one no longer works.';
+    input.focus();
+  });
+  draw();
+</script>

@@ -1,0 +1,63 @@
+<!-- Chat Bubbles: side shows who is talking, and space shows turns; compare --in-group with --between and look at the squared last corner. -->
+<style>
+  .chat {
+    --in-group: 3px;
+    --between: 18px;
+    --corner: 18px;
+    display: grid;
+    gap: var(--between);
+    max-width: 460px;
+    margin: 0;
+    padding: 20px;
+    border: 1px solid #a5a59d;
+    border-radius: 16px;
+    background: #fff;
+    color: #101010;
+    font-family: system-ui, sans-serif;
+    list-style: none;
+  }
+  .turn { display: grid; justify-items: start; gap: var(--in-group); }
+  .turn.mine { justify-items: end; }
+  .turn p {
+    max-width: 78%;
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: var(--corner);
+    background: #e8e8e2;
+    line-height: 1.4;
+  }
+  .turn.mine p { background: #f5e642; }
+  /* Only the last bubble in a turn gets the squared corner. */
+  .turn p:last-of-type { border-bottom-left-radius: 4px; }
+  .turn.mine p:last-of-type { border-bottom-left-radius: var(--corner); border-bottom-right-radius: 4px; }
+  .turn time { padding: 2px 6px 0; color: #575750; font-size: 0.8125rem; }
+
+  .typing { display: flex; gap: 5px; }
+  .typing i { width: 7px; height: 7px; border-radius: 50%; background: #575750; animation: typing 1.2s infinite; }
+  .typing i:nth-of-type(2) { animation-delay: 150ms; }
+  .typing i:nth-of-type(3) { animation-delay: 300ms; }
+  @keyframes typing { 0%, 60%, 100% { opacity: 0.35; } 30% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .typing i { animation: none; } }
+
+  /* Sides mean nothing to a screen reader, so each turn still names its sender. */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+
+<ol class="chat" aria-label="Chat with Marta">
+  <li class="turn">
+    <span class="sr-only">Marta said:</span>
+    <p>Hi! The bike is ready.</p>
+    <p>I replaced the chain and trued the back wheel.</p>
+    <time datetime="10:42">10:42</time>
+  </li>
+  <li class="turn mine">
+    <span class="sr-only">You said:</span>
+    <p>That was quick, thank you.</p>
+    <p>Can I collect it at five?</p>
+    <time datetime="10:45">10:45</time>
+  </li>
+  <li class="turn">
+    <span class="sr-only">Marta is typing</span>
+    <p class="typing" aria-hidden="true"><i></i><i></i><i></i></p>
+  </li>
+</ol>

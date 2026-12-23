@@ -1,0 +1,74 @@
+<!-- Skeleton Loaders & Empty States: the grey blocks have the same size as the real rows, so nothing jumps; each kind of empty gets its own message and action. -->
+<style>
+  .projects {
+    --row-height: 64px;
+    max-width: 560px; color: #101010; font-family: system-ui, sans-serif;
+  }
+  .projects button {
+    min-height: 36px; padding: 0 14px; border: 1px solid #101010; border-radius: 8px;
+    background: none; color: inherit; font: inherit; cursor: pointer;
+  }
+  .projects button[aria-pressed="true"] { background: #101010; color: #F7F7F2; }
+  .projects button:focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+  .states { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .panel { min-height: calc(var(--row-height) * 3 + 2px); border: 1px solid #A5A59D; border-radius: 12px; background: #F7F7F2; }
+
+  .row { display: grid; grid-template-columns: 40px 1fr; gap: 0 12px; align-content: center; height: var(--row-height); padding: 0 16px; }
+  .row + .row { border-top: 1px solid #E8E8E2; }
+  .thumb { grid-row: span 2; width: 40px; height: 40px; border-radius: 8px; background: #F5E642; }
+  .name { font-weight: 600; line-height: 20px; }
+  .meta { color: #575750; font-size: 0.875rem; line-height: 20px; }
+
+  .skeleton :is(.thumb, .name, .meta) { background: #E8E8E2; }
+  .skeleton :is(.name, .meta) { height: 12px; margin: 4px 0; border-radius: 4px; }
+  .skeleton .name { width: 45%; }
+  .skeleton .meta { width: 70%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .skeleton { animation: breathe 1.4s ease-in-out infinite alternate; }
+    @keyframes breathe { to { opacity: 0.5; } }
+  }
+
+  .empty { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: inherit; padding: 16px; text-align: center; }
+  .empty p { max-width: 38ch; margin: 0 0 8px; color: #575750; }
+  .projects .empty button { background: #F5E642; font-weight: 600; }
+</style>
+
+<section class="projects" aria-label="Projects">
+  <div class="states" role="group" aria-label="Preview a state">
+    <button type="button" data-state="loaded">Load projects</button>
+    <button type="button" data-state="first">New account</button>
+    <button type="button" data-state="none">No matches</button>
+  </div>
+  <div class="panel" aria-live="polite"></div>
+</section>
+
+<script>
+  const panel = document.querySelector('.panel');
+  const buttons = document.querySelectorAll('.states button');
+  const row = (name, meta) =>
+    `<div class="row"><span class="thumb"></span><span class="name">${name}</span><span class="meta">${meta}</span></div>`;
+  const empty = (title, text, action) =>
+    `<div class="empty"><strong>${title}</strong><p>${text}</p><button type="button">${action}</button></div>`;
+
+  const views = {
+    loading: '<div aria-hidden="true">' + row('', '').replace('"row"', '"row skeleton"').repeat(3) + '</div>',
+    loaded: row('Harbour website', 'Edited today by Mina') + row('Autumn menu', 'Edited on Monday') + row('Ticket scanner', 'Edited in May'),
+    first: empty('Start your first project', 'Projects keep drafts, files and comments together.', 'Create project'),
+    none: empty('Nothing matches “harbor”', 'Check the spelling, or search all projects again.', 'Clear search'),
+  };
+
+  let timer;
+  function show(state) {
+    clearTimeout(timer);
+    buttons.forEach((button) => button.setAttribute('aria-pressed', button.dataset.state === state));
+    panel.setAttribute('aria-busy', state === 'loaded');
+    panel.innerHTML = state === 'loaded' ? views.loading : views[state];
+    if (state !== 'loaded') return;
+    timer = setTimeout(() => { // stands in for your request
+      panel.innerHTML = views.loaded;
+      panel.setAttribute('aria-busy', 'false');
+    }, 1800);
+  }
+  buttons.forEach((button) => button.addEventListener('click', () => show(button.dataset.state)));
+  show('loaded');
+</script>

@@ -1,0 +1,70 @@
+<!-- Structural Hairlines & Focus Rings: one hairline colour per surface does all the dividing; press Tab to see the focus ring sit clear of each button's own border. -->
+<style>
+  .surface {
+    --surface: #FFFFFF;
+    --text: #101010;
+    --quiet: #575750;
+    --hairline: rgb(16 16 16 / 0.2);
+    --ring: #101010;
+    --ring-gap: 2px; /* try 4px for an even clearer ring */
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    font: 15px/1.4 system-ui, sans-serif;
+  }
+  /* A dark surface only changes the tokens. Shadows would vanish here; a light hairline does not. */
+  .surface-dark {
+    --surface: #101010;
+    --text: #F7F7F2;
+    --quiet: #A5A59D;
+    --hairline: rgb(247 247 242 / 0.2);
+    --ring: #F5E642;
+  }
+  .surface h2 { margin: 0; padding: 14px 16px; font-size: 16px; }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--hairline); /* one line between rows, not a box around each */
+  }
+  .row p { margin: 0; }
+  .row small { display: block; font-size: 13px; color: var(--quiet); }
+  .row button {
+    flex: none;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--quiet);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .row button:hover { border-color: var(--text); }
+  .row button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: var(--ring-gap);
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 20px;
+    max-width: 760px;
+  }
+</style>
+
+<div class="pair">
+  <section class="surface">
+    <h2>Signed-in devices</h2>
+    <div class="row"><p>Studio desktop<small>Leeds, active now</small></p><button type="button" aria-label="Sign out Studio desktop">Sign out</button></div>
+    <div class="row"><p>Phone<small>Leeds, 2 hours ago</small></p><button type="button" aria-label="Sign out Phone">Sign out</button></div>
+  </section>
+  <section class="surface surface-dark">
+    <h2>API keys</h2>
+    <div class="row"><p>Production<small>Used 4 minutes ago</small></p><button type="button" aria-label="Rotate Production key">Rotate</button></div>
+    <div class="row"><p>Staging<small>Used yesterday</small></p><button type="button" aria-label="Rotate Staging key">Rotate</button></div>
+  </section>
+</div>

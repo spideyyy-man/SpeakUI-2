@@ -1,0 +1,62 @@
+<!-- Bento Grid: one tile spans two columns and two rows so the eye lands there first; one gap, one radius and one padding hold the rest together. -->
+<style>
+  .bento-frame { container-type: inline-size; font-family: system-ui, sans-serif; color: #101010; }
+  .bento {
+    --gap: 8px;
+    --radius: 16px;
+    --pad: 18px;
+    display: grid;
+    gap: var(--gap);
+  }
+  .tile {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 130px;
+    box-sizing: border-box;
+    padding: var(--pad);
+    border-radius: var(--radius);
+    background: #E8E8E2;
+  }
+  .tile h3 { margin: 0; font-size: 16px; }
+  .tile p { margin: 0; line-height: 1.45; }
+  .tile.hero { background: #F5E642; }
+  .hero h3 { font-size: 24px; line-height: 1.2; }
+  .hero ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .hero li { padding: 10px 12px; border-radius: 8px; background: #fff; }
+  .tile.dark { background: #101010; color: #F7F7F2; }
+  .big { font-size: 38px; font-weight: 700; line-height: 1; }
+  .bars { display: flex; align-items: end; gap: 6px; height: 48px; }
+  .bars i { flex: 1; height: var(--h); border-radius: 3px; background: #333; }
+
+  @container (min-width: 440px) {
+    .bento { grid-template-columns: repeat(2, 1fr); }
+    .hero, .wide { grid-column: span 2; }
+  }
+  @container (min-width: 720px) {
+    .bento { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 180px; }
+    .hero { grid-row: span 2; }
+  }
+</style>
+
+<div class="bento-frame">
+  <section class="bento" aria-label="What Roundup does">
+    <article class="tile hero">
+      <h3>Monday, already summed up</h3>
+      <ul>
+        <li>Lisbon launch moved to 14 May</li>
+        <li>Two invoices need a signature</li>
+        <li>Tomas is away until Thursday</li>
+      </ul>
+    </article>
+    <article class="tile dark"><h3>Hours saved</h3><p class="big">3.5</p></article>
+    <article class="tile"><h3>Works with</h3><p>Mail, calendar and team chat</p></article>
+    <article class="tile wide">
+      <h3>Quieter by Friday</h3>
+      <div class="bars" role="img" aria-label="Messages per day fall from 90 on Monday to 24 on Friday">
+        <i style="--h:100%"></i><i style="--h:78%"></i><i style="--h:60%"></i><i style="--h:41%"></i><i style="--h:27%"></i>
+      </div>
+    </article>
+  </section>
+</div>

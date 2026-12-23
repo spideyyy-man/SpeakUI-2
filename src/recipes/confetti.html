@@ -1,0 +1,78 @@
+<!-- Confetti: one short burst from both lower corners for a real first; pieces fly behind the message, and people who turn motion off just get the message. -->
+<style>
+  .milestone {
+    position: relative; overflow: hidden; display: grid; place-items: center; min-height: 340px; padding: 24px;
+    border: 1px solid #A5A59D; border-radius: 16px; background: #F7F7F2; color: #101010; box-sizing: border-box;
+    font-family: system-ui, sans-serif; text-align: center;
+  }
+  .milestone canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .message { position: relative; max-width: 34ch; padding: 20px; border-radius: 12px; background: #F7F7F2; }
+  .message h2 { margin: 0 0 8px; font-size: 1.5rem; }
+  .message p { margin: 0 0 20px; color: #575750; line-height: 1.5; }
+  .message button {
+    min-height: 44px; padding: 0 20px; border: 1px solid #101010; border-radius: 8px;
+    background: #F5E642; color: #101010; font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .message button:focus-visible { outline: 2px solid #101010; outline-offset: 3px; }
+</style>
+
+<section class="milestone">
+  <canvas aria-hidden="true"></canvas>
+  <div class="message">
+    <div role="status">
+      <h2>Your shop is ready</h2>
+      <p>Everything is filled in. Publish it when you feel good about it.</p>
+    </div>
+    <button type="button">Publish my first shop</button>
+  </div>
+</section>
+
+<script>
+  const settings = { pieces: 60, seconds: 2.2, gravity: 900, colors: ['#F5E642', '#101010', '#A5A59D', '#575750'] };
+  const canvas = document.querySelector('.milestone canvas');
+  const ctx = canvas.getContext('2d');
+  const between = (min, max) => min + Math.random() * (max - min);
+  let frame;
+
+  function burst() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    cancelAnimationFrame(frame);
+    const { clientWidth: width, clientHeight: height } = canvas;
+    canvas.width = width * devicePixelRatio;
+    canvas.height = height * devicePixelRatio;
+    ctx.scale(devicePixelRatio, devicePixelRatio);
+
+    const pieces = Array.from({ length: settings.pieces }, (_, i) => {
+      const side = i % 2 ? 1 : -1; // odd pieces start bottom left, even ones bottom right
+      return {
+        x: side === 1 ? 0 : width, y: height,
+        vx: side * between(0.1, 0.8) * width, vy: -between(480, 840),
+        size: between(6, 11), spin: between(-9, 9), color: settings.colors[i % 4],
+      };
+    });
+
+    const start = performance.now();
+    frame = requestAnimationFrame(function draw(now) {
+      const t = Math.max(0, now - start) / 1000;
+      ctx.clearRect(0, 0, width, height);
+      if (t > settings.seconds) return;
+      ctx.globalAlpha = Math.min(1, (settings.seconds - t) * 2); // fade over the last half second
+      for (const piece of pieces) {
+        ctx.save();
+        ctx.translate(piece.x + piece.vx * t, piece.y + piece.vy * t + (settings.gravity * t * t) / 2);
+        ctx.rotate(piece.spin * t);
+        ctx.fillStyle = piece.color;
+        ctx.fillRect(-piece.size / 2, -piece.size / 4, piece.size, piece.size / 2);
+        ctx.restore();
+      }
+      frame = requestAnimationFrame(draw);
+    });
+  }
+
+  document.querySelector('.message button').addEventListener('click', (event) => {
+    document.querySelector('.message h2').textContent = 'Your first shop is live';
+    document.querySelector('.message p').textContent = 'Customers can find it now. Share the link with three people today.';
+    event.target.textContent = 'Celebrate again';
+    burst();
+  });
+</script>

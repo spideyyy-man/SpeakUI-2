@@ -1,0 +1,79 @@
+<!-- 3D Transforms & Spatial Camera: the same three layers are shown with perspective, without it, and flat; only the perspective and translateZ values differ. -->
+<style>
+  .viewer {
+    --camera: 900px; /* smaller = closer camera, stronger distortion */
+    --gap: 60px;     /* distance between layers */
+    --turn: -35deg;
+    max-width: 520px;
+    color: #101010;
+    font: 15px/1.4 system-ui, sans-serif;
+  }
+  .scene {
+    display: grid;
+    place-items: center;
+    height: 270px;
+    overflow: hidden;
+    border: 1px solid #A5A59D;
+    border-radius: 12px;
+    background: #E8E8E2;
+    perspective: var(--camera);
+  }
+  .stack {
+    position: relative;
+    width: 180px;
+    height: 120px;
+    transform-style: preserve-3d; /* children keep their own depth */
+    transform: rotateX(55deg) rotateZ(var(--turn));
+    transition: transform 400ms ease;
+  }
+  .layer {
+    position: absolute;
+    inset: 0;
+    padding: 8px 10px;
+    box-sizing: border-box;
+    border: 1px solid #101010;
+    border-radius: 8px;
+    font-weight: 600;
+    transform: translateZ(calc((var(--level) - 1) * var(--gap)));
+    transition: transform 400ms ease;
+  }
+  .canvas { --level: 0; background: #FFFFFF; }
+  .panel { --level: 1; inset: 34px 0 0 20px; background: #E8E8E2; }
+  .overlay { --level: 2; inset: 68px 0 0 60px; background: #F5E642; }
+
+  .scene:has(~ .controls [value="parallel"]:checked) { perspective: none; }
+  .viewer:has([value="flat"]:checked) { --gap: 0px; }
+  .viewer:has([value="flat"]:checked) .stack { transform: none; }
+
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 12px 0 0; padding: 0; border: 0; }
+  .controls label { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+  .controls input { margin: 0; accent-color: #101010; }
+  .controls [type="radio"] { width: 18px; height: 18px; }
+  .controls button { min-height: 36px; padding: 0 12px; border: 1px solid #101010; border-radius: 6px; background: #FFFFFF; color: inherit; font: inherit; cursor: pointer; }
+  .controls :focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .stack, .layer { transition: none; } }
+</style>
+
+<form class="viewer">
+  <div class="scene" role="img" aria-label="Three stacked layers: canvas at the bottom, panel above it, overlay on top">
+    <div class="stack">
+      <div class="layer canvas">Canvas</div>
+      <div class="layer panel">Panel</div>
+      <div class="layer overlay">Overlay</div>
+    </div>
+  </div>
+  <fieldset class="controls" aria-label="Camera">
+    <label><input type="radio" name="view" value="perspective" checked> Perspective</label>
+    <label><input type="radio" name="view" value="parallel"> Parallel lines</label>
+    <label><input type="radio" name="view" value="flat"> Flat</label>
+    <label>Turn <input type="range" name="turn" min="-80" max="10" value="-35"></label>
+    <button type="reset">Reset camera</button>
+  </fieldset>
+</form>
+
+<script>
+  const viewer = document.querySelector('.viewer');
+  viewer.addEventListener('submit', (event) => event.preventDefault());
+  viewer.turn.addEventListener('input', () => viewer.style.setProperty('--turn', `${viewer.turn.value}deg`));
+  viewer.addEventListener('reset', () => viewer.style.removeProperty('--turn'));
+</script>

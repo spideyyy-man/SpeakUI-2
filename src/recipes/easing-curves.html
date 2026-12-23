@@ -1,0 +1,57 @@
+<!-- Easing Functions & Timing Curves: every dot travels for the same time; only the curve differs, so edit the cubic-bezier numbers and race them again. -->
+<style>
+  .race {
+    --enter: 900ms;
+    --exit: 650ms; /* leaving is about a quarter faster than arriving */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --ease-in: cubic-bezier(0.5, 0, 0.75, 0);
+    display: grid; gap: 16px; max-width: 640px;
+    color: #101010; font-family: system-ui, sans-serif;
+  }
+  .lane { display: grid; gap: 6px; }
+  .lane-name { font-weight: 600; }
+  .lane-use { color: #575750; font-weight: 400; }
+  .track { container-type: inline-size; padding: 4px; border-radius: 999px; background: #E8E8E2; }
+  .dot {
+    width: 28px; height: 28px; border: 1px solid #101010; border-radius: 50%; background: #F5E642;
+    transition: transform var(--exit) var(--ease-in);
+  }
+  .race.is-moved .dot { transform: translateX(calc(100cqi - 100%)); transition: transform var(--enter) var(--curve); }
+  .race button {
+    justify-self: start; min-height: 40px; padding: 0 18px; border: 0; border-radius: 8px;
+    background: #101010; color: #F7F7F2; font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .race button:focus-visible { outline: 2px solid #101010; outline-offset: 3px; }
+
+  /* People who ask for less motion get the result without the journey. */
+  @media (prefers-reduced-motion: reduce) {
+    .race .dot, .race.is-moved .dot { transition: none; }
+  }
+</style>
+
+<section class="race" aria-label="Easing comparison">
+  <div class="lane">
+    <span class="lane-name">Ease-out <span class="lane-use">for menus, drawers and anything a person triggers</span></span>
+    <div class="track"><div class="dot" style="--curve: var(--ease-out)"></div></div>
+  </div>
+  <div class="lane">
+    <span class="lane-name">Ease-in-out <span class="lane-use">for things moving from one place to another</span></span>
+    <div class="track"><div class="dot" style="--curve: var(--ease-in-out)"></div></div>
+  </div>
+  <div class="lane">
+    <span class="lane-name">Linear <span class="lane-use">only for spinners and progress</span></span>
+    <div class="track"><div class="dot" style="--curve: linear"></div></div>
+  </div>
+  <button type="button">Send across</button>
+</section>
+
+<script>
+  const race = document.querySelector('.race');
+  const send = race.querySelector('button');
+
+  send.addEventListener('click', () => {
+    const moved = race.classList.toggle('is-moved');
+    send.textContent = moved ? 'Bring back' : 'Send across';
+  });
+</script>

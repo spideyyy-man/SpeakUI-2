@@ -1,0 +1,90 @@
+<!-- Stories: open a ringed photo; each bar is one slide, the right side goes on, the left side goes back, and holding a finger down pauses it. -->
+<style>
+  .rings, .viewer { --seconds: 5s; --ink: #101010; font: 15px/1.4 system-ui, sans-serif; color: var(--ink); }
+  .rings { display: flex; gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .rings button { display: grid; justify-items: center; gap: 8px; padding: 6px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .rings i { display: grid; place-items: center; width: 60px; height: 60px; border: 3px solid #FFFFFF; border-radius: 50%; outline: 3px solid var(--ink); background: #F5E642; font: 700 20px system-ui, sans-serif; }
+  .rings .is-seen i { outline: 1px solid #A5A59D; background: #E8E8E2; }
+  .rings :focus-visible { outline: 2px solid var(--ink); }
+
+  .viewer { width: min(270px, 90vw); height: min(400px, 92vh); padding: 0; overflow: hidden; border: 0; border-radius: 16px; background: var(--ink); color: #F7F7F2; user-select: none; touch-action: manipulation; }
+  .viewer::backdrop { background: rgb(16 16 16 / 0.75); }
+  .viewer[open] { display: grid; grid-template: 1fr / 30% 70%; }
+  .slide { grid-area: 1 / 1 / 2 / 3; display: grid; align-content: end; gap: 6px; padding: 20px; background: var(--back); }
+  .slide strong { font-size: 26px; line-height: 1.15; }
+  .slide span { opacity: 0.85; }
+  .viewer button { position: relative; border: 0; background: none; color: inherit; cursor: pointer; }
+  .viewer .zone { z-index: 1; }
+  .viewer .zone:focus-visible { outline: 2px solid #F5E642; outline-offset: -6px; border-radius: 14px; }
+  .viewer .close { position: absolute; z-index: 2; top: 20px; right: 8px; width: 40px; height: 40px; font-size: 24px; }
+  .viewer .close:focus-visible { outline: 2px solid #F5E642; }
+
+  .segments { position: absolute; z-index: 2; inset: 12px 12px auto; display: flex; gap: 4px; pointer-events: none; }
+  .segments i { flex: 1; height: 3px; overflow: hidden; border-radius: 2px; background: rgb(247 247 242 / 0.35); }
+  .segments i::after { content: ""; display: block; height: 100%; background: #F7F7F2; transform: scaleX(0); transform-origin: left; }
+  .segments .is-done::after { transform: none; }
+  .segments .is-now::after { animation: play var(--seconds) linear forwards; }
+  .viewer.is-held .segments i::after { animation-play-state: paused; }
+  @keyframes play { to { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .segments .is-now::after { animation: none; transform: none; } } /* no timer: people move on themselves */
+</style>
+
+<ul class="rings">
+  <li><button type="button" data-who="Orla"><i aria-hidden="true">O</i>Orla</button></li>
+  <li><button type="button" data-who="Dev"><i aria-hidden="true">D</i>Dev</button></li>
+</ul>
+<dialog class="viewer">
+  <div class="slide" aria-live="polite"></div>
+  <div class="segments" aria-hidden="true"></div>
+  <button class="zone" type="button" data-step="-1" aria-label="Previous"></button>
+  <button class="zone" type="button" data-step="1" aria-label="Next"></button>
+  <button class="close" type="button" aria-label="Close">&times;</button>
+</dialog>
+
+<script>
+  const stories = { // use a photo as the background in your app: url(...) center / cover
+    Orla: [['Up at five', 'The ferry is late again', '#333333'], ['Found the cove', 'Forty minutes on foot', '#4A4A2E'], ['Worth it', 'Water: 14 degrees', '#5B4B33']],
+    Dev: [['New oven day', 'It only just fits the door', '#53372C'], ['First loaf', 'A little flat, still gone in minutes', '#3A3F36']],
+  };
+  const viewer = document.querySelector('.viewer');
+  const segments = viewer.querySelector('.segments');
+  let who = '';
+  let index = 0;
+  let pressedAt = 0;
+
+  function show(next) {
+    if (next >= stories[who].length) return viewer.close();
+    index = Math.max(0, next);
+    const [title, text, back] = stories[who][index];
+    const slide = viewer.querySelector('.slide');
+    slide.innerHTML = `<strong>${title}</strong><span>${text}</span>`;
+    slide.style.setProperty('--back', back);
+    segments.innerHTML = stories[who].map((_, i) => `<i class="${i < index ? 'is-done' : i === index ? 'is-now' : ''}"></i>`).join('');
+  }
+  const hold = (held) => viewer.classList.toggle('is-held', held);
+
+  document.querySelector('.rings').addEventListener('click', (event) => {
+    const ring = event.target.closest('button');
+    if (!ring) return;
+    who = ring.dataset.who;
+    ring.classList.add('is-seen');
+    viewer.setAttribute('aria-label', `${who}'s story`);
+    hold(false);
+    viewer.showModal();
+    show(0);
+  });
+  segments.addEventListener('animationend', () => show(index + 1)); // the bar itself is the timer
+  viewer.addEventListener('pointerdown', () => { pressedAt = Date.now(); hold(true); });
+  for (const end of ['pointerup', 'pointercancel', 'pointerleave']) viewer.addEventListener(end, () => hold(false));
+  viewer.addEventListener('contextmenu', (event) => event.preventDefault()); // a long press must not open a menu
+  viewer.addEventListener('click', (event) => {
+    const { step } = event.target.dataset;
+    if (event.target.matches('.close')) viewer.close();
+    else if (step && (event.detail === 0 || Date.now() - pressedAt < 300)) show(index + Number(step)); // a long hold is not a tap
+  });
+  viewer.addEventListener('keydown', (event) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (step) show(index + step);
+  });
+  document.addEventListener('visibilitychange', () => hold(document.hidden));
+</script>

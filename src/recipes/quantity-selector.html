@@ -1,0 +1,63 @@
+<!-- Quantity Selector: plus and minus stop at the limits and say why; a native number field in the middle keeps typing and the arrow keys working. -->
+<style>
+  .basket-line {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 20px;
+    max-width: 460px; padding: 20px; border: 1px solid #A5A59D; border-radius: 12px; box-sizing: border-box;
+    background: #F7F7F2; color: #101010; font-family: system-ui, sans-serif;
+  }
+  .basket-line h2 { margin: 0; font-size: 1.125rem; }
+  .basket-line p { margin: 2px 0 0; color: #575750; }
+
+  .quantity { --target: 44px; display: flex; border: 1px solid #101010; border-radius: 10px; background: #FFFFFF; }
+  .quantity button, .quantity input {
+    width: var(--target); height: var(--target); padding: 0; border: 0; border-radius: 9px;
+    background: none; color: inherit; font: 600 1.125rem system-ui, sans-serif; text-align: center;
+  }
+  .quantity button { cursor: pointer; }
+  .quantity button:hover:enabled { background: #F5E642; }
+  .quantity button:disabled { color: #A5A59D; cursor: not-allowed; }
+  .quantity input { appearance: textfield; font-variant-numeric: tabular-nums; }
+  .quantity input::-webkit-inner-spin-button { display: none; }
+  .quantity :focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+  .limit { flex-basis: 100%; min-height: 1.5em; }
+</style>
+
+<section class="basket-line">
+  <div>
+    <h2>Almond croissant</h2>
+    <p><span class="price"></span></p>
+  </div>
+  <div class="quantity" role="group" aria-label="Quantity of almond croissants">
+    <button type="button" data-step="-1" aria-label="One less">−</button>
+    <input type="number" min="1" max="14" value="12" aria-label="Quantity">
+    <button type="button" data-step="1" aria-label="One more">+</button>
+  </div>
+  <div class="limit" role="status"></div>
+</section>
+
+<script>
+  const unitPrice = 2.6;
+  const quantity = document.querySelector('.quantity');
+  const input = quantity.querySelector('input');
+  const [less, more] = quantity.querySelectorAll('button');
+  const min = Number(input.min);
+  const max = Number(input.max);
+
+  function set(value) {
+    const next = Math.min(max, Math.max(min, Math.round(value) || min));
+    input.value = next;
+    less.disabled = next === min;
+    more.disabled = next === max;
+    document.querySelector('.limit').textContent = next === max ? `Only ${max} left today` : '';
+    document.querySelector('.price').textContent = `€${(next * unitPrice).toFixed(2)}`;
+  }
+
+  quantity.addEventListener('click', ({ target }) => {
+    if (!target.dataset.step) return;
+    set(Number(input.value) + Number(target.dataset.step));
+    if (target.disabled) input.focus(); // a disabled button would drop keyboard focus
+  });
+  // "change" waits until typing is finished, so 1 can become 12 without being corrected halfway.
+  input.addEventListener('change', () => set(Number(input.value)));
+  set(Number(input.value));
+</script>

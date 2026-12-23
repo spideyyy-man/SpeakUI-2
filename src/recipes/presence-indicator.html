@@ -1,0 +1,55 @@
+<!-- Presence Indicator: every state has its own shape and its own word, so nobody has to tell green from grey; change yours at the bottom and watch the list. -->
+<style>
+  .team { --badge: 14px; max-width: 400px; font-family: system-ui, sans-serif; color: #101010; }
+  .team h2 { margin: 0 0 8px; font-size: 20px; }
+  .team ul { margin: 0 0 18px; padding: 0; list-style: none; }
+  .team li { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid #E8E8E2; }
+  .team small { display: block; margin-top: 2px; color: #575750; font-size: 14px; }
+  .face { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: #E8E8E2; font-weight: 700; }
+  .badge { position: absolute; right: -3px; bottom: -3px; box-sizing: border-box; width: calc(var(--badge) + 6px); height: calc(var(--badge) + 6px); padding: 3px; border-radius: 50%; background: #fff; }
+  .badge::before { content: ""; display: block; box-sizing: border-box; height: 100%; border-radius: 50%; }
+  .badge.online::before { background: #1B7A48; }                       /* full disc */
+  .badge.away::before { box-shadow: inset 5px -2px 0 #8A5A00; }        /* crescent */
+  .badge.busy::before { background: linear-gradient(#fff, #fff) center / 8px 3px no-repeat #A3221B; } /* disc with a bar */
+  .badge.offline::before { border: 3px solid #6E6E66; }                /* empty ring */
+  .team label { display: grid; gap: 6px; font-weight: 600; }
+  .team select { min-height: 44px; padding: 0 10px; border: 1px solid #6E6E66; border-radius: 10px; background: #fff; color: #101010; font: inherit; }
+  .team select:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+</style>
+
+<section class="team">
+  <h2>Who can help?</h2>
+  <ul></ul>
+  <label>Show me as
+    <select>
+      <option value="online">Online</option>
+      <option value="away">Away</option>
+      <option value="busy">Do not disturb</option>
+      <option value="offline">Offline (hide my status)</option>
+    </select>
+  </label>
+</section>
+
+<script>
+  const words = { online: 'Online', away: 'Away', busy: 'Do not disturb', offline: 'Offline' };
+  const people = [
+    { name: 'You', initials: 'YO', state: 'online' },
+    { name: 'Dana Reid', initials: 'DR', state: 'busy', note: 'In a meeting until 3' },
+    { name: 'Femi Ade', initials: 'FA', state: 'away', note: 'Active 12 min ago' },
+    { name: 'Lucia Sanz', initials: 'LS', state: 'offline' },
+  ];
+
+  function draw() {
+    // The badge is only a picture; the word next to the name is what everyone reads.
+    document.querySelector('.team ul').innerHTML = people.map((person) => `
+      <li>
+        <span class="face" aria-hidden="true">${person.initials}<i class="badge ${person.state}"></i></span>
+        <span>${person.name}<small>${words[person.state]}${person.note ? `, ${person.note.toLowerCase()}` : ''}</small></span>
+      </li>`).join('');
+  }
+  document.querySelector('.team select').addEventListener('change', (event) => {
+    people[0].state = event.target.value;
+    draw();
+  });
+  draw();
+</script>

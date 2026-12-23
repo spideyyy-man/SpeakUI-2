@@ -1,0 +1,49 @@
+<!-- Rule of Thirds: the lighthouse is placed by --subject-x and --subject-y; compare dead centre with a third, and see where the headline finds room. -->
+<style>
+  .frame {
+    --subject-x: 66.67%; /* the right-hand third */
+    --subject-y: 66.67%; /* horizon on the lower third */
+    position: relative; overflow: hidden; max-width: 720px; aspect-ratio: 16 / 9; min-height: 240px; width: 100%;
+    border-radius: 12px; background: #E8E8E2; color: #101010; font-family: system-ui, sans-serif;
+  }
+  .frame.is-centred { --subject-x: 50%; --subject-y: 50%; }
+  /* The picture is twice the frame with its subject in the exact middle, so moving it stays covered. */
+  .art { position: absolute; width: 200%; height: 200%; left: calc(var(--subject-x) - 100%); top: calc(var(--subject-y) - 100%); }
+  @media (prefers-reduced-motion: no-preference) { .art { transition: left 400ms ease-out, top 400ms ease-out; } }
+  .frame h2 { position: absolute; top: 12%; left: 6%; max-width: 9ch; margin: 0; font-size: clamp(1.5rem, 6vw, 2.75rem); line-height: 1.05; }
+
+  .thirds {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0.45;
+  }
+  .thirds::before, .thirds::after { content: ""; position: absolute; border: solid #101010; }
+  .thirds::before { inset: 0 33.33%; border-width: 0 1px; }
+  .thirds::after { inset: 33.33% 0; border-width: 1px 0; }
+  .options { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 12px; color: #101010; font-family: system-ui, sans-serif; }
+  .options label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+  .options input { width: 18px; height: 18px; margin: 0; accent-color: #101010; }
+  .options input:focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+</style>
+
+<div class="frame">
+  <svg class="art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A lighthouse on the horizon under a wide pale sky">
+    <path fill="#E8E8E2" d="M0 0h1600v450H0z"/><path fill="#A5A59D" d="M0 450h1600v450H0z"/>
+    <path stroke="#E8E8E2" stroke-width="3" d="M420 520h180M900 560h220M560 640h260M980 700h160M480 760h200"/>
+    <path fill="#575750" d="M700 452q50-28 100-28t110 28z"/>
+    <path fill="#F7F7F2" stroke="#101010" stroke-width="4" d="M784 428l6-116h20l6 116z"/>
+    <path fill="#101010" d="M786 390l2-34h24l2 34zM784 312h32v-6h-32zM788 286l12-14 12 14z"/><path fill="#F5E642" d="M790 286h20v20h-20z"/>
+  </svg>
+  <h2>Rooms with a sea view</h2>
+  <div class="thirds"></div>
+</div>
+
+<div class="options">
+  <label><input type="checkbox" data-option="centred"> Subject in the centre</label>
+  <label><input type="checkbox" data-option="grid" checked> Show the grid</label>
+</div>
+
+<script>
+  document.querySelector('.options').addEventListener('change', ({ target }) => {
+    if (target.dataset.option === 'grid') document.querySelector('.thirds').hidden = !target.checked;
+    else document.querySelector('.frame').classList.toggle('is-centred', target.checked);
+  });
+</script>

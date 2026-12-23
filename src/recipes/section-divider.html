@@ -1,0 +1,53 @@
+<!-- Section Divider: each edge is one stretched SVG filled with the colour of the section above it; change the height to make the page calmer or bolder. -->
+<style>
+  .page {
+    --divider: 40px; /* 20 to 50px keeps it an accent */
+    --paper: #F7F7F2;
+    --ink: #101010;
+    --accent: #F5E642;
+    overflow: hidden;
+    border: 1px solid #A5A59D;
+    border-radius: 12px;
+    color: var(--ink);
+    font: 16px/1.5 system-ui, sans-serif;
+  }
+  .page section { position: relative; padding: 28px 24px; }
+  .page h2 { margin: 0 0 4px; font-size: 24px; line-height: 1.2; }
+  .page p { max-width: 52ch; margin: 0; }
+
+  .cream { background: var(--paper); }
+  .dark { background: var(--ink); color: var(--paper); }
+  .bright { background: var(--accent); }
+
+  .divider {
+    position: absolute;
+    top: -1px; /* overlaps by a pixel so no hairline gap shows */
+    left: 0;
+    width: 100%;
+    height: var(--divider);
+  }
+  /* A section with a divider needs that much extra space, so the shape never touches a heading. */
+  .page section:has(.divider) { padding-top: calc(var(--divider) + 20px); }
+  .wave { fill: var(--paper); }
+  .slant { fill: var(--ink); }
+</style>
+
+<div class="page">
+  <section class="cream">
+    <h2>Swim before breakfast</h2>
+    <p>The lido opens at six. The water is 19 degrees and the coffee is hotter.</p>
+  </section>
+
+  <section class="dark">
+    <!-- preserveAspectRatio="none" lets the shape stretch to any width. -->
+    <svg class="divider wave" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h100v5C83 12 67 10 50 5S17-1 0 6z"/></svg>
+    <h2>Night sessions</h2>
+    <p>Thursdays until ten, lamps under the water, music kept low.</p>
+  </section>
+
+  <section class="bright">
+    <svg class="divider slant" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h100L0 10z"/></svg>
+    <h2>Join for the season</h2>
+    <p>One card, every session, May to September.</p>
+  </section>
+</div>

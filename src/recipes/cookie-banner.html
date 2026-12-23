@@ -1,0 +1,73 @@
+<!-- Cookie Banner: Reject and Accept are the same size and style, nothing is on until people say so, and the footer lets them change their mind. -->
+<style>
+  .site { position: relative; min-height: 400px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #A5A59D; border-radius: 14px; background: #F7F7F2; font-family: system-ui, sans-serif; color: #101010; }
+  .site main { flex: 1; padding: 24px; }
+  .site main p { max-width: 50ch; line-height: 1.6; }
+  .site footer { padding: 12px 24px; border-top: 1px solid #E8E8E2; }
+  .site footer button { min-height: 32px; padding: 0; border: 0; background: none; color: #101010; font: inherit; text-decoration: underline; }
+  /* On a real page use position: fixed; here it stays inside the example. */
+  .consent { position: absolute; inset: auto 0 0; padding: 18px 24px; background: #101010; color: #F7F7F2; }
+  .consent h2 { margin: 0 0 4px; font-size: 17px; }
+  .consent p { margin: 0 0 14px; color: #D6D6CE; font-size: 15px; line-height: 1.45; }
+  .consent .choices { display: grid; gap: 4px; margin: 0 0 14px; padding: 0; border: 0; }
+  .consent label { display: flex; align-items: center; gap: 10px; min-height: 32px; }
+  .consent input { width: 20px; height: 20px; margin: 0; accent-color: #F5E642; }
+  .consent .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .consent button { flex: 1 1 110px; min-height: 44px; border: 1px solid #F7F7F2; border-radius: 10px; background: #F7F7F2; color: #101010; font: 600 15px system-ui, sans-serif; }
+  .consent button.quiet { background: none; color: #F7F7F2; }
+  .consent [hidden], .consent[hidden] { display: none; }
+  .site :focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+  .consent :focus-visible { outline-color: #F5E642; }
+</style>
+
+<div class="site">
+  <main>
+    <h1>Harbour Ferries</h1>
+    <p>Boats leave the old pier every twenty minutes until ten at night. Bikes travel free outside rush hour.</p>
+    <p class="result" role="status">Only essential cookies are in use.</p>
+  </main>
+  <footer><button type="button" class="reopen">Cookie settings</button></footer>
+  <section class="consent" aria-labelledby="consent-title">
+    <h2 id="consent-title" tabindex="-1">Can we use extra cookies?</h2>
+    <p>The site works without them. They help us count visits and show offers.</p>
+    <fieldset class="choices" aria-label="Kinds of cookie" hidden>
+      <label><input type="checkbox" checked disabled> Essential, always on</label>
+      <label><input type="checkbox" name="cookies" value="visit counting"> Visit counting</label>
+      <label><input type="checkbox" name="cookies" value="offers"> Offers</label>
+    </fieldset>
+    <div class="actions">
+      <button type="button" value="reject">Reject all</button>
+      <button type="button" value="accept">Accept all</button>
+      <button type="button" value="choose" class="quiet" aria-expanded="false">Choose</button>
+    </div>
+  </section>
+</div>
+
+<script>
+  const consent = document.querySelector('.consent');
+  const boxes = [...consent.querySelectorAll('[name="cookies"]')];
+  const choices = consent.querySelector('.choices');
+  const chooser = consent.querySelector('[value="choose"]');
+
+  consent.querySelector('.actions').addEventListener('click', ({ target }) => {
+    if (target === chooser && choices.hidden) {
+      choices.hidden = false;
+      chooser.textContent = 'Save choice';
+      chooser.setAttribute('aria-expanded', 'true');
+      return;
+    }
+    if (target.value === 'reject') boxes.forEach((box) => { box.checked = false; });
+    if (target.value === 'accept') boxes.forEach((box) => { box.checked = true; });
+    if (!target.value) return;
+
+    // Store this answer with a date for six months, and only now load the scripts people agreed to.
+    const allowed = boxes.filter((box) => box.checked).map((box) => box.value);
+    document.querySelector('.result').textContent = allowed.length ? `Also allowed: ${allowed.join(' and ')}.` : 'Only essential cookies are in use.';
+    consent.hidden = true;
+    document.querySelector('.reopen').focus();
+  });
+  document.querySelector('.reopen').addEventListener('click', () => {
+    consent.hidden = false;
+    document.querySelector('#consent-title').focus();
+  });
+</script>

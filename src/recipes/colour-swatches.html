@@ -1,0 +1,74 @@
+<!-- Colour Swatches: real radio buttons drawn as chips; pick the crossed-out one to see a sold-out colour lead to a back-in-stock button instead of a dead end. -->
+<style>
+  .product {
+    --swatch: 40px;
+    --ink: #101010;
+    max-width: 400px;
+    color: var(--ink);
+    font: 15px/1.5 system-ui, sans-serif;
+  }
+  .product h2 { margin: 0; font-size: 22px; }
+  .product .price { margin: 0 0 20px; color: #575750; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 14px; margin: 0; padding: 0; border: 0; }
+  .swatches legend { margin-bottom: 10px; }
+
+  .swatches input {
+    appearance: none;
+    position: relative;
+    width: var(--swatch);
+    height: var(--swatch);
+    margin: 0;
+    border: 1px solid #575750; /* keeps pale colours visible on a pale page */
+    border-radius: 50%;
+    background: var(--colour);
+    cursor: pointer;
+  }
+  .swatches input:checked { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .swatches input:focus-visible { box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 8px var(--ink); }
+  .swatches [data-sold-out] {
+    background: linear-gradient(to top right, transparent calc(50% - 1px), var(--ink) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)), var(--colour);
+    opacity: 0.6;
+  }
+
+  .stock { min-height: 24px; margin: 16px 0 10px; }
+  .product button { width: 100%; min-height: 46px; border: 1px solid var(--ink); border-radius: 6px; background: #F5E642; color: var(--ink); font: 600 16px system-ui, sans-serif; cursor: pointer; }
+  .product button.is-secondary { background: #FFFFFF; }
+  .product button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+</style>
+
+<form class="product">
+  <h2>Wool overshirt</h2>
+  <p class="price">£120</p>
+  <fieldset class="swatches">
+    <legend>Colour: <strong></strong></legend>
+    <input type="radio" name="colour" value="Stone" aria-label="Stone" style="--colour: #EDE8DC" checked>
+    <input type="radio" name="colour" value="Moss" aria-label="Moss" style="--colour: #5B6146">
+    <input type="radio" name="colour" value="Rust" aria-label="Rust, sold out" style="--colour: #B26A45" data-sold-out>
+    <input type="radio" name="colour" value="Ink" aria-label="Ink" style="--colour: #23262E">
+    <!-- Image swatch: use url(tweed.jpg) here when a flat colour cannot show the fabric. -->
+    <input type="radio" name="colour" value="Tweed check" aria-label="Tweed check" style="--colour: repeating-linear-gradient(0deg, #3D3A33 0 2px, transparent 2px 9px), repeating-linear-gradient(90deg, #3D3A33 0 2px, #B9AF9A 2px 9px)">
+  </fieldset>
+  <p class="stock" role="status"></p>
+  <button type="submit"></button>
+</form>
+
+<script>
+  const form = document.querySelector('.product');
+  const button = form.querySelector('button');
+  const stock = form.querySelector('.stock');
+
+  function render() {
+    const chosen = form.querySelector(':checked');
+    const soldOut = 'soldOut' in chosen.dataset;
+    form.querySelector('legend strong').textContent = chosen.value;
+    stock.textContent = soldOut ? `${chosen.value} is sold out. We expect more in March.` : 'In stock, arrives in 2 to 3 days.';
+    button.textContent = soldOut ? 'Tell me when it is back' : 'Add to basket';
+    button.classList.toggle('is-secondary', soldOut);
+  }
+  form.addEventListener('change', render);
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    stock.textContent = button.classList.contains('is-secondary') ? 'We will email you once.' : 'Added to your basket.';
+  });
+  render();
+</script>

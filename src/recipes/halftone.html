@@ -1,0 +1,86 @@
+<!-- Halftone: the picture is made of one ink only; darker areas get bigger dots, so drag the dot size to see it go from grey, to printed, to abstract. -->
+<style>
+  .print {
+    --paper: #F7F7F2;
+    max-width: 480px;
+    color: #101010;
+    font: 15px/1.4 system-ui, sans-serif;
+  }
+  .print canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    border: 1px solid #101010;
+    background: var(--paper);
+  }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; margin: 12px 0 0; padding: 0; border: 0; }
+  .controls label { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+  .controls input { margin: 0; accent-color: #101010; }
+  .controls [type="radio"] { width: 18px; height: 18px; }
+  .controls :focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+</style>
+
+<form class="print">
+  <canvas width="960" height="640" role="img" aria-label="A pear standing on a table, printed in dots"></canvas>
+  <fieldset class="controls" aria-label="Print settings">
+    <label><input type="radio" name="screen" value="dots" checked> One ink</label>
+    <label><input type="radio" name="screen" value="duotone"> Two inks</label>
+    <label><input type="radio" name="screen" value="lines"> Lines</label>
+    <label>Dot size <input type="range" name="size" min="3" max="20" value="8"></label>
+  </fieldset>
+</form>
+
+<script>
+  const form = document.querySelector('.print');
+  const canvas = form.querySelector('canvas');
+  const ink = canvas.getContext('2d');
+
+  // The source picture, in greys. For a photo, call drawImage(photo, 0, 0, width, height) here instead.
+  function drawSource(ctx, width, height) {
+    ctx.scale(width / 300, height / 200);
+    const shade = (x, y, r, stops) => {
+      const gradient = ctx.createRadialGradient(x, y, 4, x, y, r);
+      stops.forEach((colour, i) => gradient.addColorStop(i / (stops.length - 1), colour));
+      return gradient;
+    };
+    ctx.fillStyle = '#e4e4e4'; ctx.fillRect(0, 0, 300, 200);
+    ctx.fillStyle = '#b4b4b4'; ctx.fillRect(0, 150, 300, 50);
+    ctx.fillStyle = '#3c3c3c'; ctx.beginPath(); ctx.ellipse(182, 172, 72, 10, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = shade(128, 104, 100, ['#ffffff', '#c0c0c0', '#5a5a5a', '#161616']);
+    ctx.fill(new Path2D('M150 32c-18 0-22 20-26 40-5 24-30 32-30 62 0 28 24 42 56 42s56-14 56-42c0-30-25-38-30-62-4-20-8-40-26-40z'));
+    ctx.strokeStyle = '#101010'; ctx.lineWidth = 5; ctx.stroke(new Path2D('M150 36c0-10 4-18 12-24'));
+  }
+
+  function printLayer(colour, size, shift, lines) {
+    // Shrink the picture to one pixel per dot: each pixel is then the tone of one dot.
+    const columns = Math.ceil(canvas.width / size) + 1;
+    const rows = Math.ceil(canvas.height / size) + 1;
+    const small = Object.assign(document.createElement('canvas'), { width: columns, height: rows }).getContext('2d');
+    drawSource(small, columns, rows);
+    const { data } = small.getImageData(0, 0, columns, rows);
+
+    ink.fillStyle = colour;
+    ink.beginPath();
+    for (let row = 0; row < rows; row++) for (let column = 0; column < columns; column++) {
+      const darkness = 1 - data[(row * columns + column) * 4] / 255;
+      const x = (column + (lines || row % 2 === 0 ? 0 : 0.5)) * size + shift; // offset rows give the classic 45 degree screen
+      const y = row * size + shift;
+      if (lines) { ink.rect(x, y - (darkness * size) / 2, size + 0.5, darkness * size); continue; }
+      const radius = Math.sqrt(darkness) * size * 0.62; // the area, not the width, follows the tone
+      ink.moveTo(x + radius, y);
+      ink.arc(x, y, radius, 0, Math.PI * 2);
+    }
+    ink.fill();
+  }
+
+  function print() {
+    const size = form.size.valueAsNumber * 2; // the canvas has two pixels per screen pixel
+    const screen = form.screen.value;
+    ink.clearRect(0, 0, canvas.width, canvas.height);
+    if (screen === 'duotone') printLayer('#F5E642', size, size / 2.5, false);
+    printLayer('#101010', size, 0, screen === 'lines');
+  }
+  form.addEventListener('input', print);
+  form.addEventListener('submit', (event) => event.preventDefault());
+  print();
+</script>

@@ -1,0 +1,91 @@
+<!-- Activity Heatmap: a year becomes 52 columns of 7 days in four clear shades; hover, or focus the grid and use the arrow keys, to read any day exactly. -->
+<style>
+  .heatmap {
+    --cell: 12px;
+    --gap: 3px;
+    --none: #E8E8E2; /* one hue, each step clearly darker */
+    --light: #E3D32E;
+    --medium: #978B0C;
+    --heavy: #383303;
+    width: fit-content;
+    max-width: 100%;
+    color: #101010;
+    font: 15px/1.5 system-ui, sans-serif;
+  }
+  .heatmap h2 { margin: 0; font-size: 20px; }
+  .heatmap p { margin: 0 0 16px; color: #575750; }
+  .days {
+    display: grid;
+    grid-template-rows: repeat(7, var(--cell));
+    grid-auto-columns: var(--cell);
+    grid-auto-flow: column; /* fill a week downwards, then start the next column */
+    gap: var(--gap);
+    padding: 4px;
+    overflow-x: auto;
+  }
+  .days:focus-visible { outline: 2px solid #101010; outline-offset: 2px; }
+  .days i, .key i { width: var(--cell); height: var(--cell); border-radius: 2px; }
+  .days i.is-active { outline: 2px solid #101010; outline-offset: 1px; }
+  [data-step="0"] { background: var(--none); }
+  [data-step="1"] { background: var(--light); }
+  [data-step="2"] { background: var(--medium); }
+  [data-step="3"] { background: var(--heavy); }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; margin-top: 10px; font-size: 14px; }
+  .key { display: flex; align-items: center; gap: var(--gap); }
+  .key span { margin: 0 5px; }
+</style>
+
+<section class="heatmap">
+  <h2>Piano practice</h2>
+  <p id="summary"></p>
+  <div class="days" tabindex="0" role="img" aria-labelledby="summary"></div>
+  <div class="foot">
+    <output>Pick a day to see its minutes.</output>
+    <div class="key"><span>Less</span><i data-step="0"></i><i data-step="1"></i><i data-step="2"></i><i data-step="3"></i><span>More</span></div>
+  </div>
+</section>
+
+<script>
+  const weeks = 52;
+  const grid = document.querySelector('.days');
+  const output = document.querySelector('.heatmap output');
+  const today = new Date();
+  const weekday = (today.getDay() + 6) % 7; // Monday is 0
+  const total = (weeks - 1) * 7 + weekday + 1;
+
+  // Sample data. Replace with your own list of { date, minutes }.
+  const days = Array.from({ length: total }, (_, i) => {
+    const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (total - 1 - i));
+    const wave = Math.sin(i / 19) + Math.sin(i * 2.4) + (i % 7 < 5 ? 0.6 : -0.7);
+    return { date, minutes: i > 150 && i < 168 ? 0 : Math.max(0, Math.round(wave * 5) * 5) };
+  });
+  const step = (minutes) => (minutes === 0 ? 0 : minutes < 20 ? 1 : minutes < 45 ? 2 : 3);
+
+  grid.append(...days.map(({ minutes }) => {
+    const cell = document.createElement('i');
+    cell.dataset.step = step(minutes);
+    return cell;
+  }));
+  grid.scrollLeft = grid.scrollWidth; // start at the newest week
+  const practised = days.filter((day) => day.minutes > 0).length;
+  document.querySelector('#summary').textContent = `Practised on ${practised} of the last ${total} days, with one break of over two weeks.`;
+
+  let active = total - 1;
+  function show(index) {
+    grid.querySelector('.is-active')?.classList.remove('is-active');
+    active = Math.max(0, Math.min(total - 1, index));
+    const { date, minutes } = days[active];
+    grid.children[active].classList.add('is-active');
+    output.textContent = `${date.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'long' })}: ${minutes ? `${minutes} minutes` : 'no practice'}`;
+  }
+  grid.addEventListener('pointerover', (event) => {
+    if (event.target.matches('i')) show([...grid.children].indexOf(event.target));
+  });
+  grid.addEventListener('keydown', (event) => {
+    const move = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }[event.key];
+    if (!move) return;
+    event.preventDefault();
+    show(active + move);
+    grid.children[active].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
+</script>

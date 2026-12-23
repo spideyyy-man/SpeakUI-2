@@ -1,0 +1,69 @@
+<!-- Focus Trap: open the dialog and press Tab; focus loops round its controls, Escape closes it, and you land back on the button you started from. -->
+<style>
+  .page-behind { max-width: 520px; color: #101010; font-family: system-ui, sans-serif; line-height: 1.55; }
+  .page-behind h2 { margin: 0 0 8px; }
+  .page-behind p { margin: 0 0 16px; color: #333333; }
+  .trap {
+    width: min(400px, calc(100vw - 32px)); padding: 24px; border: 1px solid #101010; border-radius: 14px; box-sizing: border-box;
+    background: #F7F7F2; color: #101010; font-family: system-ui, sans-serif; line-height: 1.5;
+  }
+  .trap::backdrop { background: rgb(16 16 16 / 0.5); }
+  .trap h2 { margin: 0 0 4px; font-size: 1.25rem; }
+  .trap p { margin: 0 0 16px; color: #575750; }
+  .trap label { display: block; margin-bottom: 6px; font-weight: 600; }
+  .trap input {
+    width: 100%; height: 44px; padding: 0 12px; border: 1px solid #575750; border-radius: 8px;
+    box-sizing: border-box; background: #FFFFFF; color: inherit; font: inherit;
+  }
+  .trap-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+  .button {
+    min-height: 44px; padding: 0 16px; border: 1px solid #101010; border-radius: 8px;
+    background: none; color: #101010; font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .button-main { background: #F5E642; }
+  :is(.button, .trap input):focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+</style>
+
+<div class="page-behind">
+  <h2>Harvest supper, 14 September</h2>
+  <p>One long table in the orchard, forty seats, and whatever the garden gives us that week.</p>
+  <button class="button button-main open-trap" type="button">Join the waiting list</button>
+  <button class="button" type="button">See the menu</button>
+</div>
+
+<dialog class="trap" aria-labelledby="trap-title">
+  <form>
+    <h2 id="trap-title">Join the waiting list</h2>
+    <p>We write once, when a seat opens.</p>
+    <label for="trap-email">Email</label>
+    <input id="trap-email" type="email" autocomplete="email" required autofocus>
+    <div class="trap-actions">
+      <button class="button cancel" type="button">Cancel</button>
+      <button class="button button-main join" type="submit">Join</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  const dialog = document.querySelector('.trap');
+
+  // showModal makes the page behind inert, handles Escape, and returns focus on close.
+  document.querySelector('.open-trap').addEventListener('click', () => dialog.showModal());
+  dialog.querySelector('.cancel').addEventListener('click', () => dialog.close());
+  dialog.querySelector('.join').addEventListener('click', (event) => { // Enter in the field clicks this too
+    event.preventDefault();
+    if (event.target.form.reportValidity()) dialog.close(); // send the address to your server here
+  });
+
+  // It still lets Tab leave for the browser's own toolbar. These lines loop it instead.
+  dialog.addEventListener('keydown', (event) => {
+    if (event.key !== 'Tab') return;
+    const stops = dialog.querySelectorAll('a[href], button:enabled, input:enabled, select:enabled, textarea:enabled, [tabindex="0"]');
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    const edge = event.shiftKey ? first : last;
+    if (document.activeElement !== edge) return;
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  });
+</script>

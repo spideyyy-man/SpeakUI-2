@@ -1,0 +1,67 @@
+<!-- Breadcrumbs & Pagination: the trail says how deep you are, the count says how far along; narrow the frame and the middle of the trail folds into a button. -->
+<style>
+  .library { container-type: inline-size; max-width: 560px; font-family: system-ui, sans-serif; color: #101010; }
+  .library :focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+  .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; margin: 0; padding: 0; list-style: none; font-size: 15px; }
+  .crumbs li + li::before { content: "/"; content: "/" / ""; margin: 0 8px; color: #575750; }
+  .crumbs a { display: inline-block; padding: 4px 0; color: #575750; }
+  .crumbs [aria-current] { color: #101010; font-weight: 600; text-decoration: none; }
+  .crumbs .more { display: none; }
+  .crumbs button { min-width: 32px; min-height: 28px; border: 0; border-radius: 6px; background: #E8E8E2; color: inherit; font: inherit; }
+  @container (max-width: 440px) {
+    .crumbs ol:not(.open) .middle { display: none; }
+    .crumbs ol:not(.open) .more { display: list-item; }
+  }
+  .library ul { margin: 20px 0; padding: 0; list-style: none; border-top: 1px solid #A5A59D; }
+  .library ul li { padding: 12px 0; border-bottom: 1px solid #E8E8E2; }
+  .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .pager output { color: #575750; font-variant-numeric: tabular-nums; }
+  .pager button { min-height: 44px; padding: 0 16px; border: 1px solid #101010; border-radius: 10px; background: #F7F7F2; color: #101010; font: inherit; }
+  .pager button:disabled { border-color: #A5A59D; color: #6E6E66; }
+</style>
+
+<div class="library">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="#library">Library</a></li>
+      <li class="more"><button aria-label="Show the full path">…</button></li>
+      <li class="middle"><a href="#interface">Interface</a></li>
+      <li class="middle"><a href="#components">Components</a></li>
+      <li><a href="#navigation" aria-current="page">Navigation</a></li>
+    </ol>
+  </nav>
+  <ul id="results"></ul>
+  <nav class="pager" aria-label="Pages">
+    <output></output>
+    <span><button data-step="-1">Previous</button> <button data-step="1">Next</button></span>
+  </nav>
+</div>
+
+<script>
+  const entries = ['Tab bar', 'Side navigation', 'Breadcrumbs', 'Mega menu', 'Footer', 'Command menu', 'Stepper', 'Back to top', 'Pagination', 'Skip link', 'Tree view'];
+  const pageSize = 4;
+  const pages = Math.ceil(entries.length / pageSize);
+  let page = 1;
+
+  function show() {
+    const start = (page - 1) * pageSize;
+    const slice = entries.slice(start, start + pageSize);
+    document.querySelector('#results').innerHTML = slice.map((name) => `<li>${name}</li>`).join('');
+    document.querySelector('.pager output').textContent = `Showing ${start + 1}–${start + slice.length} of ${entries.length}`;
+    document.querySelector('[data-step="-1"]').disabled = page === 1;
+    document.querySelector('[data-step="1"]').disabled = page === pages;
+  }
+  document.querySelector('.pager').addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    page += Number(button.dataset.step);
+    show();
+  });
+  document.querySelector('.crumbs').addEventListener('click', (event) => {
+    if (event.target.closest('a')) event.preventDefault(); // demo links have nowhere to go
+    if (!event.target.closest('button')) return;
+    document.querySelector('.crumbs ol').classList.add('open');
+    document.querySelector('.crumbs .middle a').focus();
+  });
+  show();
+</script>

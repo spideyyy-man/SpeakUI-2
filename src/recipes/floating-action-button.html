@@ -1,0 +1,80 @@
+<!-- Floating Action Button: scroll the list and the button stays in thumb reach; the padding under the list keeps the last row uncovered. -->
+<style>
+  .errands {
+    --edge: 16px;
+    --fab-size: 56px;
+    position: relative;
+    width: min(100%, 340px);
+    height: 400px;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid #a5a59d;
+    border-radius: 24px;
+    background: #f7f7f2;
+    color: #101010;
+    font-family: system-ui, sans-serif;
+  }
+  .errands-scroll { height: 100%; overflow-y: auto; }
+  .errands h2 { margin: 0; padding: 20px 20px 12px; font-size: 1.375rem; }
+  .errands ul {
+    margin: 0;
+    /* Room for the button plus its gap above and below. */
+    padding: 0 20px calc(var(--fab-size) + var(--edge) * 2);
+    list-style: none;
+  }
+  .errands li { padding: 16px 0; border-bottom: 1px solid #d5d5cd; }
+  .errands li input { width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 12px; border: 1px solid #77776f; border-radius: 8px; font: inherit; }
+
+  .fab {
+    position: absolute;
+    right: var(--edge);
+    /* On a real phone screen, use position: fixed; the safe area keeps it off the gesture bar. */
+    bottom: calc(var(--edge) + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: var(--fab-size);
+    padding: 0 20px;
+    border: 0;
+    border-radius: 999px;
+    background: #f5e642;
+    box-shadow: 0 2px 4px rgb(16 16 16 / 20%), 0 8px 20px rgb(16 16 16 / 20%);
+    color: #101010;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .fab svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2.5; }
+  .errands :focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+  .errands-scroll:focus-visible { outline-offset: -4px; border-radius: 24px; }
+</style>
+
+<section class="errands" aria-labelledby="errands-title">
+  <div class="errands-scroll" tabindex="0" role="group" aria-label="Errand list">
+    <h2 id="errands-title">Errands</h2>
+    <ul>
+      <li>Post the birthday card</li>
+      <li>Collect the coat from the cleaner</li>
+      <li>Return the library books</li>
+      <li>Buy screws, 4 mm</li>
+      <li>Book the dentist</li>
+      <li>Drop off the spare keys</li>
+      <li>Water Ines’s plants</li>
+    </ul>
+  </div>
+  <!-- For the round version, remove the word and add aria-label="Add errand". -->
+  <button type="button" class="fab">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14" /></svg>
+    Add errand
+  </button>
+</section>
+
+<script>
+  document.querySelector('.fab').addEventListener('click', () => {
+    const row = document.createElement('li');
+    row.innerHTML = '<input aria-label="New errand" placeholder="What needs doing?">';
+    document.querySelector('.errands ul').prepend(row);
+    document.querySelector('.errands-scroll').scrollTop = 0;
+    row.firstChild.focus();
+  });
+</script>

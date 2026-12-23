@@ -1,0 +1,101 @@
+<!-- Image Cropper: the round frame stays still while the photo moves; drag it, use the arrow keys or zoom, and the photo can never leave a gap. -->
+<style>
+  .cropper {
+    --frame: 180px;
+    --x: 0px;
+    --y: 0px;
+    --zoom: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px;
+    color: #101010;
+    font-family: system-ui, sans-serif;
+  }
+  .crop-stage {
+    display: grid;
+    place-items: center;
+    width: min(100%, 290px);
+    height: 230px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #333;
+    cursor: grab;
+    touch-action: none;
+  }
+  .crop-stage:active { cursor: grabbing; }
+  .crop-window { position: relative; width: var(--frame); height: var(--frame); }
+  .crop-window svg {
+    position: absolute;
+    left: -25%; /* The photo is 3:2, so at 100% zoom it is half a frame wider than the frame. */
+    width: 150%;
+    height: 100%;
+    transform: translate(var(--x), var(--y)) scale(var(--zoom));
+  }
+  /* A huge shadow dims everything outside the circle. */
+  .crop-stage .crop-window::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 400px rgb(16 16 16 / 60%);
+  }
+  .crop-side { display: grid; gap: 12px; }
+  .crop-side p { margin: 0; color: #575750; }
+  .crop-preview { width: 64px; height: 64px; overflow: hidden; border-radius: 50%; }
+  .crop-preview .crop-window { transform: scale(calc(64 / 180)); transform-origin: 0 0; }
+  .crop-side input { display: block; width: 180px; height: 24px; margin: 8px 0 0; accent-color: #101010; }
+  .cropper :focus-visible { outline: 3px solid #101010; outline-offset: 3px; }
+</style>
+
+<section class="cropper" aria-label="Crop your profile photo">
+  <div class="crop-stage" tabindex="0" role="group" aria-label="Photo position. Use the arrow keys to move it">
+    <div class="crop-window">
+      <svg viewBox="0 0 300 200" aria-hidden="true">
+        <g id="crop-photo">
+          <path fill="#cfd8d3" d="M0 0H300V200H0z" />
+          <path fill="#6d7d62" d="M0 140L90 90L180 150L300 100V200H0z" />
+          <path fill="#101010" d="M150 200c0-48 20-70 50-70s50 22 50 70z" />
+          <circle cx="200" cy="98" r="30" fill="#e3c9b1" />
+          <path fill="#f5e642" d="M166 92a34 34 0 0 1 68 0z" />
+        </g>
+      </svg>
+    </div>
+  </div>
+  <div class="crop-side">
+    <p>Real size</p>
+    <div class="crop-preview"><div class="crop-window"><svg viewBox="0 0 300 200" role="img" aria-label="Preview of the cropped photo"><use href="#crop-photo" /></svg></div></div>
+    <label>Zoom<input type="range" min="1" max="3" step="0.05" value="1"></label>
+  </div>
+</section>
+
+<script>
+  const cropper = document.querySelector('.cropper');
+  const stage = document.querySelector('.crop-stage');
+  const frame = 180;
+  const crop = { x: 0, y: 0, zoom: 1 };
+
+  function move(dx, dy) {
+    // The photo can only travel by the part that sticks out past the frame.
+    const limit = (size) => (size * crop.zoom - frame) / 2;
+    const clamp = (value, max) => Math.max(-max, Math.min(max, value));
+    crop.x = clamp(crop.x + dx, limit(frame * 1.5));
+    crop.y = clamp(crop.y + dy, limit(frame));
+    cropper.style.cssText = `--x: ${crop.x}px; --y: ${crop.y}px; --zoom: ${crop.zoom}`;
+  }
+
+  stage.addEventListener('pointerdown', (event) => stage.setPointerCapture(event.pointerId));
+  stage.addEventListener('pointermove', (event) => {
+    if (stage.hasPointerCapture(event.pointerId)) move(event.movementX, event.movementY);
+  });
+  stage.addEventListener('keydown', (event) => {
+    const step = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    move(...step);
+  });
+  cropper.querySelector('input').addEventListener('input', (event) => {
+    crop.zoom = Number(event.target.value);
+    move(0, 0);
+  });
+</script>

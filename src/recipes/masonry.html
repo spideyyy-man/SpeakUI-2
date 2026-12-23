@@ -1,0 +1,65 @@
+<!-- Masonry Layout: each card keeps its natural height and goes in the shortest column so far; change MIN_WIDTH to get more or fewer columns. -->
+<style>
+  .wall {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    color: #101010;
+    font-family: system-ui, sans-serif;
+    list-style: none;
+  }
+  .wall li {
+    box-sizing: border-box;
+    margin-bottom: 16px; /* Only used before the script runs. */
+    padding: 16px;
+    border: 1px solid #a5a59d;
+    border-radius: 12px;
+    background: #f7f7f2;
+    line-height: 1.45;
+  }
+  .wall li.accent { border-color: #f5e642; background: #f5e642; }
+  .wall h3 { margin: 0 0 6px; font-size: 1rem; }
+  .wall p { margin: 0; }
+  .wall svg { display: block; width: 100%; margin-bottom: 12px; border-radius: 8px; }
+  .wall.ready li { position: absolute; margin: 0; }
+</style>
+
+<!-- The list order never changes, so keyboards and screen readers meet the notes in the order they were added. -->
+<ul class="wall" aria-label="Kitchen ideas">
+  <li><svg viewBox="0 0 4 3" aria-hidden="true"><path fill="#cfd8d3" d="M0 0H4V3H0z" /><path fill="#6d7d62" d="M0 2h4v1H0z" /></svg><h3>Sage cupboards</h3><p>With the oak worktop we already have.</p></li>
+  <li class="accent"><h3>Measure the alcove</h3><p>Before ordering anything.</p></li>
+  <li><h3>Lighting</h3><p>One strip under the shelves for cooking, one warm lamp by the table for everything else. No spotlights this time.</p></li>
+  <li><h3>Open shelf</h3><p>Only for things used every day.</p></li>
+  <li><svg viewBox="0 0 3 4" aria-hidden="true"><path fill="#e3d8c4" d="M0 0H3V4H0z" /><path fill="#c49a7c" d="M0 0h1v1H0zM2 0h1v1H2zM1 1h1v1H1zM0 2h1v1H0zM2 2h1v1H2zM1 3h1v1H1z" /></svg><h3>Clay floor tiles</h3><p>Warm to look at, easy to mop.</p></li>
+  <li><h3>Ask Dad</h3><p>He kept the old brass handles.</p></li>
+  <li><h3>Sink</h3><p>Deep enough for the big pan. The one at Nia’s was perfect, so find out where she bought it.</p></li>
+</ul>
+
+<script>
+  const MIN_WIDTH = 200;
+  const GAP = 16;
+  const wall = document.querySelector('.wall');
+  wall.classList.add('ready');
+
+  function layout() {
+    const count = Math.max(1, Math.floor((wall.clientWidth + GAP) / (MIN_WIDTH + GAP)));
+    const width = (wall.clientWidth - GAP * (count - 1)) / count;
+    const heights = Array(count).fill(0);
+    const cards = [...wall.children];
+
+    // Set every width first, then read heights, so the browser measures only once.
+    cards.forEach((card) => { card.style.width = `${width}px`; });
+    const cardHeights = cards.map((card) => card.offsetHeight);
+
+    cards.forEach((card, i) => {
+      const column = heights.indexOf(Math.min(...heights));
+      card.style.left = `${column * (width + GAP)}px`;
+      card.style.top = `${heights[column]}px`;
+      heights[column] += cardHeights[i] + GAP;
+    });
+    wall.style.height = `${Math.max(...heights) - GAP}px`;
+  }
+
+  // Also runs once straight away. Images need width and height attributes so their space is known.
+  new ResizeObserver(layout).observe(wall);
+</script>
