@@ -34,6 +34,7 @@ jobs:
       matrix:
         include:
           - { name: journey, args: e2e/journey.spec.ts }
+          - { name: guest, args: e2e/guest.spec.ts }
           - { name: pages-1, args: e2e/experiences.spec.ts --fully-parallel --shard=1/2 }
           - { name: pages-2, args: e2e/experiences.spec.ts --fully-parallel --shard=2/2 }
           - { name: lessons-1, args: e2e/lessons.spec.ts --fully-parallel --shard=1/8 }
