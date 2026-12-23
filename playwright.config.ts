@@ -30,6 +30,7 @@ export default defineConfig({
       ADMIN_INITIAL_PASSWORD: 'SpeakUI-Admin-2026!',
       EXPOSE_AUTH_PREVIEW_TOKENS: 'true',
       SECURE_COOKIES: 'false',
+      DISABLE_RATE_LIMIT: 'true', // every test signs up from one address, faster than the limit on a quick machine
     },
   },
 });

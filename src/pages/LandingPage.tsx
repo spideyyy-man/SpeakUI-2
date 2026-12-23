@@ -235,9 +235,9 @@ export function LandingPage() {
             </p>
           </div>
           {!immersive && (
-            <div role="img" aria-label={`A meter of all ${total} concepts with one highlighted`} className="mt-10 flex items-end gap-[3px] h-14 max-w-[40rem]">
+            <div role="img" aria-label={`A meter of all ${total} concepts with one highlighted`} className="mt-10 flex items-end gap-px h-14 max-w-[40rem]">
               {Array.from({ length: total }, (_, i) => (
-                <span key={i} className={`flex-1 ${i === 0 ? 'h-full bg-[#F7F7F2] border border-[#101010]' : 'h-3/5 bg-[#101010]'}`} />
+                <span key={i} className={i === 0 ? 'w-3 shrink-0 h-full bg-[#F7F7F2] border border-[#101010]' : 'flex-1 h-3/5 bg-[#101010]'} />
               ))}
             </div>
           )}

@@ -2050,6 +2050,8 @@ test.describe('Redesigned page experiences', () => {
   });
 
   test('The landing names its 3D parts as you scroll, and is a flat page under reduced motion', async ({ page }) => {
+    const drawErrors: string[] = [];
+    page.on('console', (msg) => /GL_INVALID|INVALID_OPERATION/.test(msg.text()) && drawErrors.push(msg.text()));
     await page.goto('/');
     await expect(page.locator('main canvas')).toHaveCount(1);
     const counter = page.getByText(/^\d+ of 11 named$/);
@@ -2060,11 +2062,29 @@ test.describe('Redesigned page experiences', () => {
     await page.evaluate(() => window.scrollTo(0, window.innerHeight * 2.4));
     await expect(counter).not.toHaveText('0 of 11 named', { timeout: 8000 });
     await expect(page.getByRole('heading', { name: /words in four families/ })).toBeAttached();
+    // Every named object found its concept in the catalogue
+    await expect(page.locator('main [aria-hidden="true"] span.bg-\\[\\#F5E642\\].font-display')).toHaveCount(11);
+
+    // Pictures of the token scenes, and no draw call the browser refused (it drops the tokens without failing the page)
+    for (const title of ['families-title', 'day-title', 'finale-title']) {
+      await page.evaluate((id) => {
+        const section = document.getElementById(id)!.closest('section')!;
+        window.scrollTo(0, section.getBoundingClientRect().top + scrollY + innerHeight * 0.1);
+      }, title);
+      await page.waitForTimeout(2500);
+      await page.screenshot({ path: `screenshots/landing-${title}.png` });
+    }
+    expect(drawErrors).toEqual([]);
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     await expect(page.getByText(/of 11 named/)).toHaveCount(0);
-    await expect(page.getByRole('img', { name: /A meter of all \d+ concepts/ })).toBeVisible();
+    const meter = page.getByRole('img', { name: /A meter of all \d+ concepts/ });
+    await expect(meter).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(await meter.evaluate((el) => el.scrollWidth - el.clientWidth), 'the meter fits a phone').toBeLessThanOrEqual(0);
+    await meter.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: 'screenshots/landing-meter-phone.png' });
     await expect(page.locator('dt', { hasText: 'UI Components' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Walk the exhibition' }).first()).toHaveAttribute('href', '/explore');
   });

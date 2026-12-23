@@ -70,6 +70,22 @@ function layoutFor(aspect: number): Layout {
     : { narrow: false, fov: 40, side: 2.5, heroRight: 0.8, heroLeft: 3.2, heroY: -0.1, rideY: 0, objectScale: 1, cx: 2.3, cy: -0.1 };
 }
 
+// The formations are composed for this many tokens; a bigger catalogue shares them out by family size.
+const TOKENS = 48;
+function tokensPerDomain(counts: number[]): number[] {
+  const total = counts.reduce((a, b) => a + b, 0);
+  if (total <= TOKENS) return counts;
+  let seen = 0;
+  let used = 0;
+  return counts.map((count) => {
+    seen += count;
+    const upTo = Math.round((seen / total) * TOKENS);
+    const share = upTo - used;
+    used = upTo;
+    return share;
+  });
+}
+
 const hash = (n: number) => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return s - Math.floor(s);
@@ -124,11 +140,12 @@ function buildFormations(L: Layout, counts: number[], todayDomain: number): Form
     a[k * 3 + 2] = z;
   };
 
-  // Four families: one column per domain, one token per concept.
+  // Four families: one column per domain, squeezed when one family towers over the rest.
+  const squeeze = Math.min(1, 14 / Math.max(1, ...counts));
   const colGap = L.narrow ? 1.3 : 1.95;
   const tokenW = L.narrow ? 0.9 : 1.55;
-  const thick = L.narrow ? 0.13 : 0.17;
-  const pitch = L.narrow ? 0.18 : 0.24;
+  const thick = (L.narrow ? 0.13 : 0.17) * squeeze;
+  const pitch = (L.narrow ? 0.18 : 0.24) * squeeze;
   const baseY = L.cy - (L.narrow ? 1.2 : 1.7);
   let k = 0;
   counts.forEach((count, c) => {
@@ -217,7 +234,7 @@ interface WorldProps {
 function World({ sections, domains, todaySlugDomain, animate, labels, namedCounter, themeTarget }: WorldProps) {
   const { camera, scene, size, gl, invalidate } = useThree();
   const L = useMemo(() => layoutFor(size.width / Math.max(1, size.height)), [size.width, size.height]);
-  const counts = useMemo(() => (domains.length === 4 ? domains.map((d) => d.count) : [14, 12, 11, 11]), [domains]);
+  const counts = useMemo(() => (domains.length === 4 ? tokensPerDomain(domains.map((d) => d.count)) : [14, 12, 11, 11]), [domains]);
   const F = useMemo(() => buildFormations(L, counts, todaySlugDomain), [L, counts, todaySlugDomain]);
   // Screen height of the stage's top edge (NDC, before any drop): the hero objects not lost in the fog, and the finale mark.
   const tops = useMemo(() => {
@@ -399,7 +416,7 @@ function World({ sections, domains, todaySlugDomain, animate, labels, namedCount
       namedCounter.current.textContent = `${named} of ${ROSTER.length} named`;
     }
 
-    // The 48 tokens
+    // The tokens
     const mesh = tokens.current;
     if (mesh) {
       const ay = s.px * 0.35 + (animate ? Math.sin(t * 0.35) * 0.12 : 0);
@@ -486,7 +503,7 @@ function World({ sections, domains, todaySlugDomain, animate, labels, namedCount
       <mesh ref={inkWipe} position={[0, -42, FORMATION_Z - 7.9]} material={wipeMaterials.ink}>
         <planeGeometry args={[120, 60]} />
       </mesh>
-      <instancedMesh ref={tokens} args={[undefined, undefined, 48]} material={tokenMaterials} frustumCulled={false}>
+      <instancedMesh ref={tokens} args={[undefined, undefined, TOKENS]} material={tokenMaterials} frustumCulled={false}>
         <boxGeometry args={[1, 1, 1]} />
       </instancedMesh>
     </>
