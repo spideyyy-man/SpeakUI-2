@@ -18,7 +18,8 @@ test.beforeAll(() => {
 function complaints(page: Page): string[] {
   const found: string[] = [];
   page.on('pageerror', (err) => found.push(`error: ${err.message}`));
-  page.on('console', (msg) => msg.type() === 'error' && found.push(`console: ${msg.text()}`));
+  // The sandbox keeps a recipe from taking the focus on load; pasted into a page of its own, it may.
+  page.on('console', (msg) => msg.type() === 'error' && !msg.text().startsWith('Blocked autofocusing') && found.push(`console: ${msg.text()}`));
   return found;
 }
 
@@ -29,9 +30,13 @@ test.describe('Recipes', () => {
     test(`Recipe ${slug} runs in its frame, narrow and wide`, async ({ page }) => {
       const code = readFileSync(`src/recipes/${slug}.html`, 'utf8');
       const problems = complaints(page);
+      // A page with an address: Chrome itself crashes on a sandboxed srcdoc frame inside about:blank.
+      await page.route('**/recipe-host', (route) =>
+        route.fulfill({ contentType: 'text/html', body: '<!doctype html><link rel="icon" href="data:,"><body style="margin:0"></body>' })
+      );
       for (const width of [340, 900]) {
         await page.setViewportSize({ width: width + 40, height: 760 });
-        await page.setContent('<body style="margin:0"></body>');
+        await page.goto('/recipe-host');
         await page.evaluate(
           ([sandbox, html, w]) => {
             const frame = document.createElement('iframe');

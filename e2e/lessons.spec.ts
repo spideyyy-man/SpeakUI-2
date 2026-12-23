@@ -106,7 +106,8 @@ async function walk(page: Page, slug: string, how: 'by hand' | 'show me'): Promi
   const secret = secretWords(lesson);
   const problems: string[] = [];
   page.on('pageerror', (err) => problems.push(`page error: ${err.message}`));
-  page.on('console', (msg) => msg.type() === 'error' && problems.push(`console error: ${msg.text()}`));
+  // The code preview's sandbox keeps a recipe from taking the focus on load.
+  page.on('console', (msg) => msg.type() === 'error' && !msg.text().startsWith('Blocked autofocusing') && problems.push(`console error: ${msg.text()}`));
 
   await signUp(page);
   await page.goto(`/concept/${slug}?from=explore`);

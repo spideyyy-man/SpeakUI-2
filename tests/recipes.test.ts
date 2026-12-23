@@ -38,7 +38,7 @@ describe('The recipe preview', () => {
   });
 
   it('reads the note from the first line', () => {
-    expect(recipeNote('<!-- Badge: notice the count -->\n<style>')).toBe('notice the count');
+    expect(recipeNote('<!-- Badge: notice the count -->\n<style>')).toBe('Notice the count');
     expect(recipeNote('<p>no note</p>')).toBe('');
   });
 });

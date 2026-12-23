@@ -41,4 +41,5 @@ ${code}
 }
 
 /** What the recipe's first line tells the learner to notice: "<!-- Title: note -->". */
-export const recipeNote = (code: string): string => /^<!--[^\n]*?: (.+?) -->/.exec(code)?.[1] ?? '';
+export const recipeNote = (code: string): string =>
+  (/^<!--[^\n]*?: (.+?) -->/.exec(code)?.[1] ?? '').replace(/^[a-z]/, (c) => c.toUpperCase());

@@ -45,7 +45,7 @@ function Cue({ who, children }: { who: string; children: ReactNode }) {
   return (
     <div className="md:grid md:grid-cols-[11rem_minmax(0,1fr)] lg:grid-cols-[14rem_minmax(0,1fr)]">
       <p className="m-0 px-4 sm:px-8 md:px-6 lg:pl-12 md:pt-2">
-        <span className="inline-block px-2 md:px-0 bg-[#101010] md:bg-transparent text-[#F5E642] font-display text-base md:text-lg font-bold">
+        <span className="inline-block px-2 md:px-0 bg-[#101010] md:bg-transparent max-md:outline max-md:outline-1 max-md:outline-[var(--border-strong)] text-[#F5E642] font-display text-base md:text-lg font-bold">
           {who}
         </span>
       </p>

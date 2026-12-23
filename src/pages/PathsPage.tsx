@@ -93,7 +93,7 @@ function AllPaths({ catalogue, trouble }: ViewProps) {
         >
           <KineticText text="Where would you like to end up?" delay={0.1} />
         </h1>
-        <div className="lg:col-span-4 space-y-4">
+        <div className="lg:col-span-4 flex flex-col gap-4">
           <p className="m-0 text-base sm:text-lg leading-relaxed max-w-[44ch]">
             Each line is a few lessons in an order that makes sense. Get on anywhere, and leave when you like.
           </p>
@@ -181,7 +181,7 @@ function OnePath({ path, catalogue, trouble }: ViewProps & { path: LearningPath 
         >
           <KineticText text={path.title} delay={0.05} />
         </h1>
-        <div className="lg:col-span-4 space-y-3">
+        <div className="lg:col-span-4 flex flex-col gap-3">
           <p className="m-0 text-base sm:text-lg leading-relaxed max-w-[44ch]">{path.promise}</p>
           <p data-testid="path-progress" className="m-0 text-sm font-semibold min-h-[1.5em]">
             {progress && `${progress.done} of ${progress.stops.length} in your vocabulary`}

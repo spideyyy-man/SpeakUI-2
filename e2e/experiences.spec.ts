@@ -1864,7 +1864,7 @@ test.describe('Redesigned page experiences', () => {
   });
 
   test('Magnetic lesson: make a hero button lean toward the pointer, tame its pull, then keep it for one button', async ({ page }) => {
-    await signUp(page, 'Magnet');
+    await signUp(page, 'Pointer');
     await page.goto('/concept/magnetic-cursor-pull?from=explore');
     const lesson = page.getByTestId('learning-journey');
     const reply = lesson.getByRole('status');
