@@ -1,0 +1,65 @@
+# Types, build, unit tests and every browser walk on GitHub's runners instead of the 16 GB laptop.
+name: CI
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: npm test
+
+  # The runner's own Chrome is used (playwright.config.ts asks for channel "chrome").
+  browser:
+    name: browser (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: pages, args: e2e/journey.spec.ts e2e/experiences.spec.ts }
+          - { name: lessons-1, args: e2e/lessons.spec.ts --fully-parallel --shard=1/8 }
+          - { name: lessons-2, args: e2e/lessons.spec.ts --fully-parallel --shard=2/8 }
+          - { name: lessons-3, args: e2e/lessons.spec.ts --fully-parallel --shard=3/8 }
+          - { name: lessons-4, args: e2e/lessons.spec.ts --fully-parallel --shard=4/8 }
+          - { name: lessons-5, args: e2e/lessons.spec.ts --fully-parallel --shard=5/8 }
+          - { name: lessons-6, args: e2e/lessons.spec.ts --fully-parallel --shard=6/8 }
+          - { name: lessons-7, args: e2e/lessons.spec.ts --fully-parallel --shard=7/8 }
+          - { name: lessons-8, args: e2e/lessons.spec.ts --fully-parallel --shard=8/8 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx vite build
+      - run: npx playwright test ${{ matrix.args }} --reporter=list
+      - name: Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-${{ matrix.name }}
+          path: |
+            screenshots/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 5
