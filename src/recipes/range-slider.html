@@ -1,0 +1,85 @@
+<!-- Range Slider: drag until the picture looks right, or type an exact number; change --thumb, --track or the step attribute to feel the difference. -->
+<style>
+  .adjust { --thumb: 24px; --track: 6px; --ink: #101010; max-width: 440px; color: var(--ink); font: 16px/1.4 system-ui, sans-serif; }
+  .picture { display: block; width: 100%; height: 170px; margin-bottom: 16px; border-radius: 12px; overflow: hidden; }
+  .picture svg { display: block; width: 100%; height: 100%; filter: brightness(var(--brightness, 100%)); scale: var(--zoom, 100%); }
+
+  .slider { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 16px; margin-top: 8px; }
+  .slider label { grid-column: 1 / -1; font-weight: 600; }
+  .slider input[type="range"] {
+    appearance: none;
+    width: 100%;
+    height: 44px; /* the whole height takes a tap, although the line is thin */
+    margin: 0;
+    background: none;
+    cursor: pointer;
+    /* The thumb's centre travels from half a thumb in to half a thumb before the end. */
+    --fill: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--part));
+  }
+  .slider input::-webkit-slider-runnable-track { height: var(--track); border-radius: 99px; background: linear-gradient(to right, var(--ink) var(--fill), #A5A59D var(--fill)); }
+  .slider input::-moz-range-track { height: var(--track); border-radius: 99px; background: linear-gradient(to right, var(--ink) var(--fill), #A5A59D var(--fill)); }
+  .slider input::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--thumb);
+    height: var(--thumb);
+    margin-top: calc((var(--track) - var(--thumb)) / 2);
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: #F5E642;
+  }
+  .slider input::-moz-range-thumb { box-sizing: border-box; width: var(--thumb); height: var(--thumb); border: 2px solid var(--ink); border-radius: 50%; background: #F5E642; }
+  .slider .exact { display: flex; align-items: center; gap: 6px; }
+  .slider input[type="number"] { width: 76px; min-height: 40px; box-sizing: border-box; padding: 0 8px; border: 1px solid #575750; border-radius: 8px; background: #FFFFFF; color: inherit; font: inherit; font-variant-numeric: tabular-nums; }
+  .slider input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 8px; }
+</style>
+
+<section class="adjust">
+  <div class="picture">
+    <svg viewBox="0 0 440 170" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Low sun over a bay with two hills">
+      <path fill="#C9D3CF" d="M0 0h440v110H0z"/><circle cx="300" cy="62" r="24" fill="#F5E642"/>
+      <path fill="#6F7F73" d="M0 110l110-60 120 60z"/><path fill="#4B5A50" d="M150 110l150-38 140 38z"/><path fill="#8FA3A0" d="M0 110h440v60H0z"/>
+    </svg>
+  </div>
+  <div class="slider" data-sets="--brightness">
+    <label for="brightness">Brightness</label>
+    <input id="brightness" type="range" min="40" max="160" step="5" value="100">
+    <span class="exact"><input type="number" min="40" max="160" value="100" aria-label="Exact brightness in percent">%</span>
+  </div>
+  <div class="slider" data-sets="--zoom">
+    <label for="zoom">Zoom</label>
+    <input id="zoom" type="range" min="100" max="300" step="5" value="120">
+    <span class="exact"><input type="number" min="100" max="300" value="120" aria-label="Exact zoom in percent">%</span>
+  </div>
+</section>
+
+<script>
+  const picture = document.querySelector('.picture');
+
+  document.querySelectorAll('.slider').forEach((slider) => {
+    const [range, number] = slider.querySelectorAll('input');
+    const min = Number(range.min);
+    const max = Number(range.max);
+
+    function apply(value) {
+      range.style.setProperty('--part', (value - min) / (max - min));
+      range.setAttribute('aria-valuetext', `${value} percent`);
+      picture.style.setProperty(slider.dataset.sets, `${value}%`);
+    }
+    range.addEventListener('input', () => {
+      number.value = range.value;
+      apply(range.value);
+    });
+    // The box is not held to the slider's step of 5, so 63 stays 63.
+    number.addEventListener('input', () => {
+      if (!number.value || !number.checkValidity()) return; // still typing
+      range.value = number.value;
+      apply(number.value);
+    });
+    number.addEventListener('change', () => {
+      number.value = Math.min(max, Math.max(min, Math.round(number.value || range.value)));
+      range.value = number.value;
+      apply(number.value);
+    });
+    apply(range.value);
+  });
+</script>

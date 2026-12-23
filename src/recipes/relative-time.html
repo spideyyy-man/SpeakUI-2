@@ -1,0 +1,86 @@
+<!-- Relative Time: fresh comments say how long ago, old ones switch to a date after THRESHOLD days; hover a time, or tick the box, for the exact moment. -->
+<style>
+  .thread { max-width: 480px; color: #101010; font: 16px/1.5 system-ui, sans-serif; }
+  .thread h2 { margin: 0 0 8px; font-size: 20px; }
+  .thread ol { margin: 0; padding: 0; list-style: none; }
+  .thread li { padding: 12px 0; border-top: 1px solid #A5A59D; }
+  .thread p { margin: 2px 0 0; }
+  .thread time { margin-left: 8px; color: #575750; font-size: 15px; }
+  .thread time[title] { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
+
+  .thread form { display: flex; gap: 8px; margin: 4px 0 8px; }
+  .thread form input { flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #575750; border-radius: 8px; background: #FFFFFF; color: inherit; font: inherit; }
+  .thread button { padding: 0 18px; border: 0; border-radius: 8px; background: #101010; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer; }
+  .thread label { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; margin-bottom: 8px; }
+  .thread [type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: #101010; }
+  .thread :is(button, input):focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+</style>
+
+<section class="thread">
+  <h2>Comments on the garden plan</h2>
+  <form>
+    <input name="text" aria-label="Your comment" placeholder="Add a comment" autocomplete="off" required>
+    <button>Post</button>
+  </form>
+  <!-- A tooltip needs a mouse, so touch and keyboard get this switch. -->
+  <label><input type="checkbox"> Show exact times</label>
+  <ol></ol>
+</section>
+
+<script>
+  const THRESHOLD = 7; // days before “6 days ago” becomes a date
+  const MINUTE = 60_000;
+  const HOUR = 60 * MINUTE;
+  const DAY = 24 * HOUR;
+  // undefined means the reader's own language and formats.
+  const relative = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+  const exact = new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeStyle: 'short' });
+
+  function ago(date, now = new Date()) {
+    const age = now - date;
+    if (age >= THRESHOLD * DAY) {
+      const sameYear = date.getFullYear() === now.getFullYear();
+      return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: sameYear ? undefined : 'numeric' });
+    }
+    if (age < MINUTE) return relative.format(0, 'second'); // “now”
+    if (age < HOUR) return relative.format(-Math.floor(age / MINUTE), 'minute');
+    if (age < DAY) return relative.format(-Math.floor(age / HOUR), 'hour');
+    return relative.format(-Math.floor(age / DAY), 'day');
+  }
+
+  const list = document.querySelector('.thread ol');
+  const showExact = document.querySelector('.thread [type="checkbox"]');
+
+  function refresh() {
+    list.querySelectorAll('time').forEach((time) => {
+      const date = new Date(time.dateTime); // the page always holds the exact moment
+      time.textContent = showExact.checked ? exact.format(date) : ago(date);
+      time.title = exact.format(date);
+    });
+  }
+  function add(who, text, date) {
+    const item = document.createElement('li');
+    item.innerHTML = '<strong></strong><time></time><p></p>';
+    item.querySelector('strong').textContent = who;
+    item.querySelector('time').dateTime = date.toISOString();
+    item.querySelector('p').textContent = text;
+    list.prepend(item);
+  }
+
+  for (const [who, text, age] of [
+    ['Ines', 'The pear tree should go by the south wall.', 40 * DAY],
+    ['Marek', 'Two raised beds are enough for the first year.', 3 * DAY],
+    ['Ines', 'Ordered the gravel, it comes on Friday.', 5 * HOUR],
+    ['Yusuf', 'Can we keep the old gate?', 4 * MINUTE],
+  ]) add(who, text, new Date(Date.now() - age));
+
+  document.querySelector('.thread form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    add('You', event.target.elements.text.value, new Date());
+    event.target.reset();
+    refresh();
+  });
+  showExact.addEventListener('change', refresh);
+  setInterval(refresh, MINUTE); // otherwise “4 minutes ago” slowly becomes a lie
+  refresh();
+</script>

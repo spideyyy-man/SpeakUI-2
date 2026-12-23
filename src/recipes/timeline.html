@@ -1,0 +1,83 @@
+<!-- Timeline: move aria-current="step" to another list item in the markup; ticks, the “Now” label and the fading all follow from that one attribute. -->
+<style>
+  .parcel {
+    --marker: 20px;
+    --line: 2px;
+    --gap: 24px;
+    max-width: 440px;
+    color: #101010;
+    font: 16px/1.4 system-ui, sans-serif;
+  }
+  .parcel h2 { margin: 0 0 20px; font-size: 22px; line-height: 1.2; }
+  .parcel ol { margin: 0; padding: 0; list-style: none; }
+  .parcel li { position: relative; padding: 0 0 var(--gap) calc(var(--marker) + 16px); }
+  .parcel li:last-child { padding-bottom: 0; }
+  .parcel strong { display: block; }
+  .parcel time, .parcel .place { color: #575750; font-size: 15px; }
+
+  /* Marker: filled with a tick, which is what every finished step looks like. */
+  .parcel li::before {
+    content: "✓";
+    content: "✓" / "Done"; /* newer browsers read out the word */
+    position: absolute;
+    z-index: 1;
+    top: 1px;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: var(--marker);
+    height: var(--marker);
+    box-sizing: border-box;
+    border: 2px solid #101010;
+    border-radius: 50%;
+    background: #101010;
+    color: #FFFFFF;
+    font-size: 12px;
+    line-height: 1;
+  }
+  /* Connector: runs from this marker to the next one, so the last step has none. */
+  .parcel li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 10px;
+    bottom: -10px;
+    left: calc((var(--marker) - var(--line)) / 2);
+    width: var(--line);
+    background: #101010;
+  }
+
+  .parcel [aria-current]::before { content: ""; background: #F5E642; box-shadow: 0 0 0 4px #F5E642; }
+  .parcel [aria-current] strong::after { content: "Now"; margin-left: 8px; padding: 1px 8px; border-radius: 99px; background: #F5E642; font-size: 13px; }
+
+  /* Everything after the current step is still to come. */
+  .parcel [aria-current] ~ li::before { content: ""; border-color: #A5A59D; background: #FFFFFF; }
+  .parcel [aria-current]::after, .parcel [aria-current] ~ li::after { background: #A5A59D !important; }
+  .parcel [aria-current] ~ li strong { color: #575750; font-weight: 400; }
+</style>
+
+<section class="parcel">
+  <h2>Your lamp arrives Thursday</h2>
+  <ol>
+    <li>
+      <strong>We packed your order</strong>
+      <time datetime="2026-04-13T16:40">Monday, 16:40</time>
+    </li>
+    <li>
+      <strong>The courier picked it up</strong>
+      <time datetime="2026-04-14T08:15">Tuesday, 08:15</time>
+    </li>
+    <li aria-current="step">
+      <strong>On its way to your city</strong>
+      <time datetime="2026-04-15T06:30">Left today, 06:30</time>
+      <span class="place">from Utrecht</span>
+    </li>
+    <li>
+      <strong>Out for delivery</strong>
+      <time datetime="2026-04-16T08:00">Expected Thursday, 08:00</time>
+    </li>
+    <li>
+      <strong>At your door</strong>
+      <time datetime="2026-04-16T13:00">Expected Thursday, before 13:00</time>
+    </li>
+  </ol>
+</section>

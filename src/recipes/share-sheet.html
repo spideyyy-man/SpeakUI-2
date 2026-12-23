@@ -1,0 +1,64 @@
+<!-- Share Sheet: on a phone this opens the device's own share panel; where there is none, the same button copies the link and says so. -->
+<style>
+  .listing { max-width: 400px; overflow: hidden; border: 1px solid #A5A59D; border-radius: 16px; background: #FFFFFF; color: #101010; font: 16px/1.5 system-ui, sans-serif; }
+  .listing svg { display: block; width: 100%; height: auto; }
+  .listing .info { padding: 16px 20px 20px; }
+  .listing h2 { margin: 0 0 4px; font-size: 20px; line-height: 1.25; }
+  .listing p { margin: 0; color: #575750; }
+  .listing button { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 16px; padding: 0 18px; border: 0; border-radius: 8px; background: #101010; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer; }
+  .listing button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .listing input { width: 100%; min-height: 44px; box-sizing: border-box; margin-top: 12px; padding: 0 12px; border: 1px solid #575750; border-radius: 8px; background: #F7F7F2; color: inherit; font: inherit; }
+  .listing :is(button, input):focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+  .listing .result { min-height: 24px; margin-top: 12px; color: #101010; }
+</style>
+
+<!-- The shared link looks good only if its page has these in the head:
+     <meta property="og:title" content="Blue rowing boat, 4 metres">
+     <meta property="og:description" content="€650, Lakeside. Two oars included.">
+     <meta property="og:image" content="(full address of a 1200 by 630 picture)"> -->
+<article class="listing">
+  <svg viewBox="0 0 400 150" role="img" aria-label="Blue rowing boat on calm water">
+    <path fill="#E8E8E2" d="M0 0h400v90H0z"/><path fill="#A9BBBE" d="M0 90h400v60H0z"/>
+    <path fill="#2F4F6B" d="M96 74h208q-14 40-46 40H142q-32 0-46-40z"/><path stroke="#101010" stroke-width="5" stroke-linecap="round" d="M150 52l-46 74M250 52l46 74"/>
+  </svg>
+  <div class="info">
+    <h2>Blue rowing boat, 4 metres</h2>
+    <p>€650, Lakeside. Two oars included.</p>
+    <button type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>
+      Share
+    </button>
+    <p class="result" role="status"></p>
+    <input readonly hidden aria-label="Link to this boat">
+  </div>
+</article>
+
+<script>
+  const boat = { title: 'Blue rowing boat, 4 metres', url: 'https://example.com/boats/214' };
+  const result = document.querySelector('.result');
+  const field = document.querySelector('.listing input');
+
+  async function share() {
+    if (navigator.canShare?.(boat)) {
+      try {
+        await navigator.share(boat);
+        return 'Shared.';
+      } catch (error) {
+        if (error.name === 'AbortError') return ''; // they closed the panel: that is not a failure
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(boat.url);
+      return 'Link copied. Paste it anywhere.';
+    } catch {
+      // Copying is blocked too, as it is in this editor: hand over the link itself.
+      field.hidden = false;
+      field.value = boat.url;
+      field.select();
+      return 'Copy the link below to share it.';
+    }
+  }
+  document.querySelector('.listing button').addEventListener('click', async () => {
+    result.textContent = await share();
+  });
+</script>

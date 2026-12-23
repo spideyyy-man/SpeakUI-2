@@ -48,7 +48,10 @@
   const toc = document.querySelector('.toc');
   const headings = [...guide.querySelectorAll('h2')];
 
-  headings.forEach((heading) => { heading.id = heading.textContent.toLowerCase().replace(/\W+/g, '-'); });
+  headings.forEach((heading) => {
+    heading.id = heading.textContent.toLowerCase().replace(/\W+/g, '-');
+    heading.tabIndex = -1; // lets focus follow a jump
+  });
   toc.querySelector('nav').innerHTML = headings.map(({ id, textContent }) => `<a href="#${id}">${textContent}</a>`).join('');
   const links = [...toc.querySelectorAll('a')];
 
@@ -73,6 +76,7 @@
     event.preventDefault();
     if (isNarrow()) toc.open = false;
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    headings[index].focus({ preventScroll: true });
     headings[index].scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
   });
 </script>

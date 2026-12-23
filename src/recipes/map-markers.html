@@ -47,6 +47,7 @@
     const groups = [];
     for (const place of places) {
       const p = at(place);
+      if (Math.max(Math.abs(p.x - 50), Math.abs(p.y - 50)) > 50) continue; // outside this view: Tab must not land on it
       const near = groups.find((g) => Math.hypot(at(g[0]).x - p.x, at(g[0]).y - p.y) < 16);
       near ? near.push(place) : groups.push([place]);
     }

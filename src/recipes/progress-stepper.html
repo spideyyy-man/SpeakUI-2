@@ -1,0 +1,96 @@
+<!-- Progress Stepper: finish a step to see its tick, then press it to go back; nothing you typed is lost, because all three steps live in one form. -->
+<style>
+  .wizard { --ink: #101010; --muted: #575750; --line: #A5A59D; max-width: 480px; color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+  .steps { display: flex; margin: 0 0 24px; padding: 0; list-style: none; }
+  .steps li { position: relative; flex: 1; }
+  .steps li + li::before { content: ""; position: absolute; top: 17px; right: calc(50% + 20px); left: calc(-50% + 20px); height: 2px; background: var(--line); }
+  .steps li.is-reached::before { background: var(--ink); }
+  .steps button { display: grid; justify-items: center; gap: 4px; width: 100%; padding: 2px 0; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
+  .steps button:disabled { color: var(--muted); cursor: default; }
+  .steps i { display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--line); border-radius: 50%; font: 600 14px system-ui, sans-serif; }
+  .steps .is-reached i { border-color: var(--ink); }
+  .steps .is-done i { background: var(--ink); color: #FFFFFF; }
+  .steps [aria-current] { font-weight: 700; }
+  .steps [aria-current] i { background: #F5E642; color: var(--ink); }
+
+  .wizard fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+  .wizard legend { padding: 0; font-size: 22px; font-weight: 700; }
+  .wizard legend:focus { outline: none; } /* focus lands here only so the new step is read out */
+  .wizard label { display: block; margin-top: 14px; font-weight: 600; font-size: 15px; }
+  .wizard input { display: block; width: 100%; box-sizing: border-box; min-height: 44px; margin-top: 6px; padding: 0 12px; border: 1px solid var(--muted); border-radius: 8px; background: #FFFFFF; color: inherit; font: inherit; }
+  .wizard .move { display: flex; justify-content: space-between; margin-top: 24px; }
+  .move button { min-height: 44px; padding: 0 20px; border: 1px solid var(--ink); border-radius: 8px; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+  .move [type="submit"] { margin-left: auto; background: var(--ink); color: #FFFFFF; }
+  .wizard :is(button, input):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 8px; }
+</style>
+
+<form class="wizard">
+  <ol class="steps" aria-label="Checkout steps"></ol>
+  <fieldset data-step="Address">
+    <legend tabindex="-1">Where should it go?</legend>
+    <label>Full name <input name="name" autocomplete="name" required></label>
+    <label>Street and number <input name="street" autocomplete="street-address" required></label>
+  </fieldset>
+  <fieldset data-step="Delivery">
+    <legend tabindex="-1">When suits you?</legend>
+    <label>Delivery day <input name="day" type="date" required></label>
+    <label>Note for the driver (optional) <input name="note"></label>
+  </fieldset>
+  <fieldset data-step="Review">
+    <legend tabindex="-1">Does this look right?</legend>
+    <p class="summary"></p>
+  </fieldset>
+  <div class="move"><button type="button">Back</button><button type="submit">Next</button></div>
+  <p class="done" role="status"></p>
+</form>
+
+<script>
+  const form = document.querySelector('.wizard');
+  const screens = [...form.querySelectorAll('fieldset')];
+  const [back, next] = form.querySelectorAll('.move button');
+  const list = form.querySelector('.steps');
+  let current = 0;
+  let reached = 0;
+
+  list.innerHTML = screens.map((screen, i) => `<li><button type="button"><i aria-hidden="true">${i + 1}</i>${screen.dataset.step}</button></li>`).join('');
+  const steps = [...list.children];
+
+  function show(step) {
+    current = step;
+    reached = Math.max(reached, step);
+    screens.forEach((screen, i) => { screen.hidden = i !== step; });
+    steps.forEach((item, i) => {
+      const done = i < reached && i !== step;
+      const [button] = item.children;
+      item.className = `${i <= reached ? 'is-reached' : ''} ${done ? 'is-done' : ''}`;
+      button.disabled = i > reached; // steps ahead are named, but not open yet
+      button.ariaCurrent = i === step ? 'step' : null;
+      button.setAttribute('aria-label', screens[i].dataset.step + (done ? ', completed' : ''));
+      button.firstChild.textContent = done ? '✓' : i + 1;
+    });
+    back.hidden = step === 0;
+    next.textContent = step === screens.length - 1 ? 'Place order' : 'Next';
+    const { name, street, day } = Object.fromEntries(new FormData(form));
+    form.querySelector('.summary').textContent = `${name}, ${street}. Arriving on ${day}.`;
+  }
+  // Going back is always allowed; going on needs this screen's answers first.
+  function go(step) {
+    const unanswered = step > current && [...screens[current].querySelectorAll('input')].find((input) => !input.checkValidity());
+    if (unanswered) return unanswered.reportValidity();
+    show(step);
+    screens[step].querySelector('legend').focus();
+  }
+
+  list.addEventListener('click', (event) => {
+    const item = event.target.closest('li');
+    if (item && !item.firstChild.disabled) go(steps.indexOf(item));
+  });
+  back.addEventListener('click', () => go(current - 1));
+  form.noValidate = true; // hidden steps must not block the browser's own submit check
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (current < screens.length - 1) return go(current + 1);
+    form.querySelector('.done').textContent = 'Order placed. Thank you.';
+  });
+  show(0);
+</script>

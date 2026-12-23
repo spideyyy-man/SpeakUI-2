@@ -1,0 +1,73 @@
+<!-- Split-Flap Text: press the button and only the status flips; tune CYCLE (how long each letter clatters) and STAGGER (the wait between letters). -->
+<style>
+  .board { --tile: clamp(24px, 8.6vw, 44px); --ink: #101010; max-width: 520px; padding: 20px 16px; box-sizing: border-box; border-radius: 12px; background: #333333; color: #F7F7F2; font: 16px/1.5 system-ui, sans-serif; }
+  .board h2 { margin: 0; font-size: 18px; }
+  .board p { margin: 0 0 16px; color: #E8E8E2; }
+  .flaps { display: flex; gap: 3px; }
+  .flaps span {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--tile);
+    height: calc(var(--tile) * 1.4);
+    border-radius: 4px;
+    background: var(--ink);
+    color: #F5E642;
+    font: 600 calc(var(--tile) * 0.85) / 1 ui-monospace, "Cascadia Mono", Consolas, monospace; /* equal widths: nothing shifts */
+  }
+  .flaps span::after { content: ""; position: absolute; inset: calc(50% - 0.5px) 0 auto; height: 1px; background: #333333; } /* the hinge */
+  .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .board button { min-height: 44px; margin-top: 20px; padding: 0 18px; border: 0; border-radius: 8px; background: #F5E642; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+  .board button:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 2px; }
+</style>
+
+<section class="board">
+  <h2>07:42 to Bergen</h2>
+  <p>Platform 3</p>
+  <div class="flaps" aria-hidden="true"></div>
+  <span class="spoken" role="status"></span>
+  <button type="button">Next update</button>
+</section>
+
+<script>
+  const CYCLE = 80; // ms each letter runs through random glyphs
+  const STAGGER = 30; // ms between one letter starting and the next
+  const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  const updates = ['ON TIME', 'BOARDING', 'LATE 5', 'DEPARTED'];
+  const flaps = document.querySelector('.flaps');
+  const spoken = document.querySelector('.spoken');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const length = Math.max(...updates.map((text) => text.length)); // tiles stay put, short words are padded
+  let index = 0;
+  let frame = 0;
+
+  flaps.innerHTML = '<span></span>'.repeat(length);
+  const tiles = [...flaps.children];
+
+  function flipTo(text) {
+    cancelAnimationFrame(frame); // a new update replaces one still running
+    const start = performance.now();
+    const target = text.padEnd(length);
+    const from = tiles.map((tile) => tile.textContent);
+
+    function draw(now) {
+      let running = false;
+      tiles.forEach((tile, i) => {
+        const time = now - start - i * STAGGER;
+        const settled = calm.matches || time >= CYCLE || from[i] === target[i]; // unchanged letters stay still
+        if (!settled) running = true;
+        if (settled) tile.textContent = target[i];
+        else if (time > 0) tile.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+      });
+      if (running) frame = requestAnimationFrame(draw);
+    }
+    draw(start);
+  }
+
+  document.querySelector('.board button').addEventListener('click', () => {
+    index = (index + 1) % updates.length;
+    flipTo(updates[index]);
+    spoken.textContent = updates[index].toLowerCase(); // read once, as a word, without the clatter
+  });
+  tiles.forEach((tile, i) => { tile.textContent = updates[0].padEnd(length)[i]; });
+</script>

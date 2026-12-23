@@ -1,0 +1,89 @@
+<!-- Version History: open an older version to see what it changed, then restore it; it comes back as the newest version, so nothing is ever lost. -->
+<style>
+  .history { --added: #DCEBD5; --removed: #F6DAD6; max-width: 760px; color: #101010; font: 16px/1.5 system-ui, sans-serif; container-type: inline-size; }
+  .panes { display: grid; gap: 16px; }
+  @container (min-width: 560px) { .panes { grid-template-columns: 1fr 230px; } }
+
+  .page { padding: 20px; border: 1px solid #A5A59D; border-radius: 12px; background: #FFFFFF; }
+  .page h2 { margin: 0 0 12px; font-size: 20px; line-height: 1.2; }
+  .page p { margin: 0 0 6px; }
+  .page :is(ins, del) { display: block; margin-bottom: 6px; padding: 2px 8px; border-radius: 4px; } /* underline and strike stay: not colour alone */
+  .page ins { background: var(--added); }
+  .page del { background: var(--removed); }
+  .page button { min-height: 44px; margin-top: 12px; padding: 0 16px; border: 0; border-radius: 8px; background: #101010; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer; }
+
+  .versions { max-height: 340px; margin: 0; padding: 4px; overflow: auto; list-style: none; }
+  .versions button { width: 100%; margin-bottom: 4px; padding: 8px 12px; border: 1px solid transparent; border-radius: 8px; background: none; color: inherit; font: inherit; line-height: 1.35; text-align: left; cursor: pointer; }
+  .versions button:hover { background: #E8E8E2; }
+  .versions [aria-current] { border-color: #101010; background: #F5E642 !important; }
+  .versions small { display: block; font-size: 14px; color: #575750; }
+  .versions [aria-current] small { color: inherit; }
+  .history button:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+</style>
+
+<section class="history" aria-label="Version history">
+  <div class="panes">
+    <article class="page">
+      <h2>Market day plan</h2>
+      <div class="text"></div>
+      <button type="button">Restore this version</button>
+      <p role="status"></p>
+    </article>
+    <ol class="versions" aria-label="Versions, newest first"></ol>
+  </div>
+</section>
+
+<script>
+  const versions = [ // newest first, exactly as shown
+    { name: '', time: 'Today, 16:20', who: 'Tomas', text: ['Doors open at 9.', 'Stalls close at 14.', 'Parking is behind the school.'] },
+    { name: 'Sent to stallholders', time: 'Today, 11:05', who: 'Amara', text: ['Doors open at 9.', 'Stalls close at 15.', 'Live music from noon.', 'Parking is behind the school.'] },
+    { name: '', time: 'Yesterday, 18:42', who: 'Amara', text: ['Doors open at 10.', 'Stalls close at 15.', 'Parking is behind the school.'] },
+    { name: 'First draft', time: 'Monday, 09:30', who: 'Tomas', text: ['Doors open at 10.', 'Stalls close at 15.'] },
+  ];
+  const page = document.querySelector('.page');
+  const list = document.querySelector('.versions');
+  const restore = page.querySelector('button');
+  let open = versions[0];
+
+  // Line by line: what the version before had and this one dropped, and what this one added.
+  function diff(before, after) {
+    const rest = [...after];
+    const lines = [];
+    const take = () => { const line = rest.shift(); lines.push([before.includes(line) ? 'p' : 'ins', line]); };
+    for (const line of before) {
+      if (!rest.includes(line)) lines.push(['del', line]);
+      else while (lines.at(-1)?.[1] !== line) take();
+    }
+    while (rest.length) take();
+    return lines;
+  }
+
+  function show(version) {
+    open = version;
+    const at = versions.indexOf(version);
+    const before = versions[at + 1]?.text ?? version.text;
+    page.querySelector('.text').replaceChildren(...diff(before, version.text).map(([tag, line]) => {
+      const element = document.createElement(tag);
+      element.textContent = line;
+      return element;
+    }));
+    restore.hidden = at === 0;
+    list.innerHTML = versions.map(({ name, time, who }, i) => `<li><button type="button" ${i === at ? 'aria-current="true"' : ''}>${name || time}<small>${name ? `${time}, ` : ''}${who}${i === 0 ? ', current version' : ''}</small></button></li>`).join('');
+  }
+
+  list.addEventListener('click', (event) => {
+    const item = event.target.closest('li');
+    if (!item) return;
+    const at = [...list.children].indexOf(item);
+    page.querySelector('[role="status"]').textContent = '';
+    show(versions[at]);
+    list.children[at].firstChild.focus(); // the list was redrawn, so give focus back
+  });
+  restore.addEventListener('click', () => {
+    versions.unshift({ name: `Restored from ${open.name || open.time}`, time: 'Just now', who: 'You', text: open.text });
+    show(versions[0]);
+    list.firstChild.firstChild.focus();
+    page.querySelector('[role="status"]').textContent = 'Restored as the newest version. The others are still here.';
+  });
+  show(versions[0]);
+</script>

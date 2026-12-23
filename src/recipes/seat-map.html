@@ -1,0 +1,84 @@
+<!-- Seat Map: pick seats by where they are, not by number; arrow keys move around the room, and every seat says its row, number, price and state. -->
+<style>
+  .seats { --seat: 26px; --aisle: 14px; --near: #F5E642; --far: #FFFFFF; --ink: #101010; width: fit-content; max-width: 100%; color: var(--ink); font: 15px/1.4 system-ui, sans-serif; }
+  .stage { margin: 0 0 12px; padding: 6px; border-radius: 4px 4px 50% 50% / 4px 4px 16px 16px; background: #333333; color: #F7F7F2; text-align: center; }
+  .row { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
+  .row > span { width: 14px; color: #575750; font-size: 13px; }
+  .seat { width: var(--seat); height: var(--seat); box-sizing: border-box; padding: 0; border: 1px solid var(--ink); border-radius: 6px 6px 3px 3px; background: var(--far); color: var(--ink); font: 700 14px/1 system-ui, sans-serif; cursor: pointer; }
+  .seat.near { background: var(--near); }
+  .seat[aria-pressed="true"] { background: var(--ink); color: #FFFFFF; }
+  .seat[aria-disabled="true"] { border-color: #A5A59D; background: #E8E8E2; color: #575750; cursor: not-allowed; }
+  .row .seat:nth-of-type(5) { margin-left: var(--aisle); }
+  .seats button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+  .legend { display: grid; grid-template-columns: repeat(2, auto); justify-content: start; gap: 6px 20px; margin: 14px 0; padding: 0; list-style: none; font-size: 14px; }
+  .legend li { display: flex; align-items: center; gap: 8px; }
+  .legend .seat { display: grid; place-items: center; width: 20px; height: 20px; cursor: default; }
+  .best { min-height: 40px; padding: 0 14px; border: 1px solid var(--ink); border-radius: 8px; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+  .total { margin: 12px 0 0; min-height: 21px; }
+</style>
+
+<section class="seats" aria-label="Choose your seats">
+  <p class="stage">Stage</p>
+  <div class="room" role="group" aria-label="Seats. Arrow keys move, Space chooses."></div>
+  <ul class="legend">
+    <li><i aria-hidden="true" class="seat near"></i>Front, €48</li>
+    <li><i aria-hidden="true" class="seat"></i>Back, €32</li>
+    <li><i aria-hidden="true" class="seat" aria-disabled="true">×</i>Taken</li>
+    <li><i aria-hidden="true" class="seat" aria-pressed="true">✓</i>Yours</li>
+  </ul>
+  <button class="best" type="button">Best two together</button>
+  <p class="total" role="status">No seats chosen yet.</p>
+</section>
+
+<script>
+  const taken = ['A3', 'A4', 'A5', 'B4', 'B5', 'B6', 'C1', 'C7', 'D2'];
+  const perRow = 8;
+  const room = document.querySelector('.room');
+  const price = (row) => (row < 'C' ? 48 : 32);
+
+  room.innerHTML = ['A', 'B', 'C', 'D', 'E'].map((row) => `<div class="row"><span aria-hidden="true">${row}</span>${
+    Array.from({ length: perRow }, (_, i) => {
+      const full = taken.includes(row + (i + 1));
+      return `<button class="seat ${row < 'C' ? 'near' : ''}" type="button" tabindex="-1" data-row="${row}" data-number="${i + 1}"
+        aria-label="Row ${row}, seat ${i + 1}, €${price(row)}${full ? ', taken' : ''}" ${full ? 'aria-disabled="true">×' : 'aria-pressed="false">'}</button>`;
+    }).join('')}</div>`).join('');
+  const seats = [...room.querySelectorAll('.seat')];
+  seats[0].tabIndex = 0; // one Tab stop for the room; arrows do the rest
+
+  function choose(seat, on) {
+    seat.setAttribute('aria-pressed', on);
+    seat.textContent = on ? '✓' : '';
+  }
+  function total() {
+    const mine = seats.filter((seat) => seat.getAttribute('aria-pressed') === 'true');
+    const cost = mine.reduce((sum, seat) => sum + price(seat.dataset.row), 0);
+    document.querySelector('.total').textContent = mine.length
+      ? `${mine.map((seat) => seat.dataset.row + seat.dataset.number).join(', ')}: €${cost}`
+      : 'No seats chosen yet.';
+  }
+
+  room.addEventListener('click', (event) => {
+    const seat = event.target.closest('.seat:not([aria-disabled])');
+    if (!seat) return;
+    choose(seat, seat.getAttribute('aria-pressed') === 'false');
+    total();
+  });
+  room.addEventListener('focusin', (event) => seats.forEach((seat) => { seat.tabIndex = seat === event.target ? 0 : -1; }));
+  room.addEventListener('keydown', (event) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -perRow, ArrowDown: perRow }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    seats[seats.indexOf(event.target) + step]?.focus();
+  });
+
+  // Front row first; within a row, the free pair on one side of the aisle that is closest to the middle.
+  document.querySelector('.best').addEventListener('click', () => {
+    const free = (seat) => seat && !seat.hasAttribute('aria-disabled');
+    const pairs = seats.map((seat, i) => [seat, seats[i + 1]]).filter(([a, b]) => free(a) && free(b) && a.dataset.number % 4 !== 0);
+    const offCentre = ([a]) => Math.abs(a.dataset.number - perRow / 2);
+    const best = pairs.sort((a, b) => a[0].dataset.row.localeCompare(b[0].dataset.row) || offCentre(a) - offCentre(b))[0];
+    seats.filter(free).forEach((seat) => choose(seat, best.includes(seat)));
+    total();
+  });
+</script>

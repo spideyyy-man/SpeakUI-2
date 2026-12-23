@@ -1,0 +1,74 @@
+<!-- View Switcher: tiles for browsing by eye, a list for comparing details; it is the same markup both times, and only data-view changes. -->
+<style>
+  .rugs { --tile: 130px; max-width: 720px; color: #101010; font: 16px/1.4 system-ui, sans-serif; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
+  .bar h2 { margin: 0 auto 0 0; font-size: 20px; }
+  .bar label { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; }
+  .bar input { width: 20px; height: 20px; margin: 0; accent-color: #101010; }
+  .views { display: flex; border: 1px solid #101010; border-radius: 8px; overflow: hidden; }
+  .views button { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 0; background: #FFFFFF; color: inherit; font: inherit; cursor: pointer; }
+  .views button[aria-pressed="true"] { background: #F5E642; font-weight: 600; }
+  .views svg { width: 16px; height: 16px; fill: currentColor; }
+  .bar :is(button, input):focus-visible { outline: 3px solid #101010; outline-offset: -3px; }
+
+  .items { display: grid; gap: 12px; max-height: 320px; margin: 0; padding: 0; overflow: auto; list-style: none; }
+  .items li[hidden] { display: none; }
+  .items .swatch { border-radius: 8px; background: repeating-linear-gradient(90deg, var(--a) 0 12px, var(--b) 12px 24px); }
+  .items .detail { color: #575750; font-variant-numeric: tabular-nums; }
+
+  [data-view="grid"] .items { grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr)); }
+  [data-view="grid"] .swatch { height: 96px; margin-bottom: 6px; }
+  [data-view="grid"] .items strong { display: block; }
+  [data-view="grid"] .extra { display: none; } /* tiles keep to what the eye needs */
+
+  [data-view="list"] .items { gap: 0; }
+  [data-view="list"] .items li { display: grid; grid-template-columns: 44px 1fr 64px 72px; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #A5A59D; }
+  [data-view="list"] .items li[hidden] { display: none; }
+  [data-view="list"] .swatch { height: 36px; }
+  [data-view="list"] .detail { text-align: right; }
+</style>
+
+<section class="rugs" data-view="grid">
+  <div class="bar">
+    <h2>Woven rugs</h2>
+    <label><input type="checkbox"> Under €200</label>
+    <div class="views" role="group" aria-label="View">
+      <button type="button" data-set="grid"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>Grid</button>
+      <button type="button" data-set="list"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2h14v2H1zM1 7h14v2H1zM1 12h14v2H1z"/></svg>List</button>
+    </div>
+  </div>
+  <ul class="items" tabindex="0" aria-label="Rugs"></ul>
+</section>
+
+<script>
+  const rugs = [
+    ['Dune', 180, 140, '#C9B48A', '#E8DCC0'], ['Slate', 240, 160, '#4C5660', '#8A949C'],
+    ['Moss', 150, 120, '#56683F', '#9AA77E'], ['Brick', 320, 200, '#8E4432', '#C98B72'],
+    ['Chalk', 95, 90, '#D9D9D2', '#A5A59D'], ['Harbour', 210, 160, '#2F4F6B', '#A9BBBE'],
+  ];
+  const section = document.querySelector('.rugs');
+  const list = section.querySelector('.items');
+
+  list.innerHTML = rugs.map(([name, price, width, a, b]) => `
+    <li data-price="${price}" style="--a: ${a}; --b: ${b}">
+      <div class="swatch"></div><strong>${name}</strong><span class="detail">€${price}</span><span class="detail extra">${width} cm</span>
+    </li>`).join('');
+
+  function setView(view) {
+    // Remember which rug is at the top, because the two views have different heights.
+    const top = list.getBoundingClientRect().top;
+    const first = [...list.children].find((item) => item.getBoundingClientRect().bottom > top + 1);
+    section.dataset.view = view;
+    section.querySelectorAll('[data-set]').forEach((button) => button.setAttribute('aria-pressed', button.dataset.set === view));
+    if (first && list.scrollTop) list.scrollTop += first.getBoundingClientRect().top - top;
+    // On your own site, save the choice here: localStorage.setItem('rug-view', view)
+  }
+  section.querySelector('.views').addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (button) setView(button.dataset.set);
+  });
+  section.querySelector('.bar input').addEventListener('change', (event) => {
+    for (const item of list.children) item.hidden = event.target.checked && Number(item.dataset.price) >= 200;
+  });
+  setView('grid'); // and read it back here: localStorage.getItem('rug-view') ?? 'grid'
+</script>

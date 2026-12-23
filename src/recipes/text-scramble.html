@@ -1,0 +1,57 @@
+<!-- Text Scramble: the title settles left to right in SETTLE milliseconds, once; everything around it can be read from the first moment. -->
+<style>
+  .case { --ink: #101010; max-width: 560px; padding: 28px 24px; box-sizing: border-box; border-radius: 16px; background: var(--ink); color: #F7F7F2; font: 16px/1.5 system-ui, sans-serif; }
+  .case .label { margin: 0 0 8px; color: #A5A59D; }
+  .case h2 {
+    margin: 0 0 16px;
+    color: #F5E642;
+    font: 700 clamp(26px, 8.5vw, 44px) / 1.1 ui-monospace, "Cascadia Mono", Consolas, monospace; /* one width for every character, so nothing jitters */
+  }
+  .case p { max-width: 46ch; margin: 0 0 20px; }
+  .case button { min-height: 44px; padding: 0 18px; border: 1px solid #F7F7F2; border-radius: 8px; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+  .case button:focus-visible { outline: 3px solid #F5E642; outline-offset: 2px; }
+  .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+
+<article class="case">
+  <p class="label">A podcast in eight parts</p>
+  <!-- The real title is in the page for screen readers and search; only the drawn copy scrambles. -->
+  <h2><span class="spoken">The Quiet Cipher</span><span class="drawn" aria-hidden="true">THE QUIET CIPHER</span></h2>
+  <p>In 1961 a radio operator wrote down a message nobody had sent. Sixty years later, her granddaughter tries to read it.</p>
+  <button type="button">Play the title again</button>
+</article>
+
+<script>
+  const SETTLE = 800; // ms until the last letter is final
+  const REFRESH = 50; // ms between random letters: faster only looks like flicker
+  const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*';
+  const drawn = document.querySelector('.drawn');
+  const title = drawn.textContent;
+  let frame = 0;
+
+  function scramble() {
+    cancelAnimationFrame(frame);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const start = performance.now();
+    let lastDraw = -Infinity;
+
+    function draw(now) {
+      const settled = Math.floor(((now - start) / SETTLE) * title.length);
+      if (settled >= title.length) {
+        drawn.textContent = title;
+        return;
+      }
+      if (now - lastDraw >= REFRESH) {
+        lastDraw = now;
+        drawn.textContent = [...title].map((letter, i) => (
+          i < settled || letter === ' ' ? letter : glyphs[Math.floor(Math.random() * glyphs.length)] // spaces stay, so the lines never rewrap
+        )).join('');
+      }
+      frame = requestAnimationFrame(draw);
+    }
+    frame = requestAnimationFrame(draw);
+  }
+
+  document.querySelector('.case button').addEventListener('click', scramble);
+  scramble();
+</script>

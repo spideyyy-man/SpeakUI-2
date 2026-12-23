@@ -60,6 +60,7 @@
     wall.style.height = `${Math.max(...heights) - GAP}px`;
   }
 
-  // Also runs once straight away. Images need width and height attributes so their space is known.
-  new ResizeObserver(layout).observe(wall);
+  // Images need width and height attributes so their space is known.
+  layout();
+  new ResizeObserver(() => requestAnimationFrame(layout)).observe(wall); // next frame, because layout also changes the wall's own height
 </script>

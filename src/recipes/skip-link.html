@@ -1,0 +1,67 @@
+<!-- Skip Link: click “Start here”, then press Tab once; the link appears, and Enter jumps past the whole menu to the article. -->
+<style>
+  .site { --ink: #101010; position: relative; overflow: hidden; max-width: 640px; border: 1px solid #A5A59D; border-radius: 12px; background: #F7F7F2; color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+
+  /* Moved out of sight, not display: none, which would take it out of the Tab order too. */
+  .skip {
+    position: absolute;
+    z-index: 1;
+    top: 8px;
+    left: 8px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: #FFFFFF;
+    font-weight: 600;
+    transform: translateY(-200%);
+  }
+  .skip:focus { transform: none; outline: 3px solid #F5E642; outline-offset: -6px; }
+
+  .site header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 12px 20px; border-bottom: 1px solid #A5A59D; }
+  .site nav { display: flex; flex-wrap: wrap; gap: 0 14px; }
+  .site nav a { padding: 6px 0; color: inherit; }
+  .site a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .site .skip:focus-visible { outline-color: #F5E642; outline-offset: -6px; }
+  .site main { padding: 20px; scroll-margin-top: 16px; }
+  .site main:focus { outline: 3px solid var(--ink); outline-offset: -6px; border-radius: 12px; } /* shown here so you can see focus move */
+  .site h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.2; }
+  .site p { margin: 0 0 12px; }
+
+  .start { min-height: 40px; margin-bottom: 16px; padding: 0 16px; border: 1px solid #101010; border-radius: 8px; background: #F5E642; color: #101010; font: 600 15px system-ui, sans-serif; cursor: pointer; }
+  .start:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+</style>
+
+<!-- Only for trying it out: in a real page the skip link is the very first thing in the body. -->
+<button class="start" type="button">Start here, then press Tab</button>
+
+<div class="site">
+  <a class="skip" href="#main">Skip to main content</a>
+  <header>
+    <strong>Tidewater Museum</strong>
+    <nav aria-label="Main">
+      <a href="#main">Visit</a>
+      <a href="#main">Exhibitions</a>
+      <a href="#main">Collection</a>
+      <a href="#main">Learning</a>
+      <a href="#main">Shop</a>
+      <a href="#main">Join</a>
+    </nav>
+  </header>
+  <!-- tabindex="-1" lets focus land here without adding a Tab stop. -->
+  <main id="main" tabindex="-1">
+    <h1>Boats that never sailed</h1>
+    <p>Eleven half-finished hulls from the old yard, on show together for the first time.</p>
+    <p><a href="#main">Book a free ticket</a></p>
+  </main>
+</div>
+
+<script>
+  // Only for this example: the menu has no pages to go to, so links are stopped and the jump is made by hand.
+  // On a real page the href does it alone. Delete this script.
+  document.querySelector('.site').addEventListener('click', (event) => {
+    const link = event.target.closest('a');
+    if (!link) return;
+    event.preventDefault();
+    if (link.matches('.skip')) document.querySelector('#main').focus();
+  });
+</script>

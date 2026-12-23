@@ -1,0 +1,77 @@
+<!-- Sticky Section Headers: scroll the statement; the day you are in stays pinned until the next one pushes it off. Remove a section wrapper to see the push stop. -->
+<style>
+  .statement {
+    --head: 36px;
+    height: 380px;
+    max-width: 460px;
+    overflow: auto;
+    border: 1px solid #A5A59D;
+    border-radius: 12px;
+    background: #FFFFFF;
+    color: #101010;
+    font: 16px/1.4 system-ui, sans-serif;
+    scroll-padding-top: var(--head); /* keeps a focused or linked row out from under the header */
+  }
+  .statement:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+  .statement h2 { margin: 0; padding: 20px 16px 16px; font-size: 22px; line-height: 1.2; }
+
+  .day h3 {
+    position: sticky;
+    top: 0; /* pins inside its own section, so the end of the section carries it away */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--head);
+    margin: 0;
+    padding: 0 16px;
+    border-block: 1px solid #A5A59D;
+    background: #E8E8E2; /* must be opaque, or the rows show through */
+    font-size: 15px;
+  }
+  .day h3 span { color: #575750; font-weight: 400; }
+  .day ul { margin: 0; padding: 0 16px; list-style: none; }
+  .day li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; }
+  .day li + li { border-top: 1px solid #E8E8E2; }
+  .day li span { font-variant-numeric: tabular-nums; }
+</style>
+
+<!-- tabindex="0" lets the keyboard scroll the list. -->
+<section class="statement" tabindex="0" aria-labelledby="statement-title">
+  <h2 id="statement-title">Joint account</h2>
+  <section class="day">
+    <h3>Today <span>3 payments</span></h3>
+    <ul>
+      <li>Corner bakery <span>€4.60</span></li>
+      <li>City bikes <span>€1.50</span></li>
+      <li>Pharmacy <span>€12.35</span></li>
+    </ul>
+  </section>
+  <section class="day">
+    <h3>Yesterday <span>5 payments</span></h3>
+    <ul>
+      <li>Groceries <span>€58.12</span></li>
+      <li>Cinema, two seats <span>€23.00</span></li>
+      <li>Noodle bar <span>€31.40</span></li>
+      <li>Phone bill <span>€19.99</span></li>
+      <li>Parking <span>€3.20</span></li>
+    </ul>
+  </section>
+  <section class="day">
+    <h3>Monday 14 April <span>4 payments</span></h3>
+    <ul>
+      <li>Rent <span>€940.00</span></li>
+      <li>Hardware shop <span>€17.80</span></li>
+      <li>Train to Ghent <span>€18.90</span></li>
+      <li>Coffee <span>€3.10</span></li>
+    </ul>
+  </section>
+  <section class="day">
+    <h3>Sunday 13 April <span>4 payments</span></h3>
+    <ul>
+      <li>Flower market <span>€11.00</span></li>
+      <li>Swimming pool <span>€8.00</span></li>
+      <li>Second-hand books <span>€14.50</span></li>
+      <li>Ice cream <span>€5.40</span></li>
+    </ul>
+  </section>
+</section>

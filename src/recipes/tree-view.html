@@ -1,0 +1,98 @@
+<!-- Tree View: open a branch by click or with the right arrow; “Photos” loads its contents only when opened. Change --indent to set the step per level. -->
+<style>
+  .tree { --indent: 20px; --guide: #A5A59D; max-width: 380px; margin: 0; padding: 8px; box-sizing: border-box; border: 1px solid var(--guide); border-radius: 12px; background: #FFFFFF; color: #101010; font: 16px/1.4 system-ui, sans-serif; list-style: none; }
+  .tree ul { margin: 0 0 0 15px; padding: 0 0 0 calc(var(--indent) - 16px); border-left: 1px solid var(--guide); list-style: none; }
+  .tree li { outline: none; }
+  .tree li[aria-expanded="false"] > ul { display: none; }
+
+  .row { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px; border-radius: 6px; cursor: pointer; user-select: none; }
+  .row:hover { background: #F7F7F2; }
+  .row::before { content: ""; flex: none; width: 7px; height: 7px; margin: 0 5px 0 4px; box-sizing: border-box; } /* same space with or without a chevron */
+  li[aria-expanded] > .row::before { border: solid #101010; border-width: 2px 2px 0 0; rotate: 45deg; transition: rotate 0.15s; }
+  li[aria-expanded="true"] > .row::before { rotate: 135deg; }
+  li[aria-selected="true"] > .row { background: #F5E642; }
+  li:focus-visible > .row { outline: 2px solid #101010; outline-offset: -2px; }
+  .loading { padding: 5px 8px 5px 32px; color: #575750; }
+  @media (prefers-reduced-motion: reduce) { .row::before { transition: none !important; } }
+</style>
+
+<ul class="tree" role="tree" aria-label="Project files"></ul>
+
+<script>
+  // An array holds children; a string names a branch whose children are fetched when it opens.
+  const files = { Brief: { 'Goals.txt': null, Research: { 'Interviews.pdf': null, 'Survey.csv': null } }, Photos: 'photos', Website: { Pages: { 'Home.html': null, 'Contact.html': null }, 'Styles.css': null }, 'Budget.xlsx': null };
+  const fetchBranch = () => new Promise((done) => { setTimeout(() => done({ 'Harbour.jpg': null, 'Boatyard.jpg': null, 'Old pier.jpg': null }), 900); });
+  const tree = document.querySelector('.tree');
+
+  function build(list, nodes) {
+    for (const [name, inside] of Object.entries(nodes)) {
+      const item = document.createElement('li');
+      item.setAttribute('role', 'treeitem');
+      item.setAttribute('aria-label', name);
+      item.setAttribute('aria-selected', 'false');
+      item.tabIndex = -1;
+      item.innerHTML = '<span class="row"></span>';
+      item.firstChild.textContent = name;
+      if (inside) {
+        const group = document.createElement('ul');
+        group.setAttribute('role', 'group');
+        item.setAttribute('aria-expanded', 'false');
+        if (typeof inside === 'string') item.dataset.lazy = inside;
+        else build(group, inside);
+        item.append(group);
+      }
+      list.append(item);
+    }
+  }
+
+  async function toggle(item, open) {
+    item.setAttribute('aria-expanded', open);
+    if (!open || !item.dataset.lazy) return;
+    const group = item.querySelector('ul');
+    const source = item.dataset.lazy;
+    delete item.dataset.lazy; // ask once, even if it is closed and opened again meanwhile
+    item.setAttribute('aria-busy', 'true');
+    group.innerHTML = '<li class="loading" role="none">Loading…</li>';
+    const nodes = await fetchBranch(source);
+    group.textContent = '';
+    build(group, nodes);
+    item.removeAttribute('aria-busy');
+  }
+  function moveTo(item) {
+    if (!item) return;
+    tree.querySelectorAll('[role="treeitem"]').forEach((each) => {
+      each.tabIndex = each === item ? 0 : -1; // the whole tree is one Tab stop
+      each.setAttribute('aria-selected', each === item);
+    });
+    item.focus();
+  }
+
+  tree.addEventListener('click', (event) => {
+    const item = event.target.closest('.row')?.parentElement;
+    if (!item) return;
+    moveTo(item);
+    if (item.ariaExpanded) toggle(item, item.ariaExpanded === 'false');
+  });
+  tree.addEventListener('keydown', (event) => {
+    const item = event.target;
+    const visible = [...tree.querySelectorAll('[role="treeitem"]')].filter((each) => each.offsetParent);
+    const at = visible.indexOf(item);
+    const open = item.ariaExpanded; // 'true', 'false', or null for a file
+    const actions = {
+      ArrowDown: () => moveTo(visible[at + 1]),
+      ArrowUp: () => moveTo(visible[at - 1]),
+      Home: () => moveTo(visible[0]),
+      End: () => moveTo(visible.at(-1)),
+      ArrowRight: () => (open === 'false' ? toggle(item, true) : open && moveTo(item.querySelector('[role="treeitem"]'))),
+      ArrowLeft: () => (open === 'true' ? toggle(item, false) : moveTo(item.parentElement.closest('[role="treeitem"]'))),
+      Enter: () => open && toggle(item, open === 'false'),
+    };
+    if (!actions[event.key]) return;
+    event.preventDefault();
+    actions[event.key]();
+  });
+
+  build(tree, files);
+  tree.firstChild.tabIndex = 0;
+  toggle(tree.firstChild, true);
+</script>

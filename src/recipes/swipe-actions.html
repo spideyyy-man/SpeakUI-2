@@ -1,0 +1,114 @@
+<!-- Swipe Actions: drag a row right for Done or left to cancel; past --commit of its width it happens, otherwise it snaps back. The dots offer the same two actions. -->
+<style>
+  .walks { max-width: 420px; color: #101010; font: 16px/1.4 system-ui, sans-serif; }
+  .walks h2 { margin: 0 0 12px; font-size: 20px; }
+  .walks ul { margin: 0; padding: 0; overflow: hidden; border: 1px solid #A5A59D; border-radius: 12px; list-style: none; }
+  .walks li { position: relative; overflow: hidden; }
+  .walks li + li { border-top: 1px solid #A5A59D; }
+
+  .behind { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 20px; background: #E8E8E2; font-weight: 600; }
+  .behind span:last-child { margin-left: auto; }
+  [data-side="done"] .behind { background: #F5E642; }
+  [data-side="cancel"] .behind { background: #9F1D1D; color: #FFFFFF; }
+  [data-side="done"] .behind span:last-child, [data-side="cancel"] .behind span:first-child { visibility: hidden; }
+
+  .front { position: relative; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 8px 0 16px; background: #FFFFFF; transform: translateX(var(--x, 0)); transition: transform 0.2s ease-out; touch-action: pan-y; user-select: none; cursor: grab; } /* pan-y: up and down still scrolls the page */
+  .is-dragging .front { transition: none; cursor: grabbing; }
+  .front small { display: block; color: #575750; font-size: 14px; }
+  .front .more { width: 44px; height: 44px; margin-left: auto; border: 0; border-radius: 8px; background: none; color: inherit; font: 700 20px/1 system-ui, sans-serif; cursor: pointer; }
+  .menu { position: relative; display: flex; gap: 8px; padding: 0 16px 12px; background: #FFFFFF; }
+  .menu[hidden] { display: none; }
+  .menu button { min-height: 40px; padding: 0 14px; border: 1px solid #101010; border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; }
+
+  .snackbar { display: flex; align-items: center; justify-content: space-between; min-height: 48px; margin-top: 12px; padding: 0 8px 0 16px; border-radius: 8px; }
+  .snackbar:not(:empty) { background: #101010; color: #FFFFFF; }
+  .snackbar button { min-height: 40px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: #F5E642; font: inherit; font-weight: 600; cursor: pointer; }
+  .walks button:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
+  @media (prefers-reduced-motion: reduce) { .front { transition: none; } }
+</style>
+
+<section class="walks">
+  <h2>Today’s dog walks</h2>
+  <ul></ul>
+  <div class="snackbar" role="status"></div>
+</section>
+
+<script>
+  const COMMIT = 0.4; // share of the row width a swipe must pass
+  const list = document.querySelector('.walks ul');
+  const snackbar = document.querySelector('.snackbar');
+  let drag = null;
+  let timer = 0;
+
+  list.innerHTML = [['Biscuit', '09:00, river path'], ['Olive and Moss', '11:30, big field'], ['Captain', '16:00, once round the block']].map(([dog, plan]) => `
+    <li data-dog="${dog}">
+      <div class="behind" aria-hidden="true"><span>✓ Done</span><span>Cancel ×</span></div>
+      <div class="front">
+        <div><strong>${dog}</strong><small>${plan}</small></div>
+        <button class="more" type="button" aria-label="Actions for ${dog}" aria-expanded="false">⋯</button>
+      </div>
+      <div class="menu" hidden><button type="button" data-act="done">Done</button><button type="button" data-act="cancel">Cancel walk</button></div>
+    </li>`).join('');
+
+  function reset(row) {
+    row.style.removeProperty('--x');
+    row.classList.remove('is-dragging');
+    row.querySelector('.menu').hidden = true;
+    row.querySelector('.more').setAttribute('aria-expanded', 'false');
+  }
+  function act(row, action, byKeyboard) {
+    row.hidden = true; // only hidden, so Undo can bring it straight back
+    reset(row);
+    const undo = document.createElement('button');
+    undo.type = 'button';
+    undo.textContent = 'Undo';
+    undo.addEventListener('click', () => {
+      row.hidden = false;
+      snackbar.replaceChildren();
+      row.querySelector('.more').focus();
+    });
+    snackbar.replaceChildren(`${row.dataset.dog}: walk ${action === 'done' ? 'done' : 'cancelled'}`, undo);
+    if (byKeyboard) undo.focus();
+    clearTimeout(timer);
+    const expire = () => {
+      if (snackbar.matches(':focus-within')) timer = setTimeout(expire, 5000); // never vanish from under someone
+      else snackbar.replaceChildren(); // save the change for good here
+    };
+    timer = setTimeout(expire, 5000);
+  }
+
+  list.addEventListener('pointerdown', (event) => {
+    const front = event.target.closest('.front');
+    if (!front || event.button !== 0 || event.target.closest('button')) return;
+    drag = { row: front.parentElement, from: event.clientX, x: 0 };
+    front.setPointerCapture(event.pointerId);
+    drag.row.classList.add('is-dragging');
+  });
+  list.addEventListener('pointermove', (event) => {
+    if (!drag) return;
+    drag.x = event.clientX - drag.from;
+    drag.row.style.setProperty('--x', `${drag.x}px`);
+    drag.row.dataset.side = drag.x > 0 ? 'done' : 'cancel'; // says what will happen before letting go
+  });
+  list.addEventListener('pointerup', () => {
+    if (!drag) return;
+    const { row, x } = drag;
+    drag = null;
+    if (Math.abs(x) > row.offsetWidth * COMMIT) act(row, row.dataset.side);
+    else reset(row);
+  });
+  list.addEventListener('pointercancel', () => { // the browser took over to scroll
+    if (drag) reset(drag.row);
+    drag = null;
+  });
+
+  list.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const row = button.closest('li');
+    if (button.dataset.act) return act(row, button.dataset.act, true);
+    const menu = row.querySelector('.menu');
+    menu.hidden = !menu.hidden;
+    button.setAttribute('aria-expanded', !menu.hidden);
+  });
+</script>

@@ -66,7 +66,7 @@
     render(next); // Show it now, ask the server afterwards.
     try {
       await send(next);
-      if (id === latest) saved = next;
+      saved = next;
     } catch {
       if (id !== latest) return; // A newer tap has already replaced this one.
       render(saved);

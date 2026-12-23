@@ -1,0 +1,60 @@
+<!-- Scrollytelling: scroll the panel; the drawing stays pinned while each paragraph moves the water one step. Edit data-level to retell the story. -->
+<style>
+  .story { --pace: 0.8s; height: 400px; max-width: 760px; overflow: auto; border-radius: 16px; background: #F7F7F2; border: 1px solid #A5A59D; color: #101010; font: 17px/1.5 system-ui, sans-serif; container-type: inline-size; }
+  .story:focus-visible { outline: 3px solid #101010; outline-offset: 2px; }
+
+  .scene { position: sticky; z-index: 1; top: 0; height: 180px; background: #E8E8E2; }
+  .scene svg { display: block; width: 100%; height: 100%; }
+  .water { transform: translateY(calc(var(--level, 0) * -1px)); transition: transform var(--pace) ease-in-out; }
+  .steps { padding: 0 20px; }
+  .step { min-height: 230px; padding-top: 24px; box-sizing: border-box; color: #575750; }
+  .step:last-child { min-height: 220px; }
+  .step.is-now { color: #101010; }
+  .step b { display: inline-block; padding: 0 8px; border-radius: 4px; }
+  .step.is-now b { background: #F5E642; }
+  .step p { max-width: 40ch; margin: 8px 0 0; }
+
+  /* Wide enough: picture and text side by side. On phones they stack. */
+  @container (min-width: 560px) {
+    .layout { display: grid; grid-template-columns: 1fr 1fr; }
+    .scene { height: 400px; }
+    .steps { padding: 150px 24px 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .water { transition: none; } }
+</style>
+
+<section class="story" tabindex="0" aria-label="The night the river rose, scrolls">
+  <div class="layout">
+    <div class="scene">
+      <svg viewBox="0 0 320 240" preserveAspectRatio="xMaxYMax slice" role="img" aria-label="A house on a bank beside a river">
+        <path fill="#FFFFFF" stroke="#101010" stroke-width="3" d="M208 108h76v62h-76z"/>
+        <path fill="#101010" d="M196 110l50-42 50 42z"/><path fill="#F5E642" d="M218 124h18v18h-18z"/><path fill="#333333" d="M252 132h18v38h-18z"/>
+        <g class="water" opacity="0.85"><path fill="#7C98A3" d="M-300 196q20-6 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0V460H-300z"/></g>
+        <path fill="#575750" d="M140 240l40-70h440v70z"/>
+      </svg>
+    </div>
+    <div class="steps">
+      <div class="step" data-level="0"><b>18:00</b><p>The river is where it always is in March. Nobody on Mill Lane is watching it.</p></div>
+      <div class="step" data-level="24"><b>21:30</b><p>Snow is melting in the hills. The water reaches the top of the bank.</p></div>
+      <div class="step" data-level="44"><b>00:15</b><p>It comes over the step and under the door. The street goes dark.</p></div>
+      <div class="step" data-level="70"><b>03:40</b><p>The peak: a metre and a half in the kitchen. Everyone is upstairs, and safe.</p></div>
+      <div class="step" data-level="12"><b>Noon</b><p>The river goes back as quietly as it came. The cleaning takes until June.</p></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const story = document.querySelector('.story');
+  const water = story.querySelector('.water');
+  const steps = story.querySelectorAll('.step');
+
+  // A step starts when it crosses one line, 60% of the way down the panel.
+  const observer = new IntersectionObserver((entries) => {
+    const entered = entries.findLast((entry) => entry.isIntersecting)?.target;
+    if (!entered) return;
+    steps.forEach((step) => step.classList.toggle('is-now', step === entered));
+    water.style.setProperty('--level', entered.dataset.level);
+  }, { root: story, rootMargin: '-60% 0px -40% 0px' }); // leave root out when the whole page scrolls
+
+  steps.forEach((step) => observer.observe(step));
+</script>

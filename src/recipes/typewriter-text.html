@@ -1,0 +1,73 @@
+<!-- Typewriter Text: one line, typed once at SPEED characters a second; click or press any key to skip to the end. The space is reserved, so nothing jumps. -->
+<style>
+  .assistant { --cursor: #F5E642; max-width: 520px; padding: 24px; box-sizing: border-box; border-radius: 16px; background: #101010; color: #F7F7F2; font: 16px/1.5 system-ui, sans-serif; }
+  .assistant h2 { margin: 0 0 8px; color: #A5A59D; font-size: 15px; font-weight: 400; }
+  .line { position: relative; margin: 0 0 20px; font-size: 24px; line-height: 1.35; }
+  .rest { visibility: hidden; } /* still takes its space, so the lines wrap the same from the start */
+  .typed::after {
+    content: "";
+    position: absolute; /* out of the flow: the cursor must not push letters along */
+    width: 0.5em;
+    height: 1.1em;
+    margin: 0.12em 0 0 2px;
+    background: var(--cursor);
+    animation: blink 1s steps(2, jump-none) infinite;
+  }
+  .is-finished .typed::after { display: none; }
+  @keyframes blink { to { opacity: 0; } }
+
+  .assistant button { min-height: 44px; margin: 0 8px 8px 0; padding: 0 16px; border: 1px solid #F7F7F2; border-radius: 99px; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .assistant button:focus-visible { outline: 3px solid var(--cursor); outline-offset: 2px; }
+  .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+
+<section class="assistant">
+  <h2>Trip planner</h2>
+  <p class="line">
+    <span class="spoken" role="status"></span>
+    <span aria-hidden="true"><span class="typed"></span><span class="rest"></span></span>
+  </p>
+  <button type="button" data-line="Three days in Porto: start with the river, and leave the hills for the morning.">Three days in Porto</button>
+  <button type="button" data-line="Rain on Saturday? The tile museum is quiet before eleven, and dry all day.">What if it rains?</button>
+</section>
+
+<script>
+  const SPEED = 40; // characters per second
+  const line = document.querySelector('.line');
+  const typed = line.querySelector('.typed');
+  const rest = line.querySelector('.rest');
+  let text = '';
+  let frame = 0;
+
+  function draw(count) {
+    typed.textContent = text.slice(0, count);
+    rest.textContent = text.slice(count);
+    line.classList.toggle('is-finished', count >= text.length);
+  }
+  function finish() {
+    cancelAnimationFrame(frame);
+    draw(text.length);
+  }
+  function type(next) {
+    cancelAnimationFrame(frame);
+    text = next;
+    line.querySelector('.spoken').textContent = text; // screen readers get the whole line at once
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
+    const start = performance.now();
+    const step = (now) => {
+      const count = Math.max(0, Math.floor(((now - start) / 1000) * SPEED));
+      draw(count);
+      if (count < text.length) frame = requestAnimationFrame(step);
+    };
+    draw(0);
+    frame = requestAnimationFrame(step);
+  }
+
+  // Any click or key shows the rest. The buttons listen later, so they can still start a new line.
+  document.addEventListener('pointerdown', finish);
+  document.addEventListener('keydown', finish);
+  document.querySelectorAll('.assistant button').forEach((button) => {
+    button.addEventListener('click', () => type(button.dataset.line));
+  });
+  type('Good morning. Where would you like to go?');
+</script>

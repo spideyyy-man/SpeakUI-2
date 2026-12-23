@@ -1,0 +1,51 @@
+<!-- Sparkline: each line is stretched to its own lowest and highest day, so read its shape and take the amount from the number beside it. -->
+<style>
+  .cafes { --line: #101010; --dot: #F5E642; width: 100%; max-width: 560px; border-collapse: collapse; color: #101010; font: 16px/1.4 system-ui, sans-serif; }
+  .cafes caption { padding-bottom: 8px; font-size: 20px; font-weight: 700; text-align: left; }
+  .cafes caption span { display: block; color: #575750; font-size: 15px; font-weight: 400; }
+  .cafes :is(th, td) { padding: 10px 0; border-bottom: 1px solid #A5A59D; text-align: left; }
+  .cafes thead th { color: #575750; font-size: 14px; font-weight: 400; }
+  .cafes tbody th { font-weight: 600; }
+  .cafes :is(th, td):nth-child(2) { width: 110px; padding-inline: 12px; }
+  .cafes :is(th, td):last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .spark { display: block; width: 100px; height: 28px; overflow: visible; }
+  .spark polyline { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+  .spark circle { fill: var(--dot); stroke: var(--line); stroke-width: 1.5; }
+</style>
+
+<table class="cafes">
+  <caption>Cups sold <span>Last 14 days, today at the end</span></caption>
+  <thead><tr><th scope="col">Café</th><th scope="col">Trend</th><th scope="col">Today</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<script>
+  const cafes = [
+    { name: 'Harbour', cups: [212, 220, 208, 231, 240, 236, 251, 249, 262, 270, 266, 281, 290, 304] },
+    { name: 'Station', cups: [640, 652, 610, 455, 420, 648, 660, 655, 641, 618, 450, 431, 652, 647] },
+    { name: 'Old Mill', cups: [98, 96, 99, 91, 88, 90, 82, 79, 81, 74, 70, 72, 66, 61] },
+    { name: 'Library', cups: [120, 118, 124, 119, 121, 117, 122, 190, 126, 120, 118, 123, 119, 121] },
+  ];
+
+  function sparkline(values, width = 100, height = 28) {
+    const low = Math.min(...values); // its own scale, not one shared by the table
+    const high = Math.max(...values);
+    const range = high - low || 1; // a flat line must not divide by zero
+    const points = values.map((value, i) => [
+      (i / (values.length - 1)) * width,
+      height - ((value - low) / range) * height,
+    ].map((number) => number.toFixed(1)));
+    const [x, y] = points.at(-1);
+    const change = Math.round((values.at(-1) / values[0] - 1) * 100);
+    const trend = Math.abs(change) < 3 ? 'about the same' : `${change > 0 ? 'up' : 'down'} ${Math.abs(change)}%`;
+    const summary = `${trend} over ${values.length} days, lowest ${low}, highest ${high}`;
+    return `<svg class="spark" viewBox="0 0 ${width} ${height}" role="img" aria-label="${summary}">
+      <polyline points="${points.map((point) => point.join()).join(' ')}"/>
+      <circle cx="${x}" cy="${y}" r="3.5"/>
+    </svg>`;
+  }
+
+  document.querySelector('.cafes tbody').innerHTML = cafes.map(({ name, cups }) => `
+    <tr><th scope="row">${name}</th><td>${sparkline(cups)}</td><td>${cups.at(-1)}</td></tr>`).join('');
+</script>

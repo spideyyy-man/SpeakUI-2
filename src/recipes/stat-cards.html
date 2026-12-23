@@ -1,0 +1,66 @@
+<!-- Stat Cards: number first, then the change in words with an arrow, then a tiny trend; press a card to open its full chart below. -->
+<style>
+  .stats { --ink: #101010; --muted: #575750; max-width: 760px; color: var(--ink); font: 16px/1.4 system-ui, sans-serif; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 12px; }
+  .card { display: grid; gap: 4px; padding: 14px; border: 1px solid #A5A59D; border-radius: 12px; background: #FFFFFF; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .card:hover { border-color: var(--ink); }
+  .card[aria-pressed="true"] { border-color: var(--ink); background: #F5E642; }
+  .card:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .card .value { font-size: 28px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .card .delta { font-size: 14px; }
+
+  .line { display: block; width: 100%; height: 28px; margin-top: 6px; overflow: visible; }
+  .line polyline { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; } /* stretches without getting fatter */
+
+  .full { display: grid; grid-template: auto 120px auto / auto 1fr; gap: 6px 10px; margin: 12px 0 0; padding: 16px; border: 1px solid #A5A59D; border-radius: 12px; background: #FFFFFF; font-size: 14px; }
+  .full figcaption { grid-column: 1 / -1; font-size: 16px; font-weight: 600; }
+  .full .scale { display: flex; flex-direction: column; justify-content: space-between; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+  .full .line { height: 100%; margin: 0; }
+  .full .days { grid-column: 2; display: flex; justify-content: space-between; color: var(--muted); }
+</style>
+
+<section class="stats" aria-label="This week in the shop">
+  <div class="cards"></div>
+  <figure class="full"></figure>
+</section>
+
+<script>
+  const euros = (value) => `€${value.toFixed(2)}`;
+  const stats = [
+    { name: 'Orders today', delta: 6, unit: String, days: [31, 34, 30, 38, 44, 51, 36, 35, 37, 34, 41, 46, 55, 42] },
+    { name: 'Average order', delta: -1.4, unit: euros, days: [24.1, 23.8, 24.6, 25, 24.4, 24.9, 24.2, 24, 23.6, 23.9, 23.1, 23.4, 22.9, 22.8] },
+    { name: 'Waiting to ship', delta: -9, unit: String, days: [28, 27, 30, 26, 24, 25, 23, 21, 22, 19, 17, 16, 15, 14] },
+  ];
+  const cards = document.querySelector('.cards');
+  const full = document.querySelector('.full');
+
+  function line(days) {
+    const low = Math.min(...days);
+    const range = Math.max(...days) - low || 1;
+    const points = days.map((day, i) => `${(i / (days.length - 1)) * 100},${28 - ((day - low) / range) * 28}`);
+    return `<svg class="line" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="${points.join(' ')}"/></svg>`;
+  }
+
+  cards.innerHTML = stats.map(({ name, delta, unit, days }) => `
+    <button class="card" type="button">
+      <span>${name}</span>
+      <span class="value">${unit(days.at(-1))}</span>
+      <span class="delta"><span aria-hidden="true">${delta > 0 ? '▲' : '▼'}</span> ${delta > 0 ? 'Up' : 'Down'} ${unit(Math.abs(delta))} on last week</span>
+      ${line(days)}
+    </button>`).join('');
+
+  function open(index) {
+    const { name, unit, days } = stats[index];
+    [...cards.children].forEach((card, i) => card.setAttribute('aria-pressed', i === index));
+    full.innerHTML = `
+      <figcaption>${name}, last 14 days</figcaption>
+      <div class="scale"><span>${unit(Math.max(...days))}</span><span>${unit(Math.min(...days))}</span></div>
+      ${line(days)}
+      <div class="days"><span>Two weeks ago</span><span>Today</span></div>`;
+  }
+  cards.addEventListener('click', (event) => {
+    const card = event.target.closest('.card');
+    if (card) open([...cards.children].indexOf(card));
+  });
+  open(0);
+</script>

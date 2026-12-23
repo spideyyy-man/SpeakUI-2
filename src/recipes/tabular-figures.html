@@ -1,0 +1,62 @@
+<!-- Tabular Figures: untick the box and watch the price column stop lining up and the timer shake; one line of CSS, tabular-nums, fixes both. -->
+<style>
+  .invoice { --figures: proportional-nums; max-width: 440px; color: #101010; font: 17px/1.4 system-ui, sans-serif; }
+  .invoice:has(#tabular:checked) { --figures: tabular-nums; }
+
+  .invoice td:last-child, .invoice th:last-child, .timer output { font-variant-numeric: var(--figures); }
+
+  .invoice table { width: 100%; border-collapse: collapse; }
+  .invoice caption { padding-bottom: 8px; font-size: 22px; font-weight: 700; text-align: left; }
+  .invoice :is(th, td) { padding: 8px 0; border-bottom: 1px solid #A5A59D; font-weight: 400; text-align: left; }
+  .invoice :is(th, td):last-child { text-align: right; } /* same width digits and a right edge: the places stack */
+  .invoice thead th { color: #575750; font-size: 14px; }
+  .invoice tfoot :is(th, td) { border: 0; font-weight: 700; }
+
+  .timer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 12px 0; padding: 12px 16px; border-radius: 12px; background: #F5E642; }
+  .timer output { font-size: 32px; font-weight: 600; line-height: 1; }
+  .timer button { min-width: 84px; min-height: 44px; border: 0; border-radius: 8px; background: #101010; color: #FFFFFF; font: inherit; cursor: pointer; }
+  .switch { display: inline-flex; align-items: center; gap: 10px; min-height: 32px; }
+  .switch input { width: 20px; height: 20px; margin: 0; accent-color: #101010; }
+  .invoice :is(button, input):focus-visible { outline: 3px solid #101010; outline-offset: 3px; }
+</style>
+
+<div class="invoice">
+  <table>
+    <caption>Studio hire, April</caption>
+    <thead><tr><th scope="col">Item</th><th scope="col">Price</th></tr></thead>
+    <tbody>
+      <tr><td>Main room, two days</td><td>€1,111.10</td></tr>
+      <tr><td>Lights and stands</td><td>€408.80</td></tr>
+      <tr><td>Backdrop, white</td><td>€71.17</td></tr>
+      <tr><td>Extra hour</td><td>€86.04</td></tr>
+    </tbody>
+    <tfoot><tr><th scope="row">Total</th><td>€1,677.11</td></tr></tfoot>
+  </table>
+  <div class="timer">
+    <output aria-label="Time left" aria-live="off">11:18.0</output>
+    <button type="button">Start</button>
+  </div>
+  <label class="switch"><input type="checkbox" id="tabular" checked> Give every digit the same width</label>
+</div>
+
+<script>
+  const output = document.querySelector('.timer output');
+  const button = document.querySelector('.timer button');
+  let left = (11 * 60 + 18) * 10; // tenths of a second
+  let timer = 0;
+
+  function draw() {
+    const minutes = String(Math.floor(left / 600)).padStart(2, '0');
+    const seconds = String(Math.floor(left / 10) % 60).padStart(2, '0');
+    output.textContent = `${minutes}:${seconds}.${left % 10}`;
+  }
+  button.addEventListener('click', () => {
+    if (timer) {
+      clearInterval(timer);
+      timer = 0;
+    } else {
+      timer = setInterval(() => { left = Math.max(0, left - 1); draw(); }, 100);
+    }
+    button.textContent = timer ? 'Pause' : 'Start';
+  });
+</script>

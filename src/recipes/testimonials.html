@@ -1,0 +1,59 @@
+<!-- Testimonials: one specific quote with a name, role and face, placed right where people decide; swap in a vague “Amazing!” and feel the difference. -->
+<style>
+  .offer { --accent: #F5E642; display: grid; gap: 20px; max-width: 720px; padding: 24px; box-sizing: border-box; border: 1px solid #A5A59D; border-radius: 16px; background: #FFFFFF; color: #101010; font: 16px/1.5 system-ui, sans-serif; }
+  .offer h2 { margin: 0 0 4px; font-size: 22px; line-height: 1.2; }
+  .offer p { margin: 0; }
+  .offer .terms { color: #575750; }
+  .offer .price { margin: 12px 0; font-size: 28px; font-weight: 700; }
+  .offer button { width: 100%; min-height: 48px; border: 0; border-radius: 8px; background: #101010; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer; }
+  .offer .booked { min-height: 24px; margin-top: 8px; }
+
+  .quote { margin: 0; padding: 16px 20px; border-left: 4px solid var(--accent); border-radius: 0 10px 10px 0; background: #F7F7F2; }
+  .quote blockquote { margin: 0; font-size: 18px; line-height: 1.45; }
+  .quote figcaption { display: flex; align-items: center; gap: 12px; margin-top: 14px; font-size: 15px; line-height: 1.35; }
+  .quote .face { flex: none; width: 44px; height: 44px; border-radius: 50%; } /* use a real photo, with permission */
+  .quote figcaption span { display: block; color: #575750; }
+
+  .more summary { display: flex; align-items: center; min-height: 32px; width: fit-content; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .more li { margin-bottom: 8px; }
+  .more ul { margin: 8px 0 0; padding-left: 20px; }
+  .offer :is(button, summary):focus-visible { outline: 3px solid #101010; outline-offset: 3px; }
+
+  /* Wide screens put the quote beside the button. On phones it comes right under it. */
+  @media (min-width: 640px) { .offer { grid-template-columns: 1fr 1.3fr; } }
+</style>
+
+<section class="offer">
+  <div>
+    <h2>Swim without stopping</h2>
+    <p class="terms">Six lessons, four people at most</p>
+    <p class="price">€180</p>
+    <button type="button">Book the course</button>
+    <p class="booked" role="status"></p>
+  </div>
+  <div>
+    <figure class="quote">
+      <blockquote>“I arrived able to do one length and panicking at the end of it. Five weeks later I swam forty.”</blockquote>
+      <figcaption>
+        <svg class="face" viewBox="0 0 44 44" role="img" aria-label="Portrait of Ruth">
+          <path fill="#F5E642" d="M0 0h44v44H0z"/><circle cx="22" cy="18" r="9" fill="#A9714B"/>
+          <path fill="#333333" d="M12 18a10 10 0 0 1 20 0q-10-6-20 0M4 44q2-15 18-15t18 15z"/>
+        </svg>
+        <div><strong>Ruth Adeyemi</strong><span>Nurse, took the spring course</span></div>
+      </figcaption>
+    </figure>
+    <details class="more">
+      <summary>Read two more</summary>
+      <ul>
+        <li>“I stopped holding my breath in the second lesson.” Jonas Lind, 61</li>
+        <li>“Four people means she sees every stroke you do.” Mei Tan, triathlete</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<script>
+  document.querySelector('.offer button').addEventListener('click', () => {
+    document.querySelector('.booked').textContent = 'Your place is held for 15 minutes.';
+  });
+</script>
