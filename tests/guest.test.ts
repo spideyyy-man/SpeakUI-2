@@ -3,6 +3,7 @@ import request from 'supertest';
 import { createCatalogueApp } from '../server/catalogue.js';
 import type { DiscoveryPayloadDTO, ProgressStatus } from '../shared/types.js';
 import { GUEST_STORAGE_KEY, createGuest, isGuestPath } from '../src/lib/guest';
+import { PRACTICE_KEY } from '../src/lib/storage';
 
 const app = createCatalogueApp();
 const fromLibrary = async <T>(path: string) => (await request(app).get(path).expect(200)).body as T;
@@ -18,7 +19,7 @@ interface Statistics {
   weeklyActivity: Array<{ learnedCount: number; alreadyKnownCount: number }>;
 }
 
-function visitor(options: { saved?: string; blocked?: boolean; fetchJson?: Parameters<typeof createGuest>[0]['fetchJson'] } = {}) {
+function visitor(options: { saved?: string; blocked?: boolean; full?: boolean; fetchJson?: Parameters<typeof createGuest>[0]['fetchJson'] } = {}) {
   const kept = new Map<string, string>();
   if (options.saved !== undefined) kept.set(GUEST_STORAGE_KEY, options.saved);
   let clock = Date.parse('2026-05-10T12:00:00Z');
@@ -28,7 +29,10 @@ function visitor(options: { saved?: string; blocked?: boolean; fetchJson?: Param
         if (options.blocked) throw new Error('storage is blocked');
         return {
           getItem: (key) => kept.get(key) ?? null,
-          setItem: (key, value) => void kept.set(key, value),
+          setItem: (key, value) => {
+            if (options.full) throw new Error('storage is full');
+            kept.set(key, value);
+          },
           removeItem: (key) => void kept.delete(key),
         };
       },
@@ -41,6 +45,8 @@ function visitor(options: { saved?: string; blocked?: boolean; fetchJson?: Param
     open,
     wait: (ms: number) => (clock += ms),
     saved: () => kept.get(GUEST_STORAGE_KEY),
+    kept,
+    options,
   };
 }
 
@@ -168,6 +174,73 @@ describe('Guest learning in the browser', () => {
       [second.id, 'already_known', `guest-${second.slug}`],
     ]);
     expect(saved()).toBeUndefined();
+  });
+
+  it('restores its own export in an empty browser', async () => {
+    const old = visitor();
+    const first = (await today(old.guest)).concept!;
+    const second = (await answer(old.guest, first.id, 'learned')).nextDiscovery.concept!;
+    old.wait(60_000);
+    await answer(old.guest, second.id, 'already_known');
+    old.kept.set(PRACTICE_KEY, JSON.stringify({ [first.slug]: { box: 2, due: Date.parse('2026-05-20T00:00:00Z') } }));
+    const file = JSON.stringify(await old.guest.request('/api/auth/export'));
+
+    const fresh = visitor();
+    fresh.wait(3_600_000);
+    const found = await fresh.guest.readBackup(file);
+    expect(found).toMatchObject({ words: 2, added: 2, updated: 0, unknown: 0 });
+    expect(fresh.saved()).toBeUndefined(); // reading alone changes nothing
+    fresh.guest.restore(found.backup);
+    expect(await statistics(fresh.open())).toMatchObject({ totalLearned: 1, totalAlreadyKnown: 1 });
+    expect(JSON.parse(fresh.kept.get(PRACTICE_KEY)!)).toEqual(JSON.parse(old.kept.get(PRACTICE_KEY)!));
+
+    // The same file a second time adds nothing, and no day is counted twice
+    const before = fresh.saved();
+    fresh.open().restore((await fresh.open().readBackup(file)).backup);
+    expect(JSON.parse(fresh.saved()!).history).toEqual(JSON.parse(before!).history);
+  });
+
+  it('keeps the newer answer for a word in both, and every word only one of them has', async () => {
+    const { guest, open, wait } = visitor();
+    const first = (await today(guest)).concept!;
+    const second = (await answer(guest, first.id, 'learned')).nextDiscovery.concept!;
+    const file = JSON.stringify(await guest.request('/api/auth/export'));
+    wait(60_000);
+    await answer(guest, second.id, 'learned');
+    await guest.request(`/api/inventory/${first.slug}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status: 'already_known', timezone: 'UTC' }),
+    });
+
+    const found = await open().readBackup(file);
+    expect(found).toMatchObject({ words: 1, added: 0, updated: 0 });
+    open().restore(found.backup);
+    expect(await statistics(open())).toMatchObject({ totalLearned: 1, totalAlreadyKnown: 1 });
+  });
+
+  it('refuses a file that is wrong, and loses nothing when the browser will not store a good one', async () => {
+    const { guest, open, saved, options } = visitor();
+    const { id } = (await today(guest)).concept!;
+    await answer(guest, id, 'learned');
+    const before = saved();
+    const good = (await guest.request('/api/auth/export')) as { inventory: Array<Record<string, unknown>> };
+    const word = good.inventory[0]!;
+    const wrong = [
+      'not json',
+      '{}',
+      JSON.stringify({ ...good, inventory: [] }),
+      JSON.stringify({ ...good, inventory: [{ ...word, status: 'mastered' }] }),
+      JSON.stringify({ ...good, inventory: [{ ...word, last_acknowledged_at: '2031-01-01T00:00:00Z' }] }),
+      JSON.stringify({ ...good, inventory: [word, word] }),
+      JSON.stringify({ ...good, inventory: [{ ...word, slug: 'no-such-word' }], activityHistory: [] }),
+    ];
+    for (const text of wrong) await expect(guest.readBackup(text), text.slice(0, 60)).rejects.toThrow();
+
+    const { backup } = await guest.readBackup(JSON.stringify(good));
+    options.full = true;
+    expect(() => guest.restore(backup)).toThrow('Your progress is as it was');
+    expect(saved()).toBe(before);
+    expect((await statistics(open())).totalLearned).toBe(1);
   });
 
   it('leaves signing in, registering and the session to the server', () => {

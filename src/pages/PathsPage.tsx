@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, useLocation, useNavigationType, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, CheckCheck, RotateCcw } from 'lucide-react';
 import type { ExploreConceptItemDTO, ProgressStatus } from '@shared/types';
 import { fetchCatalogue } from '@/lib/catalogue';
@@ -167,6 +167,19 @@ function OnePath({ path, catalogue, trouble }: ViewProps & { path: LearningPath 
   const { user } = useAuth();
   const reducedMotion = useSpeakMotionSafe(user?.preferences.reducedMotion);
   const progress = catalogue && follow(path, catalogue);
+  const { state } = useLocation();
+  const arrival = useNavigationType();
+  const nextRef = useRef<HTMLLIElement>(null);
+  const ready = Boolean(progress);
+
+  // Coming back from a lesson, the reader finds the next stop in view instead of the top of the path.
+  useEffect(() => {
+    if (!ready || arrival === 'POP' || !(state as { fromLesson?: string } | null)?.fromLesson) return;
+    // After the shell has taken the new page to its top.
+    const timer = window.setTimeout(() => nextRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' }), 0);
+    return () => window.clearTimeout(timer);
+  }, [ready, arrival, state]);
+
   const lessonHref = (slug: string) => `/concept/${slug}?from=path&path=${path.id}`;
   return (
     <>
@@ -205,7 +218,7 @@ function OnePath({ path, catalogue, trouble }: ViewProps & { path: LearningPath 
               const isNext = slug === progress.next?.slug;
               const last = i === progress.stops.length - 1;
               return (
-                <li key={slug} aria-current={isNext ? 'step' : undefined} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-4 sm:gap-x-8">
+                <li key={slug} ref={isNext ? nextRef : undefined} aria-current={isNext ? 'step' : undefined} className="scroll-mt-24 grid grid-cols-[2rem_minmax(0,1fr)] gap-x-4 sm:gap-x-8">
                   <div aria-hidden="true" className="relative">
                     {!last && <span className="absolute left-[13px] top-3 -bottom-3 w-[6px] bg-[var(--ink-primary)]" />}
                     <span

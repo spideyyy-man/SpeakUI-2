@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Check, Download, ShieldCheck, Trash2 } from 'lucide-react';
+import { Check, Download, Moon, ShieldCheck, Sun, Trash2, Upload } from 'lucide-react';
 import type { ExperienceLevel } from '@shared/types';
-import { useAuth } from '@/context/AuthContext';
-import { apiFetch } from '@/lib/api';
+import { showTheme, useAuth } from '@/context/AuthContext';
+import { apiFetch, guestStore } from '@/lib/api';
+import { clearTraces } from '@/lib/storage';
 
 const BASE_TIMEZONES = [
   'UTC',
@@ -16,12 +17,32 @@ const BASE_TIMEZONES = [
   'Australia/Sydney',
 ];
 
+/** Every zone the browser knows; older browsers get the short list. */
+function knownTimezones(): string[] {
+  try {
+    return Intl.supportedValuesOf('timeZone');
+  } catch {
+    return [];
+  }
+}
+
+const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+/** An error on the page's paper: yellow on ink, which reads in both themes. */
+function Problem({ children }: { children: React.ReactNode }) {
+  return (
+    <span role="alert" className="inline-block px-2.5 py-1 bg-[#101010] text-[#F5E642] border border-[#F5E642] text-sm font-semibold">
+      {children}
+    </span>
+  );
+}
+
 export function SettingsPage({
   section: sectionProp,
 }: {
   section?: 'all' | 'profile' | 'preferences';
 }) {
-  const { user, isGuest, accountsAvailable, pendingVerificationToken, verifyEmail, updateProfile, refreshUser } =
+  const { user, isGuest, accountsAvailable, pendingVerificationToken, verifyEmail, updateProfile, refreshUser, notifyProgressUpdated } =
     useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -62,11 +83,11 @@ export function SettingsPage({
     }
   }, []);
 
-  const timezoneOptions = useMemo(() => {
-    return BASE_TIMEZONES.includes(browserTz)
-      ? BASE_TIMEZONES
-      : [browserTz, ...BASE_TIMEZONES];
-  }, [browserTz]);
+  const savedTz = user?.preferences.timezone || browserTz;
+  const timezoneOptions = useMemo(
+    () => [...new Set([savedTz, browserTz, ...BASE_TIMEZONES, ...knownTimezones()])].sort(),
+    [savedTz, browserTz]
+  );
 
   const [displayName, setDisplayName] = useState(user?.displayName ?? '');
   const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel | ''>(
@@ -85,8 +106,29 @@ export function SettingsPage({
 
   const [deleteConfirm, setDeleteConfirm] = useState('');
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
 
-  // Sync local form fields with persisted user record (Fixes Audit A.9 — never leak unsaved theme to DOM)
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [backup, setBackup] = useState<Awaited<ReturnType<ReturnType<typeof guestStore>['readBackup']>> | null>(null);
+  const [restoreError, setRestoreError] = useState<string | null>(null);
+  const [restoreMsg, setRestoreMsg] = useState<string | null>(null);
+
+  const savedTheme = user?.preferences.theme === 'dark' ? 'dark' : 'light';
+  const unsaved =
+    user !== null &&
+    (displayName !== user.displayName ||
+      experienceLevel !== (user.experienceLevel ?? '') ||
+      theme !== savedTheme ||
+      reducedMotion !== Boolean(user.preferences.reducedMotion) ||
+      timezone !== savedTz);
+
+  // The chosen theme shows at once and goes back to the saved one when the page is left without saving.
+  useEffect(() => {
+    showTheme(theme);
+    return () => showTheme(savedTheme);
+  }, [theme, savedTheme]);
+
+  // Sync local form fields with persisted user record
   useEffect(() => {
     if (!user) return;
     setDisplayName(user.displayName);
@@ -130,7 +172,14 @@ export function SettingsPage({
   };
 
   const handleExportData = async () => {
-    const data = await apiFetch<Record<string, unknown>>('/api/auth/export');
+    setExportError(null);
+    let data: Record<string, unknown>;
+    try {
+      data = await apiFetch<Record<string, unknown>>('/api/auth/export');
+    } catch (err) {
+      setExportError(`Nothing was downloaded. ${err instanceof Error ? err.message : 'Please try again.'}`);
+      return;
+    }
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -138,6 +187,31 @@ export function SettingsPage({
     a.download = `speakui-inventory-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleBackupChosen = async (file: File | undefined) => {
+    setBackup(null);
+    setRestoreError(null);
+    setRestoreMsg(null);
+    if (!file) return;
+    try {
+      setBackup(await guestStore().readBackup(await file.text()));
+    } catch (err) {
+      setRestoreError(err instanceof Error ? err.message : 'That file could not be read.');
+    }
+  };
+
+  const handleRestore = async () => {
+    if (!backup) return;
+    try {
+      guestStore().restore(backup.backup);
+      setBackup(null);
+      setRestoreMsg(`Restored. ${count(guestStore().wordCount(), 'word')} in your vocabulary.`);
+      notifyProgressUpdated();
+      await refreshUser();
+    } catch (err) {
+      setRestoreError(err instanceof Error ? err.message : 'It could not be restored. Your progress is as it was.');
+    }
   };
 
   const handleDeleteAccount = async (e: React.FormEvent) => {
@@ -152,6 +226,12 @@ export function SettingsPage({
         method: 'DELETE',
         body: JSON.stringify({ confirmText: 'DELETE' }),
       });
+      if (isGuest) {
+        // Only now that the progress is gone. A fresh page also drops what is still held in memory.
+        clearTraces();
+        window.location.assign('/');
+        return;
+      }
       await refreshUser();
       navigate('/');
     } catch (err) {
@@ -266,7 +346,7 @@ export function SettingsPage({
                   required
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[var(--bg-canvas)] border border-[var(--border-strong)] min-h-[44px]"
+                  className="w-full px-3.5 py-2.5 text-base sm:text-sm bg-[var(--bg-canvas)] border border-[var(--border-strong)] min-h-[44px]"
                 />
               </div>
 
@@ -283,7 +363,7 @@ export function SettingsPage({
                     type="email"
                     readOnly
                     value={user?.email ?? ''}
-                    className="w-full px-3.5 py-2.5 text-sm font-mono bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-subtle)] min-h-[44px] cursor-not-allowed"
+                    className="w-full px-3.5 py-2.5 text-base sm:text-sm font-mono bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-subtle)] min-h-[44px] cursor-not-allowed"
                   />
                 </div>
               )}
@@ -322,24 +402,28 @@ export function SettingsPage({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div className="space-y-1.5">
-                <label
-                  htmlFor="settings-theme"
-                  className="block font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]"
-                >
+                <p id="settings-theme" className="block font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
                   Color theme
-                </label>
-                <select
-                  id="settings-theme"
-                  value={theme}
-                  onChange={(e) => setTheme(e.target.value as 'light' | 'dark')}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[var(--bg-canvas)] border border-[var(--border-strong)] min-h-[44px]"
-                >
-                  <option value="light">Warm White Editorial (#F7F7F2 — Default)</option>
-                  <option value="dark">Near-Black Studio (#101010)</option>
-                </select>
-                <p className="text-[11px] text-[var(--text-secondary)]">
-                  Applied across SpeakUI once saved.
                 </p>
+                <div role="group" aria-labelledby="settings-theme" className="grid grid-cols-2 border border-[var(--border-strong)]">
+                  {([['light', 'Light', Sun], ['dark', 'Dark', Moon]] as const).map(([value, label, Icon]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={theme === value}
+                      onClick={() => setTheme(value)}
+                      className={`inline-flex items-center justify-center gap-2 px-3.5 text-sm font-semibold min-h-[44px] transition-colors ${
+                        theme === value
+                          ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)]'
+                          : 'bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--ink-primary)]'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs text-[var(--text-secondary)]">You see it at once; saving keeps it. Discover stays light and Explore stays black.</p>
               </div>
 
               <div className="space-y-1.5">
@@ -353,11 +437,11 @@ export function SettingsPage({
                   id="settings-timezone"
                   value={timezone}
                   onChange={(e) => setTimezone(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm font-mono bg-[var(--bg-canvas)] border border-[var(--border-strong)] min-h-[44px]"
+                  className="w-full px-3.5 py-2.5 text-base sm:text-sm font-mono bg-[var(--bg-canvas)] border border-[var(--border-strong)] min-h-[44px]"
                 >
                   {timezoneOptions.map((tz) => (
                     <option key={tz} value={tz}>
-                      {tz}
+                      {tz.replaceAll('_', ' ')}
                     </option>
                   ))}
                 </select>
@@ -395,15 +479,14 @@ export function SettingsPage({
 
         <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-[var(--border-subtle)]">
           <div aria-live="polite" className="text-xs font-mono">
-            {profileMsg && (
+            {profileMsg && !unsaved && (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#F5E642] text-[#101010] border border-[#101010] font-semibold">
                 <Check className="w-3.5 h-3.5" />
                 {profileMsg}
               </span>
             )}
-            {profileError && (
-              <span className="text-[var(--danger-text)] font-semibold">{profileError}</span>
-            )}
+            {profileError && <Problem>{profileError}</Problem>}
+            {unsaved && !profileError && <span className="text-sm font-sans font-semibold">You have changes that are not saved yet.</span>}
           </div>
 
           <button
@@ -445,7 +528,7 @@ export function SettingsPage({
                     required
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-[var(--bg-canvas)] border border-[var(--border-strong)] min-h-[44px]"
+                    className="w-full px-3.5 py-2.5 text-base sm:text-sm bg-[var(--bg-canvas)] border border-[var(--border-strong)] min-h-[44px]"
                   />
                 </div>
 
@@ -463,7 +546,7 @@ export function SettingsPage({
                     minLength={8}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-[var(--bg-canvas)] border border-[var(--border-strong)] min-h-[44px]"
+                    className="w-full px-3.5 py-2.5 text-base sm:text-sm bg-[var(--bg-canvas)] border border-[var(--border-strong)] min-h-[44px]"
                   />
                 </div>
               </div>
@@ -475,9 +558,7 @@ export function SettingsPage({
                       {passwordMsg}
                     </span>
                   )}
-                  {passwordError && (
-                    <span className="text-[var(--danger-text)] font-semibold">{passwordError}</span>
-                  )}
+                  {passwordError && <Problem>{passwordError}</Problem>}
                 </div>
 
                 <button
@@ -490,13 +571,15 @@ export function SettingsPage({
             </form>
           )}
 
-          <div className="border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div className="border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 sm:p-8 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
             <div className="space-y-1">
               <h2 className="font-display text-lg font-bold uppercase tracking-tight">
                 Portable Data Export
               </h2>
               <p className="text-xs text-[var(--text-secondary)] max-w-lg">
                 Download your complete design vocabulary inventory and timestamped discovery journal as portable JSON.
+                {isGuest && ' Keep the file, and you can bring your words back here or into another browser.'}
               </p>
             </div>
             <button
@@ -507,19 +590,86 @@ export function SettingsPage({
               <Download className="w-4 h-4" />
               <span>Export JSON</span>
             </button>
+            </div>
+            {exportError && <Problem>{exportError}</Problem>}
           </div>
+
+          {isGuest && (
+            <div className="border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 sm:p-8 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                <div className="space-y-1">
+                  <h2 className="font-display text-lg font-bold uppercase tracking-tight">Restore From a File</h2>
+                  <p className="text-xs text-[var(--text-secondary)] max-w-lg">
+                    Adds the words from a file you exported. Nothing you have now is removed: for a word in both, the newer
+                    answer counts.
+                  </p>
+                </div>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="application/json,.json"
+                  aria-label="Exported SpeakUI file"
+                  data-testid="restore-file"
+                  className="sr-only"
+                  tabIndex={-1}
+                  onChange={(e) => {
+                    void handleBackupChosen(e.target.files?.[0]);
+                    e.target.value = ''; // so the same file can be chosen again
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider bg-[var(--bg-canvas)] border border-[var(--border-strong)] hover:bg-[#F5E642] hover:text-[#101010] transition-colors shrink-0 min-h-[44px]"
+                >
+                  <Upload className="w-4 h-4" />
+                  <span>Choose a file</span>
+                </button>
+              </div>
+              <div role="status" className="text-sm">
+                {backup && (
+                  <p className="m-0">
+                    This file holds {count(backup.words, 'word')}: {backup.added} new here
+                    {backup.updated > 0 && `, ${backup.updated} with a newer answer`}.
+                    {backup.unknown > 0 && ` ${count(backup.unknown, 'word')} no longer in the library will be left out.`}
+                  </p>
+                )}
+                {restoreMsg && <p className="m-0 font-semibold">{restoreMsg}</p>}
+              </div>
+              {backup && (
+                <div className="flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    data-testid="restore-confirm"
+                    onClick={() => void handleRestore()}
+                    className="px-4 py-2.5 text-sm font-semibold bg-[#101010] text-[#F7F7F2] border border-[var(--border-strong)] hover:bg-[#F5E642] hover:text-[#101010] transition-colors min-h-[44px]"
+                  >
+                    Restore {count(backup.words, 'word')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBackup(null)}
+                    className="px-4 py-2.5 text-sm font-semibold underline underline-offset-4 min-h-[44px]"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
+              {restoreError && <Problem>{restoreError}</Problem>}
+            </div>
+          )}
 
           <form
             onSubmit={handleDeleteAccount}
             className="border border-[var(--danger-border)] bg-[var(--bg-surface)] p-6 sm:p-8 space-y-4"
           >
             <div className="space-y-1">
-              <h2 className="font-display text-lg font-bold uppercase tracking-tight text-[var(--danger-text)]">
+              <h2 className="font-display text-lg font-bold uppercase tracking-tight">
                 {isGuest ? 'Clear This Browser' : 'Delete Account'}
               </h2>
               <p className="text-xs text-[var(--text-secondary)]">
                 {isGuest
-                  ? 'Permanently deletes your saved design memory, activity history and settings from this browser.'
+                  ? 'Permanently deletes your words, activity history, practice results, edited code and settings from this browser.'
                   : 'Permanently deletes your account, sessions, saved design memory, and activity history.'}{' '}
                 Type{' '}
                 <code className="font-mono font-semibold text-[var(--text-primary)]">DELETE</code> to confirm.
@@ -533,7 +683,7 @@ export function SettingsPage({
                 value={deleteConfirm}
                 onChange={(e) => setDeleteConfirm(e.target.value)}
                 placeholder="Type DELETE"
-                className="px-3.5 py-2.5 text-xs font-mono bg-[var(--bg-canvas)] border border-[var(--border-strong)] min-h-[44px]"
+                className="px-3.5 py-2.5 text-base sm:text-xs font-mono bg-[var(--bg-canvas)] border border-[var(--border-strong)] min-h-[44px]"
               />
               <button
                 type="submit"
@@ -543,9 +693,7 @@ export function SettingsPage({
                 <span>{isGuest ? 'Clear my progress' : 'Permanently delete account'}</span>
               </button>
             </div>
-            {deleteError && (
-              <p className="text-xs font-mono text-[var(--danger-text)]">{deleteError}</p>
-            )}
+            {deleteError && <Problem>{deleteError}</Problem>}
           </form>
         </>
       )}

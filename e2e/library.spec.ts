@@ -4,6 +4,10 @@ import type { ExploreResponseDTO } from '../shared/types';
 import { PATHS } from '../src/lib/paths';
 import { PREVIEW_SANDBOX, previewDocument } from '../src/lib/recipePreview';
 
+const PHONE = { width: 390, height: 844 };
+const toSave = (page: Page) =>
+  page.getByRole('navigation', { name: 'Lesson steps' }).getByRole('button', { name: /Save$/ }).click();
+
 const recipes = readdirSync('src/recipes')
   .filter((f) => f.endsWith('.html'))
   .map((f) => f.slice(0, -5));
@@ -192,6 +196,152 @@ test.describe('Paths', () => {
     await page.goto('/paths/nowhere');
     await page.getByRole('link', { name: 'See every path' }).click();
     await expect(page.getByTestId('path-list')).toBeVisible();
+  });
+});
+
+test.describe('Keeping your place', () => {
+  test('A list comes back with its search, and page 2 is a place of its own', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto('/explore');
+    await page.getByTestId('explore-search-input').fill('menu');
+    await expect(page.getByTestId('explore-match-count')).toContainText(/\d+ match/);
+    await page.getByTestId('explore-results').locator('a[href^="/concept/"]').first().click();
+    await expect(page).toHaveURL(/\/concept\//);
+    await page.getByRole('link', { name: 'Back to Exhibition' }).click();
+    await expect(page).toHaveURL(/\/explore\?.*q=menu/);
+    await expect(page.getByTestId('explore-search-input')).toHaveValue('menu');
+
+    await page.goto('/explore');
+    await page.getByRole('button', { name: 'Next exhibition page' }).click();
+    await expect(page).toHaveURL(/page=2/);
+    await expect(page.getByTestId('explore-results')).toBeInViewport();
+    await page.goBack();
+    await expect(page).not.toHaveURL(/page=2/);
+    await expect(page).toHaveURL(/\/explore/);
+  });
+
+  test('The header’s search goes to a box that is ready to type in', async ({ page }) => {
+    await page.goto('/calendar');
+    await page.getByRole('link', { name: 'Search inventory' }).click();
+    // Nothing is learned yet, so the whole library is searched instead
+    await expect(page).toHaveURL(/\/explore$/);
+    await expect(page.getByTestId('explore-search-input')).toBeFocused();
+  });
+
+  test('A lost connection is not a missing lesson', async ({ page }) => {
+    await page.goto('/paths');
+    await expect(page.getByTestId('path-list')).toBeVisible();
+    await page.route('**/api/concepts/accordion-disclosure*', (route) => route.abort());
+    await page.goto('/concept/accordion-disclosure');
+    await expect(page.getByRole('heading', { name: 'This lesson didn’t arrive' })).toBeVisible();
+    await expect(page).not.toHaveTitle(/Not found/);
+    await page.unroute('**/api/concepts/accordion-disclosure*');
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(page.getByTestId('learning-journey')).toBeVisible();
+
+    await page.goto('/concept/no-such-lesson');
+    await expect(page.getByRole('heading', { name: 'Concept unavailable' })).toBeVisible();
+  });
+
+  test('The phone’s Back closes full screen and stays in the lesson', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto('/concept/accordion-disclosure?from=explore');
+    await toSave(page);
+    await page.getByTestId('lesson-free-play').click();
+    await expect(page.getByTestId('focus-lab')).toBeVisible();
+    await page.goBack();
+    await expect(page.getByTestId('focus-lab')).toHaveCount(0);
+    await expect(page).toHaveURL(/\/concept\/accordion-disclosure\?from=explore$/);
+    // Still on the step it was opened from, after a reload too
+    await page.reload();
+    await expect(page.getByTestId('btn-learned-it')).toBeVisible();
+  });
+
+  test('A saved word is confirmed where a phone can see it, and the day it opens too', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto('/discover');
+    const lesson = page.getByTestId('learning-journey');
+    await expect(page.getByTestId('discovery-concept-title').or(lesson)).toBeVisible();
+    if (await lesson.count()) await toSave(page);
+    await page.getByTestId('btn-learned-it').click();
+    const note = page.getByTestId('discovery-saved');
+    await expect(note).toBeInViewport();
+    await expect(note.getByRole('link', { name: 'Change this answer' })).toHaveAttribute('href', /^\/inventory\//);
+    await note.getByRole('button', { name: 'Close this message' }).click();
+    await expect(note).toHaveCount(0);
+
+    await page.goto('/calendar');
+    const day = page.locator('button[data-testid^="calendar-day-"][aria-label$=", 1 word"]');
+    await day.scrollIntoViewIfNeeded();
+    await day.click();
+    await expect(page.getByTestId('calendar-day-detail').getByRole('heading')).toBeInViewport();
+  });
+
+  test('The next stop of a path is offered without telling its name', async ({ page }) => {
+    const path = PATHS[0]!;
+    await page.goto(`/concept/${path.stops[0]!.slug}?from=path&path=${path.id}`);
+    await toSave(page);
+    await expect(page.getByTestId('lesson-next-stop')).toHaveCount(0);
+    await page.getByTestId('btn-learned-it').click();
+    await expect(page.getByTestId('lesson-next-stop')).toHaveText(`Next stop on this path, 2 of ${path.stops.length}`);
+    await page.getByTestId('lesson-next-stop').click();
+    await expect(page).toHaveURL(new RegExp(`/concept/${path.stops[1]!.slug}\\?from=path`));
+    await expect(page.getByTestId('learning-journey')).toBeVisible();
+  });
+
+  test('Insights says when it cannot load, and tries again', async ({ page }) => {
+    // Without an account the numbers are worked out here, from the library's own list
+    await page.route('**/api/concepts?*', (route) => route.abort());
+    await page.route('**/api/domains', (route) => route.abort());
+    await page.goto('/insights');
+    await expect(page.getByRole('heading', { name: 'Your insights didn’t arrive.' })).toBeVisible();
+    await page.unroute('**/api/concepts?*');
+    await page.unroute('**/api/domains');
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(page.getByRole('heading', { name: 'Learning Insights' })).toBeVisible();
+  });
+
+  test('Not knowing is an answer in practice', async ({ page }) => {
+    await page.goto('/practice');
+    await page.getByTestId('practice-dont-know').click();
+    await expect(page.getByTestId('practice-line').getByRole('status')).toContainText('This one is');
+    await expect(page.getByTestId('practice-dont-know')).toHaveCount(0);
+    await expect(page.getByTestId('practice-next')).toBeFocused();
+  });
+
+  test('An export brings the words back after clearing the browser', async ({ page }) => {
+    await page.goto('/concept/accordion-disclosure?from=explore');
+    await toSave(page);
+    await page.getByTestId('btn-learned-it').click();
+    await expect(page.getByTestId('inventory-provenance-banner')).toBeVisible();
+    const file = await page.evaluate(() => localStorage.getItem('speakui_guest_v1')!);
+    const word = (JSON.parse(file) as { progress: Record<string, { status: string; first: string; last: string; version: number }> })
+      .progress['accordion-disclosure']!;
+    await page.evaluate(() => localStorage.clear());
+
+    await page.goto('/settings');
+    const pick = (text: string) =>
+      page.getByTestId('restore-file').setInputFiles({ name: 'speakui.json', mimeType: 'application/json', buffer: Buffer.from(text) });
+    await pick('not an export');
+    await expect(page.getByText('That file is not a SpeakUI export.')).toBeVisible();
+    await pick(
+      JSON.stringify({
+        platform: 'Speak UI',
+        profile: null,
+        inventory: [
+          {
+            slug: 'accordion-disclosure',
+            status: word.status,
+            first_acknowledged_at: word.first,
+            last_acknowledged_at: word.last,
+            content_version: word.version,
+          },
+        ],
+        activityHistory: [],
+      })
+    );
+    await page.getByTestId('restore-confirm').click();
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('speakui_guest_v1') ?? '')).toContain('accordion-disclosure');
   });
 });
 

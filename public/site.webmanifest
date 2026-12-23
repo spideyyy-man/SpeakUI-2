@@ -1,0 +1,16 @@
+{
+  "name": "SpeakUI",
+  "short_name": "SpeakUI",
+  "description": "Learn the names behind interfaces, motion and visual effects, one word a day.",
+  "id": "/",
+  "start_url": "/discover",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F7F7F2",
+  "theme_color": "#F7F7F2",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

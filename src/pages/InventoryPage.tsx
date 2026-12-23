@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
@@ -125,6 +125,7 @@ function SpecimenDrawer({
   onStatusChanged: (slug: string, status: ProgressStatus, lastAcknowledgedAt: string) => void;
 }) {
   const { user } = useAuth();
+  const location = useLocation();
   const [detail, setDetail] = useState<InventoryDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState<ProgressStatus | null>(null);
@@ -307,6 +308,7 @@ function SpecimenDrawer({
 
         <Link
           to={`/inventory/${item.slug}`}
+          state={{ back: location.pathname + location.search }}
           data-testid={`inventory-card-${item.slug}`}
           className="group self-start inline-flex items-center gap-3 px-5 py-3 bg-[var(--ink-primary)] text-[var(--bg-canvas)] hover:bg-[#F5E642] hover:text-[#101010] text-sm font-semibold transition-colors min-h-[44px]"
         >
@@ -323,6 +325,9 @@ export function InventoryPage() {
   const reducedMotion = useSpeakMotionSafe(user?.preferences.reducedMotion);
   const [searchParams, setSearchParams] = useSearchParams();
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const search = searchParams.get('q') ?? '';
   const rawStatus = searchParams.get('status') ?? 'all';
@@ -339,7 +344,7 @@ export function InventoryPage() {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
 
   const updateQuery = useCallback(
-    (patch: Partial<{ q: string; status: 'all' | ProgressStatus; domain: 'all' | DomainSlug; sort: SortKey; page: number }>) => {
+    (patch: Partial<{ q: string; status: 'all' | ProgressStatus; domain: 'all' | DomainSlug; sort: SortKey; page: number }>, push = false) => {
       // Read the live URL: router renders run in a transition, so the hook snapshot can lag a fast second click.
       const next = new URLSearchParams(window.location.search);
       next.delete('focus');
@@ -353,14 +358,28 @@ export function InventoryPage() {
       set('domain', patch.domain, 'all');
       set('sort', patch.sort, 'alphabetical');
       set('page', patch.page !== undefined ? String(patch.page) : undefined, '1');
-      setSearchParams(next, { replace: true });
+      setSearchParams(next, { replace: !push });
     },
     [searchParams, setSearchParams]
   );
 
+  // The header's search button. The box exists once the words have loaded; with none, there is only the library to search.
+  const loadedTotal = data?.summary.totalConcepts;
   useEffect(() => {
-    if (searchParams.get('focus') === 'search') searchInputRef.current?.focus();
-  }, [searchParams]);
+    if (searchParams.get('focus') !== 'search' || loadedTotal === undefined) return;
+    if (loadedTotal === 0) {
+      navigate('/explore?focus=search', { replace: true });
+      return;
+    }
+    searchInputRef.current?.focus();
+    updateQuery({}); // done once, so coming back later does not jump to the box again
+  }, [searchParams, location.key, loadedTotal, navigate, updateQuery]);
+
+  /** A page is a place of its own, so the browser's Back returns to the one before. */
+  const turnTo = (target: number) => {
+    updateQuery({ page: target }, true);
+    listRef.current?.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' });
+  };
 
   useEffect(() => setSearchInput(search), [search]);
 
@@ -564,7 +583,7 @@ export function InventoryPage() {
                       onChange={(e) => setSearchInput(e.target.value)}
                       aria-label="Search inventory concepts"
                       placeholder="Look up a word"
-                      className="w-full pl-6 pr-7 py-1.5 text-sm bg-transparent text-[var(--ink-primary)] border-0 border-b border-[var(--border-strong)] focus:outline-none focus:border-b-2 placeholder:text-[var(--text-secondary)] min-h-[38px]"
+                      className="w-full pl-6 pr-7 py-1.5 text-base sm:text-sm bg-transparent text-[var(--ink-primary)] border-0 border-b border-[var(--border-strong)] focus:outline-none focus:border-b-2 placeholder:text-[var(--text-secondary)] min-h-[38px]"
                     />
                     {searchInput && (
                       <button
@@ -631,6 +650,16 @@ export function InventoryPage() {
             {data.items.length === 0 ? (
               <div className="py-14 space-y-4">
                 <p className="font-display text-2xl font-bold">No entry matches that.</p>
+                {search && (
+                  <p className="m-0">
+                    <Link
+                      to={`/explore?q=${encodeURIComponent(search)}`}
+                      className="inline-flex items-center min-h-[44px] text-base font-semibold underline underline-offset-4 decoration-2 decoration-[#F5E642]"
+                    >
+                      Search all words for “{search}”
+                    </Link>
+                  </p>
+                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -644,7 +673,7 @@ export function InventoryPage() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_44px] gap-x-10">
+              <div ref={listRef} data-testid="inventory-list" className="scroll-mt-16 md:scroll-mt-44 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_44px] gap-x-10">
                 <div>
                   {/* Thumb index on phones: a row of letters */}
                   {sort === 'alphabetical' && (
@@ -655,7 +684,7 @@ export function InventoryPage() {
                           type="button"
                           onClick={() => jumpTo(l)}
                           aria-label={`Jump to ${l}`}
-                          className="shrink-0 w-9 h-9 font-display font-bold border border-[var(--border-strong)] hover:bg-[#F5E642] hover:text-[#101010]"
+                          className="shrink-0 w-11 h-11 font-display font-bold border border-[var(--border-strong)] hover:bg-[#F5E642] hover:text-[#101010]"
                         >
                           {l}
                         </button>
@@ -722,8 +751,9 @@ export function InventoryPage() {
                                       {statusLabel(item.status)} · {fmtDay.format(new Date(item.lastAcknowledgedAt))}
                                     </span>
                                   </span>
-                                  <span className="sm:hidden">
+                                  <span className="sm:hidden inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)] whitespace-nowrap">
                                     <OriginMark status={item.status} reducedMotion={reducedMotion} />
+                                    {statusLabel(item.status)}
                                   </span>
                                   <ChevronDown
                                     aria-hidden="true"
@@ -773,13 +803,13 @@ export function InventoryPage() {
                               type="button"
                               onClick={() => jumpTo(l)}
                               aria-label={`Jump to ${l}`}
-                              className="w-full h-[22px] font-display text-xs font-bold hover:bg-[#F5E642] hover:text-[#101010] transition-colors"
+                              className="w-full h-6 font-display text-xs font-bold hover:bg-[#F5E642] hover:text-[#101010] transition-colors"
                             >
                               {l}
                             </button>
                           </li>
                         ) : (
-                          <li key={l} aria-hidden="true" className="h-[22px] text-center font-display text-xs text-[var(--border-subtle)] leading-[22px]">
+                          <li key={l} aria-hidden="true" className="h-6 text-center font-display text-xs text-[var(--border-subtle)] leading-6">
                             {l}
                           </li>
                         )
@@ -800,8 +830,8 @@ export function InventoryPage() {
                     type="button"
                     aria-label="Previous inventory page"
                     disabled={page <= 1}
-                    onClick={() => updateQuery({ page: Math.max(1, page - 1) })}
-                    className="p-2.5 border-2 border-[var(--border-strong)] hover:bg-[#F5E642] hover:text-[#101010] disabled:opacity-40"
+                    onClick={() => turnTo(Math.max(1, page - 1))}
+                    className="p-3.5 border-2 border-[var(--border-strong)] hover:bg-[#F5E642] hover:text-[#101010] disabled:opacity-40"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -809,8 +839,8 @@ export function InventoryPage() {
                     type="button"
                     aria-label="Next inventory page"
                     disabled={page >= data.pagination.totalPages}
-                    onClick={() => updateQuery({ page: page + 1 })}
-                    className="p-2.5 border-2 border-[var(--border-strong)] hover:bg-[#F5E642] hover:text-[#101010] disabled:opacity-40"
+                    onClick={() => turnTo(page + 1)}
+                    className="p-3.5 border-2 border-[var(--border-strong)] hover:bg-[#F5E642] hover:text-[#101010] disabled:opacity-40"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>

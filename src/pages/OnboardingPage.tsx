@@ -28,6 +28,7 @@ export function OnboardingPage() {
   );
   const [interests, setInterests] = useState<DomainSlug[]>(user?.interests ?? []);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const toggleInterest = (slug: DomainSlug) => {
     setInterests((prev) =>
@@ -37,6 +38,7 @@ export function OnboardingPage() {
 
   const handleFinish = async (skipOptional = false) => {
     setSaving(true);
+    setError(null);
     try {
       await completeOnboarding({
         displayName: displayName.trim() || user?.displayName || 'Explorer',
@@ -44,6 +46,8 @@ export function OnboardingPage() {
         interests: skipOptional ? [] : interests,
       });
       navigate('/discover');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'That could not be saved. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -81,7 +85,7 @@ export function OnboardingPage() {
             type="text"
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
-            className="w-full px-3 py-2.5 text-sm bg-[var(--bg-canvas)] border-0 border-b-2 border-[var(--ink-primary)] focus:bg-[#F5E642]/20 focus:outline-none min-h-[44px]"
+            className="w-full px-3 py-2.5 text-base sm:text-sm bg-[var(--bg-canvas)] border-0 border-b-2 border-[var(--ink-primary)] focus:bg-[#F5E642]/20 focus:outline-none min-h-[44px]"
           />
         </div>
 
@@ -143,6 +147,12 @@ export function OnboardingPage() {
             })}
           </div>
         </div>
+
+        {error && (
+          <p role="alert" className="m-0 px-3 py-2 bg-[#101010] text-[#F5E642] text-sm font-semibold">
+            {error}
+          </p>
+        )}
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-5 border-t border-[var(--border-subtle)]">
           <button

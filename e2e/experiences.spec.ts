@@ -177,7 +177,7 @@ test.describe('Redesigned page experiences', () => {
     await page.goto('/insights');
     const learnedTile = page.getByText('02 / Newly Learned').locator('..');
     await expect(learnedTile).toContainText(String(stats.totalLearned));
-    await expect(page.getByText(/Derived directly from your actual discoveries/).first()).toBeAttached();
+    await expect(page.getByText(/Counted from your own answers/).first()).toBeAttached();
 
     // Under reduced motion the real value must be there on first paint, with no count-up.
     await page.emulateMedia({ reducedMotion: 'reduce' });

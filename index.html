@@ -14,8 +14,25 @@
       content="Discover the language behind the interfaces, animations, and visual effects you encounter every day. One small discovery at a time."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://speakui-2.vercel.app/" />
+    <meta property="og:image" content="https://speakui-2.vercel.app/share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="SpeakUI: you see it, now learn what it’s called." />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#F7F7F2" />
+    <script>
+      // The saved dark theme from the first paint; without it, or without storage, the page is light.
+      try {
+        if (localStorage.getItem('speakui_theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#101010');
+        }
+      } catch (e) {}
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- Fonts arrive without holding up the first paint; text shows in a system font until then. -->

@@ -6,13 +6,14 @@ import type { ConceptDetailDTO, ExploreConceptItemDTO } from '@shared/types';
 import { apiFetch } from '@/lib/api';
 import { fetchCatalogue } from '@/lib/catalogue';
 import { makeQuestion, parseLog, pickRound, recordAnswer, type PracticeQuestion } from '@/lib/practice';
-import { readStored, writeStored } from '@/lib/storage';
+import { PRACTICE_KEY, readStored, writeStored } from '@/lib/storage';
 import { MOTION_EASE, MOTION_TOKENS, useSpeakMotionSafe } from '@/lib/motion';
 import { useAuth } from '@/context/AuthContext';
 import { loadLesson } from '@/lessons';
 import { SpecimenPlate } from '@/components/learn/LessonPlate';
 
-const STORAGE_KEY = 'speakui_practice';
+/** Kept in the round as the answer of someone who would rather be told; no word is called this. */
+const DONT_KNOW = '';
 const primaryBtn =
   'inline-flex items-center justify-center gap-2 px-6 min-h-[52px] bg-[var(--ink-primary)] text-[var(--bg-canvas)] text-base font-semibold transition-colors hover:bg-[#F5E642] hover:text-[#101010]';
 
@@ -57,7 +58,7 @@ function Cue({ who, children }: { who: string; children: ReactNode }) {
 export function PracticePage() {
   const { user } = useAuth();
   const reducedMotion = useSpeakMotionSafe(user?.preferences.reducedMotion);
-  const log = useRef(parseLog(readStored(STORAGE_KEY)));
+  const log = useRef(parseLog(readStored(PRACTICE_KEY)));
   const [resumed] = useState(() => (kept && kept.userId === user?.id ? kept : null));
   const [lines, setLines] = useState<Line[] | null>(resumed?.lines ?? null);
   const [failed, setFailed] = useState(false);
@@ -112,8 +113,11 @@ export function PracticePage() {
   const answer = (choice: string) => {
     if (!line || picked !== undefined) return;
     setAnswers((prev) => [...prev, choice]);
+    // Another tab may have practised since this one opened.
+    const stored = readStored(PRACTICE_KEY);
+    if (stored !== null) log.current = parseLog(stored);
     log.current = recordAnswer(log.current, line.slug, choice === line.answer, Date.now());
-    writeStored(STORAGE_KEY, JSON.stringify(log.current));
+    writeStored(PRACTICE_KEY, JSON.stringify(log.current));
   };
 
   const right = lines?.filter((l, i) => answers[i] === l.answer).length ?? 0;
@@ -245,6 +249,16 @@ export function PracticePage() {
                     );
                   })}
                 </div>
+                {picked === undefined && (
+                  <button
+                    type="button"
+                    data-testid="practice-dont-know"
+                    onClick={() => answer(DONT_KNOW)}
+                    className="inline-flex items-center min-h-[44px] text-base font-semibold underline underline-offset-4 decoration-2"
+                  >
+                    I don’t know yet
+                  </button>
+                )}
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-3 min-h-[52px]">
                   {picked !== undefined && (
                     <button
@@ -332,7 +346,11 @@ export function PracticePage() {
                         <p className="m-0 font-display text-2xl font-bold leading-tight">
                           <span className={missed ? 'px-1 bg-[#F5E642] text-[#101010]' : ''}>{l.answer}</span>
                         </p>
-                        {missed && <p className="mt-1 mb-0 text-sm text-[var(--text-secondary)]">You said {answers[i]}.</p>}
+                        {missed && (
+                          <p className="mt-1 mb-0 text-sm text-[var(--text-secondary)]">
+                            {answers[i] === DONT_KNOW ? 'You asked to be told.' : `You said ${answers[i]}.`}
+                          </p>
+                        )}
                         <Link
                           to={`/concept/${l.slug}?from=practice`}
                           className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold underline underline-offset-4 decoration-2"

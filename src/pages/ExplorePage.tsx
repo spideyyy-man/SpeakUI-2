@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
@@ -76,7 +76,7 @@ function StatusStamp({ status }: { status: ExploreConceptItemDTO['userProgressSt
       data-testid="explore-status-unacknowledged"
       className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[var(--text-secondary)] border border-[var(--border-subtle)] text-xs shrink-0"
     >
-      Not acknowledged
+      Not learned yet
     </span>
   );
 }
@@ -103,6 +103,7 @@ export function ExplorePage() {
   const { user, lastProgressTick } = useAuth();
   const reducedMotion = useSpeakMotionSafe(user?.preferences.reducedMotion);
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
 
   const urlQuery = searchParams.get('q') ?? '';
   const rawDomain = searchParams.get('domain') ?? 'all';
@@ -124,6 +125,7 @@ export function ExplorePage() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
 
   // Sync local input when URL changes via browser navigation or suggestion chips
   useEffect(() => {
@@ -139,9 +141,10 @@ export function ExplorePage() {
       sort: ExploreSort;
       page: number;
       view: 'exhibition' | 'index';
-    }>) => {
+    }>, push = false) => {
       // Read the live URL: router renders run in a transition, so the hook snapshot can lag a fast second click.
       const next = new URLSearchParams(window.location.search);
+      next.delete('focus');
       if (patch.q !== undefined) {
         if (patch.q.trim()) next.set('q', patch.q.trim());
         else next.delete('q');
@@ -170,10 +173,26 @@ export function ExplorePage() {
         if (patch.view === 'index') next.set('view', 'index');
         else next.delete('view');
       }
-      setSearchParams(next, { replace: true });
+      setSearchParams(next, { replace: !push });
     },
     [searchParams, setSearchParams]
   );
+
+  // The header's search button brings someone without saved words here.
+  useEffect(() => {
+    if (searchParams.get('focus') !== 'search') return;
+    searchInputRef.current?.focus();
+    updateQuery({}); // done once, so coming back later does not jump to the box again
+  }, [searchParams, location.key, updateQuery]);
+
+  const showResults = () =>
+    resultsRef.current?.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' });
+
+  /** A page is a place of its own, so the browser's Back returns to the one before. */
+  const turnTo = (target: number) => {
+    updateQuery({ page: target }, true);
+    showResults();
+  };
 
   // Debounce user typing so search never jitters or spams requests
   useEffect(() => {
@@ -276,6 +295,12 @@ export function ExplorePage() {
                 type="search"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key !== 'Enter' || e.nativeEvent.isComposing || !searchInput.trim()) return;
+                  updateQuery({ q: searchInput, page: 1 });
+                  resultsRef.current?.focus({ preventScroll: true }); // also puts a phone's keyboard away
+                  showResults();
+                }}
                 placeholder="describe it in your own words…"
                 style={{ fontSize: 'clamp(1.2rem, 2.4vw, 2.1rem)' }}
                 className="w-full py-3 bg-transparent text-[#F7F7F2] font-display font-medium tracking-[-0.02em] caret-[#F5E642] placeholder:text-[#A5A59D] focus:outline-none focus-visible:shadow-none focus-visible:outline-none min-h-[56px]"
@@ -295,6 +320,28 @@ export function ExplorePage() {
                 </button>
               )}
             </div>
+            {urlQuery && data && !error && (
+              <p data-testid="explore-match-count" className="m-0 flex items-center gap-4 min-h-[44px] text-base text-[#F7F7F2]">
+                {refreshing || searchInput.trim() !== urlQuery ? (
+                  'Looking…'
+                ) : (
+                  <>
+                    <span className="tabular-nums">
+                      {data.pagination.totalFiltered === 1 ? '1 match' : `${data.pagination.totalFiltered} matches`}
+                    </span>
+                    {data.pagination.totalFiltered > 0 && (
+                      <button
+                        type="button"
+                        onClick={showResults}
+                        className="lg:hidden min-h-[44px] font-semibold underline underline-offset-4 decoration-2 decoration-[#F5E642]"
+                      >
+                        See {data.pagination.totalFiltered === 1 ? 'it' : 'them'}
+                      </button>
+                    )}
+                  </>
+                )}
+              </p>
+            )}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
               <span className="text-[#A5A59D]">Or try</span>
               {BEGINNER_PROMPTS.map((phrase) => (
@@ -319,7 +366,7 @@ export function ExplorePage() {
       <div className="lg:sticky lg:top-[60px] z-30 bg-[var(--bg-canvas)]/95 backdrop-blur-md border-y border-[var(--border-subtle)]">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
           <div
-            role="tablist"
+            role="group"
             aria-label="Exhibition wings"
             className="flex items-stretch gap-1 overflow-x-auto no-scrollbar border-b border-[var(--border-subtle)]"
           >
@@ -330,8 +377,7 @@ export function ExplorePage() {
                   <button
                     key={dom.slug}
                     type="button"
-                    role="tab"
-                    aria-selected={selected}
+                    aria-pressed={selected}
                     data-testid={dom.slug === 'all' ? undefined : `explore-wing-${dom.slug}`}
                     onClick={() => updateQuery({ domain: dom.slug, page: 1 })}
                     className={`relative px-3 sm:px-4 py-3.5 text-sm whitespace-nowrap shrink-0 transition-colors inline-flex items-center gap-2 ${
@@ -361,7 +407,7 @@ export function ExplorePage() {
                 {(
                   [
                     { id: 'all', label: 'All concepts', count: facets?.totalPublished },
-                    { id: 'unacknowledged', label: 'Not acknowledged', count: facets?.byStatus.unacknowledged },
+                    { id: 'unacknowledged', label: 'Not learned yet', count: facets?.byStatus.unacknowledged },
                     { id: 'learned', label: 'Learned', count: facets?.byStatus.learned },
                     { id: 'already_known', label: 'Already knew', count: facets?.byStatus.alreadyKnown },
                   ] as const
@@ -465,7 +511,12 @@ export function ExplorePage() {
         </div>
       </div>
 
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-14 space-y-10">
+      <div
+        ref={resultsRef}
+        tabIndex={-1}
+        data-testid="explore-results"
+        className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-14 space-y-10 scroll-mt-14 lg:scroll-mt-48 focus:outline-none focus-visible:shadow-none"
+      >
         {activeDomainInfo && (
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 pb-6 border-b border-[var(--border-subtle)]">
             <div className="space-y-2">
@@ -530,6 +581,7 @@ export function ExplorePage() {
               <Link
                 key={item.id}
                 to={`/concept/${item.slug}?from=explore`}
+                state={{ back: location.pathname + location.search }}
                 data-testid={`explore-card-${item.slug}`}
                 className="group py-4 grid grid-cols-1 md:grid-cols-12 gap-x-6 gap-y-2 items-center hover:bg-[#1C1C1A] transition-colors md:px-3"
               >
@@ -569,6 +621,7 @@ export function ExplorePage() {
                   >
                     <Link
                       to={`/concept/${item.slug}?from=explore`}
+                      state={{ back: location.pathname + location.search }}
                       data-testid={`explore-card-${item.slug}`}
                       className="group block focus-visible:outline-offset-8"
                     >
@@ -660,10 +713,7 @@ export function ExplorePage() {
                 type="button"
                 aria-label="Previous exhibition page"
                 disabled={page <= 1}
-                onClick={() => {
-                  updateQuery({ page: Math.max(1, page - 1) });
-                  window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-                }}
+                onClick={() => turnTo(Math.max(1, page - 1))}
                 className="inline-flex items-center gap-1 px-3 py-2 text-xs font-mono uppercase bg-[var(--bg-elevated)] border border-[var(--border-strong)] hover:bg-[#F5E642] hover:text-[#101010] disabled:opacity-40 min-h-[38px]"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -683,10 +733,7 @@ export function ExplorePage() {
                     key={pageNum}
                     type="button"
                     aria-current={active ? 'page' : undefined}
-                    onClick={() => {
-                      updateQuery({ page: pageNum });
-                      window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-                    }}
+                    onClick={() => turnTo(pageNum)}
                     className={`w-9 h-9 font-mono text-xs font-semibold border transition-colors tabular-nums ${
                       active
                         ? 'bg-[#F5E642] text-[#101010] border-[#F5E642]'
@@ -702,10 +749,7 @@ export function ExplorePage() {
                 type="button"
                 aria-label="Next exhibition page"
                 disabled={page >= data.pagination.totalPages}
-                onClick={() => {
-                  updateQuery({ page: page + 1 });
-                  window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-                }}
+                onClick={() => turnTo(page + 1)}
                 className="inline-flex items-center gap-1 px-3 py-2 text-xs font-mono uppercase bg-[var(--bg-elevated)] border border-[var(--border-strong)] hover:bg-[#F5E642] hover:text-[#101010] disabled:opacity-40 min-h-[38px]"
               >
                 <span>Next</span>

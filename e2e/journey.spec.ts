@@ -209,7 +209,10 @@ test.describe('SpeakUI — Complete Product E2E, Visual, Responsive & Accessibil
     // 12. Settings & Unsaved Theme Guard (Audit A.9)
     await page.goto('/settings/preferences');
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
-    await page.getByLabel('Color theme').selectOption('dark');
+    await page.getByRole('group', { name: 'Color theme' }).getByRole('button', { name: 'Dark' }).click();
+    // The choice shows at once, but only as a preview
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.getByText('You have changes that are not saved yet.')).toBeVisible();
     // Navigate away WITHOUT saving -> document theme must remain 'light'
     await page.goto('/settings');
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();

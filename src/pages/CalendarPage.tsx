@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertCircle, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -53,6 +53,16 @@ function formatTodayIn(timeZone: string): string {
   }
 }
 
+/** Entry times in the zone the days are grouped by, so a time always belongs to the day it is under. */
+function timeFormatIn(timeZone: string): Intl.DateTimeFormat {
+  const style = { hour: 'numeric', minute: '2-digit' } as const;
+  try {
+    return new Intl.DateTimeFormat('en-US', { ...style, timeZone });
+  } catch {
+    return new Intl.DateTimeFormat('en-US', style); // unknown zone name: fall back to the device clock
+  }
+}
+
 function parseIsoDateParts(iso: string): { year: number; month: number; day: number; label: string } {
   const [y, m, d] = iso.split('-').map(Number);
   const safeY = y || new Date().getFullYear();
@@ -73,7 +83,14 @@ export function CalendarPage() {
   const reducedMotion = useSpeakMotionSafe(user?.preferences.reducedMotion);
 
   const activeTz = user?.preferences.timezone || getBrowserTimezone();
-  const todayIso = useMemo(() => formatTodayIn(activeTz), [activeTz]);
+  const [todayIso, setTodayIso] = useState(() => formatTodayIn(activeTz));
+  // A tab left open past midnight learns the new date when it is looked at again.
+  useEffect(() => {
+    const refresh = () => setTodayIso(formatTodayIn(activeTz));
+    refresh();
+    document.addEventListener('visibilitychange', refresh);
+    return () => document.removeEventListener('visibilitychange', refresh);
+  }, [activeTz]);
   const [year, setYear] = useState(() => Number(todayIso.slice(0, 4)));
   const [month, setMonth] = useState(() => Number(todayIso.slice(5, 7)));
   const [monthDirection, setMonthDirection] = useState<1 | -1>(1);
@@ -82,9 +99,11 @@ export function CalendarPage() {
   const [data, setData] = useState<CalendarResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-
+  const leafRef = useRef<HTMLDivElement>(null);
+  const run = useRef(0);
 
   const loadMonth = useCallback(async () => {
+    const mine = ++run.current; // months turned quickly answer in any order
     setLoading(true);
     setLoadError(null);
     try {
@@ -92,11 +111,11 @@ export function CalendarPage() {
       const res = await apiFetch<CalendarResponse>(
         `/api/calendar?year=${year}&month=${month}&timezone=${tz}`
       );
-      setData(res);
+      if (mine === run.current) setData(res);
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'This month could not be loaded.');
+      if (mine === run.current) setLoadError(err instanceof Error ? err.message : 'This month could not be loaded.');
     } finally {
-      setLoading(false);
+      if (mine === run.current) setLoading(false);
     }
   }, [year, month, activeTz]);
 
@@ -104,13 +123,15 @@ export function CalendarPage() {
     void loadMonth();
   }, [loadMonth, lastProgressTick]);
 
+  // Another month's answer stays in `data` until this one's arrives, or for good when it fails.
+  const shown = data?.year === year && data.month === month ? data : null;
   const dayLookup = useMemo(() => {
     const map = new Map<string, CalendarDayActivity>();
-    for (const d of data?.days ?? []) {
+    for (const d of shown?.days ?? []) {
       map.set(d.date, d);
     }
     return map;
-  }, [data]);
+  }, [shown]);
 
   const daysInMonth = useMemo(() => new Date(year, month, 0).getDate(), [year, month]);
 
@@ -150,6 +171,13 @@ export function CalendarPage() {
     setSelectedDate(dateStr);
   };
 
+  /** On a phone the day's page is above the month, so opening a day goes up to it. */
+  const openDay = (dateStr: string) => {
+    selectDay(dateStr);
+    if (window.matchMedia('(min-width: 1024px)').matches) return;
+    leafRef.current?.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' });
+  };
+
   const jumpToToday = () => {
     const targetY = Number(todayIso.slice(0, 4));
     const targetM = Number(todayIso.slice(5, 7));
@@ -170,13 +198,14 @@ export function CalendarPage() {
   // Days in another month keep their own leaf; their entries arrive when that month is loaded.
   const leafInLoadedMonth = selectedParts.year === year && selectedParts.month === month;
 
-  const activeDays = data?.days ?? [];
+  const activeDays = shown?.days ?? [];
   const activeDaysCount = activeDays.length;
   const monthTotalEvents = useMemo(
     () => activeDays.reduce((sum, d) => sum + d.totalEvents, 0),
     [activeDays]
   );
-  const fmtTime = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
+  const fmtTime = timeFormatIn(activeTz);
+  const fmtDayLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (
     <div className="min-h-[calc(100vh-3.75rem)] text-[var(--ink-primary)]">
@@ -184,7 +213,7 @@ export function CalendarPage() {
 
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-8 sm:pt-12 pb-16 grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-12 items-start">
         {/* The leaf: one day of the pad, torn away when you pick another */}
-        <div className="lg:col-span-5 lg:sticky lg:top-24">
+        <div ref={leafRef} className="scroll-mt-20 lg:col-span-5 lg:sticky lg:top-24">
           <div className="relative">
             {/* The pad underneath */}
             <div aria-hidden="true" className="absolute inset-x-3 -bottom-3 h-full bg-[var(--bg-surface)] border border-[var(--border-subtle)]" />
@@ -331,7 +360,9 @@ export function CalendarPage() {
             <span className="tabular-nums">
               {loading
                 ? 'Turning the page…'
-                : `${activeDaysCount} active ${activeDaysCount === 1 ? 'day' : 'days'} · ${monthTotalEvents} concepts recorded`}
+                : shown
+                  ? `${activeDaysCount} active ${activeDaysCount === 1 ? 'day' : 'days'} · ${monthTotalEvents} ${monthTotalEvents === 1 ? 'word' : 'words'} recorded`
+                  : 'Not loaded'}
             </span>
             <span className="inline-flex items-center gap-2">
               <span className="w-2.5 h-2.5 bg-[#F5E642] border border-[var(--ink-primary)]" /> learned
@@ -396,8 +427,10 @@ export function CalendarPage() {
                       type="button"
                       data-testid={`calendar-day-${cell.dateStr}`}
                       aria-pressed={isSelected}
-                      aria-label={`${cell.dateStr}${dayInfo ? `, ${dayInfo.totalEvents} concepts` : ''}`}
-                      onClick={() => selectDay(cell.dateStr!)}
+                      aria-label={`${fmtDayLabel.format(new Date(year, month - 1, cell.day))}${
+                        dayInfo ? `, ${dayInfo.totalEvents} ${dayInfo.totalEvents === 1 ? 'word' : 'words'}` : ''
+                      }`}
+                      onClick={() => openDay(cell.dateStr!)}
                       className={`relative min-h-[76px] sm:min-h-[104px] p-1.5 sm:p-2 border-b border-[var(--border-subtle)] flex flex-col justify-between text-left transition-colors tabular-nums ${
                         isSelected ? 'bg-[var(--bg-surface)]' : 'hover:bg-[var(--bg-surface)]/60'
                       }`}
@@ -453,7 +486,7 @@ export function CalendarPage() {
                   <button
                     key={d.date}
                     type="button"
-                    onClick={() => selectDay(d.date)}
+                    onClick={() => openDay(d.date)}
                     aria-pressed={d.date === selectedDate}
                     className={`px-2.5 py-1.5 text-xs font-mono tabular-nums border border-[var(--border-strong)] transition-colors min-h-[34px] ${
                       d.date === selectedDate ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)]' : 'hover:bg-[#F5E642] hover:text-[#101010]'

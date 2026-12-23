@@ -52,13 +52,19 @@ async function serverFetch<T>(path: string, init?: RequestInit): Promise<T> {
     headers.set('Content-Type', 'application/json');
   }
 
-  const res = await fetch(path, {
-    ...init,
-    credentials: 'include',
-    headers,
-  });
-
-  const text = await res.text();
+  let res: Response;
+  let text: string;
+  try {
+    res = await fetch(path, {
+      ...init,
+      credentials: 'include',
+      headers,
+    });
+    text = await res.text();
+  } catch {
+    // The browser's own words for this ("Failed to fetch") mean nothing to a reader.
+    throw new ApiRequestError('SpeakUI can’t be reached. Check your connection and try again.', 0, 'NETWORK');
+  }
   let json: unknown = null;
   if (text) {
     try {

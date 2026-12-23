@@ -27,6 +27,9 @@ import type {
   updateInventoryItemStatus,
 } from '../../server/services/inventoryAndStatsService';
 import { ApiRequestError, getBrowserTimezone } from './api';
+import { type Backup, mergePractice, parseBackup } from './backup';
+import { parseLog } from './practice';
+import { PRACTICE_KEY } from './storage';
 
 /**
  * Learning without an account: the visitor's progress is kept in this browser and answered here, in the server's
@@ -309,6 +312,10 @@ export function createGuest(deps: {
     );
     const repeated = Boolean(sameKey) || justNow;
     if (!repeated) {
+      // The first word saved is the moment to ask the browser not to tidy this away; a refusal changes nothing.
+      if (Object.keys(state.progress).length === 0) {
+        void globalThis.navigator?.storage?.persist?.().catch(() => false);
+      }
       record(state, concept, {
         action: input.action,
         kind: 'discovery',
@@ -607,11 +614,107 @@ export function createGuest(deps: {
         slug: e.slug,
         title: lessons.get(e.slug)?.title ?? e.slug,
         action: e.action,
+        kind: e.kind,
         occurred_at: e.at,
         timezone: e.timezone,
         content_version: e.version,
       })),
+      practice: readPractice(),
     };
+  }
+
+  function readPractice() {
+    try {
+      return parseLog(deps.storage().getItem(PRACTICE_KEY));
+    } catch {
+      return {};
+    }
+  }
+
+  /** This browser's progress with the file's added: for a word in both, the newer answer counts. Nothing is saved. */
+  function merged(file: Backup) {
+    const state = structuredClone(read());
+    // The file's name and settings are for a browser that has none of its own yet.
+    if (file.profile && Object.keys(state.progress).length === 0) {
+      const { displayName, experienceLevel, interests, preferences } = file.profile;
+      Object.assign(state, { displayName, experienceLevel, interests, preferences });
+    }
+    let added = 0;
+    let updated = 0;
+    for (const word of file.inventory) {
+      const mine = state.progress[word.slug];
+      const theirs = {
+        status: word.status,
+        first: word.first_acknowledged_at,
+        last: word.last_acknowledged_at,
+        version: word.content_version,
+      };
+      if (!mine) {
+        added += 1;
+        state.progress[word.slug] = theirs;
+        continue;
+      }
+      const newer = Date.parse(theirs.last) > Date.parse(mine.last);
+      if (newer && theirs.status !== mine.status) updated += 1;
+      state.progress[word.slug] = {
+        ...(newer ? theirs : mine),
+        first: Date.parse(theirs.first) < Date.parse(mine.first) ? theirs.first : mine.first,
+      };
+    }
+
+    const seen = new Set(state.history.map((e) => `${e.slug} ${Date.parse(e.at)}`));
+    const discovered = new Set<string>();
+    const oldestFirst = [...file.activityHistory].sort((a, b) => newestFirst(b.occurred_at, a.occurred_at));
+    oldestFirst.forEach((e, i) => {
+      const kind = e.kind ?? (discovered.has(e.slug) ? 'status_correction' : 'discovery');
+      discovered.add(e.slug);
+      const at = Date.parse(e.occurred_at);
+      if (seen.has(`${e.slug} ${at}`)) return;
+      state.history.push({
+        id: `file-${i}-${at}`,
+        slug: e.slug,
+        action: e.action,
+        kind,
+        at: e.occurred_at,
+        timezone: sanitizeTimezone(e.timezone),
+        version: e.content_version,
+      });
+    });
+    state.history.sort((a, b) => newestFirst(b.at, a.at));
+    return { state, added, updated };
+  }
+
+  /** Checks an exported file and says what restoring it would do. Throws, with a message to show, when it cannot be used. */
+  async function readBackup(text: string) {
+    const file = parseBackup(text, now());
+    const lessons = await loadCatalogue();
+    const inventory = file.inventory.filter((w) => lessons.has(w.slug));
+    if (inventory.length === 0) throw new Error('None of the words in that export are in the library.');
+    const backup: Backup = {
+      ...file,
+      inventory,
+      activityHistory: file.activityHistory.filter((e) => lessons.has(e.slug)),
+      practice: Object.fromEntries(Object.entries(file.practice).filter(([slug]) => lessons.has(slug))),
+    };
+    const { added, updated } = merged(backup);
+    return { backup, words: inventory.length, added, updated, unknown: file.inventory.length - inventory.length };
+  }
+
+  /** Adds a checked file to this browser's progress. Throws, leaving everything as it was, when it cannot be stored. */
+  function restore(backup: Backup): void {
+    const practice = JSON.stringify(mergePractice(readPractice(), backup.practice));
+    const { state } = merged(backup);
+    try {
+      deps.storage().setItem(GUEST_STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      throw new Error('This browser would not store it. Your progress is as it was.');
+    }
+    unsaved = null;
+    try {
+      deps.storage().setItem(PRACTICE_KEY, practice);
+    } catch {
+      // The words are in; practice results only decide what is asked first.
+    }
   }
 
   function updateProfile(input: Partial<Pick<GuestState, 'displayName' | 'experienceLevel' | 'interests' | 'preferences'>>) {
@@ -692,6 +795,8 @@ export function createGuest(deps: {
     }
   }
 
+  const wordCount = () => Object.keys(read().progress).length;
+
   let moving: Promise<boolean> | null = null;
 
   /**
@@ -729,7 +834,10 @@ export function createGuest(deps: {
     request,
     user,
     moveTo,
-    hasProgress: () => Object.keys(read().progress).length > 0,
+    readBackup,
+    restore,
+    hasProgress: () => wordCount() > 0,
+    wordCount,
     movingTo: () => read().movingTo,
   };
 }

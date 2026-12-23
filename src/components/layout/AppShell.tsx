@@ -18,6 +18,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { SpeakUIWordmark } from '@/components/brand/SpeakUIMark';
 import { MOTION_TOKENS, useSpeakMotionSafe } from '@/lib/motion';
+import { useScrollMemory } from '@/lib/useScrollMemory';
 import { useTitle } from '@/lib/useTitle';
 import { WorldTransition } from '@/components/layout/WorldTransition';
 
@@ -71,7 +72,7 @@ function getWorld(pathname: string): string | undefined {
   if (isAt(pathname, '/paths')) return 'paths';
   if (pathname === '/inventory') return 'inventory';
   if (pathname === '/calendar') return 'calendar';
-  if (pathname.startsWith('/concept/') || pathname.startsWith('/inventory/')) return 'lab';
+  if (/^\/(concepts?|inventory)\//.test(pathname)) return 'lab';
   return undefined;
 }
 
@@ -114,7 +115,7 @@ function MoreDestinations({ pathname }: { pathname: string }) {
         aria-expanded={open}
         aria-controls="more-destinations"
         onClick={() => setOpen((o) => !o)}
-        className={`relative flex flex-col items-center justify-center gap-1 py-2 min-h-[54px] text-[10px] sm:text-[11px] transition-colors ${
+        className={`relative flex flex-col items-center justify-center gap-1 py-2 min-h-[54px] text-[11px] sm:text-xs transition-colors ${
           active || open ? 'font-bold text-[var(--ink-primary)] bg-[#F5E642]/20' : 'font-medium text-[var(--text-secondary)]'
         }`}
       >
@@ -148,14 +149,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const routeFamily = getRouteFamily(location.pathname);
 
-  // Scroll to top only when moving between distinct top-level route families
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-  }, [routeFamily]);
+  useScrollMemory(routeFamily);
 
+  const [logoutFailed, setLogoutFailed] = useState(false);
   const handleLogout = async () => {
-    await logout();
-    navigate('/');
+    setLogoutFailed(false);
+    try {
+      await logout();
+      navigate('/');
+    } catch {
+      setLogoutFailed(true);
+    }
   };
 
   const isAuthPage = routeFamily === 'auth';
@@ -165,10 +169,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const inApp = user !== null && !(isGuest && isPublicPage);
   useTitle(titleFor(routeFamily));
 
+  // A phone's browser bar takes the colour of the section under it.
+  const shellRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const ground = getComputedStyle(shellRef.current!).getPropertyValue('--bg-canvas').trim();
+    if (ground) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ground);
+  }, [world, user]);
+
   return (
     // In-app reduced motion reaches every framer animation, not only the ones that check it themselves.
     <MotionConfig reducedMotion={reducedMotion ? 'always' : 'user'}>
     <div
+      ref={shellRef}
       data-world={world}
       className={`min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors duration-500 motion-reduce:transition-none ${
         inApp ? 'pb-16 lg:pb-0' : ''
@@ -339,6 +351,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
+      {logoutFailed && (
+        <p role="alert" className="m-0 px-4 sm:px-6 lg:px-8 py-2.5 bg-[#101010] text-[#F5E642] text-sm font-semibold">
+          You are still signed in: SpeakUI couldn’t be reached. Please try again.
+        </p>
+      )}
+
       {/* Calm, Persistent Main Stage (no unnecessary full-tree remounting on route clicks) */}
       <main id="main-content" className="flex-1 overflow-x-clip">
         {children}
@@ -358,7 +376,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <NavLink
                 key={item.to}
                 to={item.to}
-                className={`relative flex flex-col items-center justify-center gap-1 py-2 min-h-[54px] text-[10px] sm:text-[11px] transition-colors ${
+                className={`relative flex flex-col items-center justify-center gap-1 py-2 min-h-[54px] text-[11px] sm:text-xs transition-colors ${
                   active
                     ? 'font-bold text-[var(--ink-primary)] bg-[#F5E642]/20'
                     : 'font-medium text-[var(--text-secondary)]'

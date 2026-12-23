@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import type { DomainDTO, ExploreResponseDTO } from '@shared/types';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, guestStore } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { useSpeakMotionSafe } from '@/lib/motion';
 import { SpeakUISymbol, SpeakUIWordmark } from '@/components/brand/SpeakUIMark';
@@ -88,7 +88,11 @@ export function LandingPage() {
   }, []);
 
   const named = NAMED_SLUGS.map((slug) => catalog?.concepts[slug]?.title).filter((t): t is string => Boolean(t));
-  const total = catalog?.total ?? 48;
+  const total = catalog?.total; // unknown until the library answers, and then not guessed
+  // Read from the browser itself, so someone who has started is recognised before the server answers.
+  const [guestWords] = useState(() => guestStore().wordCount());
+  const words = user && !isGuest ? 0 : guestWords;
+  const begin = words > 0 || (user && !isGuest) ? 'Continue' : 'Start discovering';
   const sectionRef = (i: number) => (el: HTMLElement | null) => void (sections.current[i] = el);
   // In the immersive version each section is a stretch of scroll the scene plays over.
   const tall = (vh: number) => (immersive ? { minHeight: `${vh}vh` } : undefined);
@@ -142,14 +146,18 @@ export function LandingPage() {
                 to="/discover"
                 className="inline-flex items-center gap-2.5 px-6 py-3.5 text-base font-semibold bg-[#101010] text-[#F7F7F2] hover:bg-[#F5E642] hover:text-[#101010] border-2 border-[#101010] transition-colors min-h-[52px]"
               >
-                Start discovering
+                {begin}
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link to="/explore" className="text-base font-semibold underline underline-offset-[6px] decoration-2 hover:decoration-[#F5E642]">
                 Walk the exhibition
               </Link>
             </div>
-            <p className="mt-3 text-sm text-[var(--landing-fg2)]">No account needed to start learning.</p>
+            <p className="mt-3 text-sm text-[var(--landing-fg2)]">
+              {words > 0
+                ? `You have ${words} ${words === 1 ? 'word' : 'words'} so far, kept in this browser.`
+                : 'No account needed to start learning.'}
+            </p>
           </div>
           {/* Portrait screens (the scene's narrow layout) put the cue under the copy, above the stage. */}
           {immersive && (
@@ -195,7 +203,7 @@ export function LandingPage() {
         <div className={`${pinned} max-w-[1440px] mx-auto ${immersive ? '' : 'py-20 border-t-2 border-[#101010]'}`}>
           <div className="max-w-[26rem] lg:max-w-[29rem]">
             <h2 id="families-title" className="font-display font-bold text-3xl sm:text-[2.6rem] lg:text-[3.1rem] leading-[1.02] tracking-[-0.035em]">
-              <KineticText inView text={`${total} words in four families.`} />
+              <KineticText inView text={total ? `${total} words in four families.` : 'Every word in four families.'} />
             </h2>
             <p className="mt-4 text-base sm:text-lg leading-relaxed text-[var(--landing-fg2)]">
               Parts you click, motion that responds, effects you see, and the layout that holds it all together.
@@ -234,8 +242,8 @@ export function LandingPage() {
             </p>
           </div>
           {!immersive && (
-            <div role="img" aria-label={`A meter of all ${total} concepts with one highlighted`} className="mt-10 flex items-end gap-px h-14 max-w-[40rem]">
-              {Array.from({ length: total }, (_, i) => (
+            <div role="img" aria-label="A meter of every word with one highlighted" className="mt-10 flex items-end gap-px h-14 max-w-[40rem]">
+              {Array.from({ length: total ?? 60 }, (_, i) => (
                 <span key={i} className={i === 0 ? 'w-3 shrink-0 h-full bg-[#F7F7F2] border border-[#101010]' : 'flex-1 h-3/5 bg-[#101010]'} />
               ))}
             </div>
@@ -261,7 +269,7 @@ export function LandingPage() {
                 to="/discover"
                 className="inline-flex items-center gap-2.5 px-6 py-3.5 text-base font-semibold bg-[#F5E642] text-[#101010] hover:bg-[#F7F7F2] border-2 border-[#F5E642] transition-colors min-h-[52px]"
               >
-                Start discovering
+                {begin}
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link to="/explore" className="text-base font-semibold underline underline-offset-[6px] decoration-2 hover:decoration-[#F5E642]">

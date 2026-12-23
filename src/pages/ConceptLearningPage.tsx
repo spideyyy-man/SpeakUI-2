@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, Check, CheckCheck, Copy, History } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCheck, Copy, History, RotateCcw } from 'lucide-react';
 import type { ConceptDetailDTO, ProgressStatus } from '@shared/types';
-import { apiFetch, getBrowserTimezone } from '@/lib/api';
+import { ApiRequestError, apiFetch, getBrowserTimezone } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import {
   ConceptRenderer,
@@ -15,6 +15,8 @@ import { CodeSection } from '@/components/learn/CodeSection';
 import { LearningJourney } from '@/components/learn/LearningJourney';
 import { FocusLab } from '@/components/playground/FocusLab';
 import { ReloadNotice } from '@/components/layout/ChunkBoundary';
+import { PATHS } from '@/lib/paths';
+import { saveLessonStep } from '@/lib/lessonStep';
 import { useLesson } from '@/lib/useLesson';
 import { useTitle } from '@/lib/useTitle';
 import { MOTION_TOKENS, useSpeakMotionSafe } from '@/lib/motion';
@@ -31,7 +33,8 @@ interface InventoryMeta {
 
 export function ConceptLearningPage({ fromInventory = false }: { fromInventory?: boolean }) {
   const { slug } = useParams<{ slug: string }>();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
   const navigate = useNavigate();
   const { user, isGuest, notifyProgressUpdated } = useAuth();
   const reducedMotion = useSpeakMotionSafe(user?.preferences.reducedMotion);
@@ -43,11 +46,11 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
   const [concept, setConcept] = useState<ConceptDetailDTO | null>(null);
   const [inventoryMeta, setInventoryMeta] = useState<InventoryMeta | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ message: string; missing: boolean } | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState<ProgressStatus | null>(null);
   const [copiedCue, setCopiedCue] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [freePlay, setFreePlay] = useState(false);
   const [named, setNamed] = useState(false);
   // Asked for by address, so the lesson and its text arrive together instead of one after the other.
   const lesson = useLesson(concept && !loading ? concept.slug : slug);
@@ -62,22 +65,31 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
     setError(null);
     setStatusMessage(null);
     setNamed(false);
+    // Moving on to the next lesson leaves the answer to the last one behind.
+    let current = true;
+    const fail = (err: unknown, otherwise: string) =>
+      current &&
+      setError({
+        message: err instanceof Error ? err.message : otherwise,
+        missing: err instanceof ApiRequestError && err.statusCode === 404,
+      });
+    const settle = () => current && setLoading(false);
 
     if (fromInventory) {
       void apiFetch<{ concept: ConceptDetailDTO; inventoryMeta: InventoryMeta }>(
         `/api/inventory/${encodeURIComponent(slug)}`
       )
         .then((res) => {
+          if (!current) return;
           setConcept(res.concept);
           setInventoryMeta(res.inventoryMeta);
         })
-        .catch((err) => {
-          setError(err instanceof Error ? err.message : 'Unable to load inventory item.');
-        })
-        .finally(() => setLoading(false));
+        .catch((err: unknown) => fail(err, 'Unable to load inventory item.'))
+        .finally(settle);
     } else {
       void apiFetch<{ concept: ConceptDetailDTO }>(`/api/concepts/${encodeURIComponent(slug)}`)
         .then((res) => {
+          if (!current) return;
           setConcept(res.concept);
           if (res.concept.userProgress) {
             setInventoryMeta({
@@ -93,12 +105,13 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
             setInventoryMeta(null);
           }
         })
-        .catch((err) => {
-          setError(err instanceof Error ? err.message : 'Concept not found.');
-        })
-        .finally(() => setLoading(false));
+        .catch((err: unknown) => fail(err, 'The lesson could not be loaded.'))
+        .finally(settle);
     }
-  }, [slug, fromInventory]);
+    return () => {
+      current = false;
+    };
+  }, [slug, fromInventory, attempt]);
 
   const handleLabStateChange = useCallback((state: ConceptRendererLiveState) => {
     setLiveLabState(state);
@@ -132,6 +145,7 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
         }),
       });
       notifyProgressUpdated();
+      saveLessonStep(concept.slug, null);
 
       if (fromExplore || origin === 'path' || origin === 'practice') {
         // Someone who came from a list goes back to it when they like: show confirmed provenance in place
@@ -193,7 +207,32 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
     window.setTimeout(() => setCopiedCue(null), 1600);
   };
 
-  const backHref = fromInventory
+  // Full screen is part of the address, so a phone's Back button closes it and stays in the lesson.
+  const linkState = location.state as { back?: string; playOpened?: boolean } | null;
+  const playing = Boolean(concept && searchParams.get('play') === concept.slug);
+  const openPlay = () => {
+    if (!concept) return;
+    const next = new URLSearchParams(searchParams);
+    next.set('play', concept.slug);
+    setSearchParams(next, { state: { ...linkState, playOpened: true } });
+  };
+  const closePlay = () => {
+    if (linkState?.playOpened) {
+      navigate(-1);
+      return;
+    }
+    const next = new URLSearchParams(searchParams);
+    next.delete('play');
+    setSearchParams(next, { replace: true, state: linkState });
+  };
+
+  // The list this lesson was opened from, with its search, filters and page.
+  const list = fromInventory ? '/inventory' : fromExplore ? '/explore' : null;
+  const cameFrom = list && linkState?.back && linkState.back.split('?')[0] === list ? linkState.back : null;
+
+  const backHref = cameFrom
+    ? cameFrom
+    : fromInventory
     ? '/inventory'
     : origin === 'practice'
       ? '/practice'
@@ -222,7 +261,7 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
           : 'Back to SpeakUI';
 
   // The tab says no more than the page does: a lesson keeps its name back until the learner has earned it.
-  useTitle(loading ? undefined : !concept ? 'Not found' : lesson && !named && !inventoryMeta ? 'A lesson' : concept.title);
+  useTitle(loading ? undefined : error || !concept ? (error?.missing ? 'Not found' : 'Not loaded') : lesson && !named && !inventoryMeta ? 'A lesson' : concept.title);
 
   if (loading || (!error && lesson === undefined)) {
     return <SpeakUILoader label="Initializing design laboratory…" />;
@@ -231,17 +270,31 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
   if (error || !concept) {
     return (
       <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
-        <h1 className="font-display text-2xl font-bold uppercase">Concept unavailable</h1>
-        <p className="text-sm text-[var(--text-secondary)]">
-          {error ?? 'Concept could not be loaded.'}
+        <h1 className="font-display text-2xl font-bold uppercase">
+          {error?.missing ? 'Concept unavailable' : 'This lesson didn’t arrive'}
+        </h1>
+        <p role="alert" className="text-base text-[var(--text-secondary)]">
+          {error?.message ?? 'The lesson could not be loaded.'}
         </p>
-        <Link
-          to={backHref}
-          className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold bg-[#101010] text-[#F7F7F2]"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Go back
-        </Link>
+        <div className="flex flex-wrap justify-center gap-3">
+          {!error?.missing && (
+            <button
+              type="button"
+              onClick={() => setAttempt((n) => n + 1)}
+              className="inline-flex items-center gap-2 px-5 min-h-[44px] text-sm font-semibold bg-[#F5E642] text-[#101010] border-2 border-[#101010]"
+            >
+              <RotateCcw className="w-4 h-4" />
+              Try again
+            </button>
+          )}
+          <Link
+            to={backHref}
+            className="inline-flex items-center gap-2 px-5 min-h-[44px] text-sm font-semibold bg-[#101010] text-[#F7F7F2] border-2 border-[#101010]"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Go back
+          </Link>
+        </div>
       </div>
     );
   }
@@ -256,14 +309,52 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
     ['Revision', `v${concept.contentVersion}`],
   ];
 
+  // Going back in history also returns to the place in the list; a new tab gets the address.
+  const goBack = (e: MouseEvent) => {
+    if (!cameFrom || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    navigate(-1);
+  };
+  const backState = origin === 'path' ? { fromLesson: concept.slug } : undefined;
+
   const backLink = (
     <Link
       to={backHref}
-      className="inline-flex items-center gap-2 text-sm text-[var(--text-secondary)] hover:text-[var(--ink-primary)] min-h-[36px]"
+      state={backState}
+      onClick={goBack}
+      className="inline-flex items-center gap-2 text-sm text-[var(--text-secondary)] hover:text-[var(--ink-primary)] min-h-[44px]"
     >
       <ArrowLeft className="w-4 h-4" />
       <span>{backLabel}</span>
     </Link>
+  );
+
+  // The next stop is not named: its lesson tells the name when the learner has seen the idea.
+  const path = origin === 'path' ? PATHS.find((p) => p.id === searchParams.get('path')) : undefined;
+  const stop = path ? path.stops.findIndex((s) => s.slug === concept.slug) : -1;
+  const nextStop = stop >= 0 ? path?.stops[stop + 1] : undefined;
+  const onward = (
+    <div data-testid="lesson-onward" className="flex flex-wrap items-center gap-x-6 gap-y-2">
+      {path && nextStop && (
+        <Link
+          to={`/concept/${nextStop.slug}?from=path&path=${encodeURIComponent(path.id)}`}
+          data-testid="lesson-next-stop"
+          className="group inline-flex items-center justify-center gap-2 px-6 min-h-[52px] bg-[#101010] text-[#F7F7F2] border-2 border-[#101010] text-base font-semibold transition-colors hover:bg-[#F5E642] hover:text-[#101010]"
+        >
+          Next stop on this path, {stop + 2} of {path.stops.length}
+          <ArrowRight className="w-5 h-5 text-[#F5E642] group-hover:text-[#101010]" />
+        </Link>
+      )}
+      {path && stop >= 0 && !nextStop && <p className="m-0 text-base font-semibold">That was the last stop on this path.</p>}
+      <Link
+        to={backHref}
+        state={backState}
+        onClick={goBack}
+        className="inline-flex items-center gap-2 min-h-[44px] text-base font-semibold underline underline-offset-4 decoration-2"
+      >
+        {backLabel.replace('Back', 'Return')}
+      </Link>
+    </div>
   );
 
   const provenanceBanner = inventoryMeta && (
@@ -286,7 +377,6 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
         {inventoryMeta.contentUpdatedSinceAck && (
           <p className="m-0 text-[var(--ink-primary)]">Revised to v{inventoryMeta.latestContentVersion} since you filed it.</p>
         )}
-        {statusMessage && <p className="m-0 font-semibold">{statusMessage}</p>}
       </div>
       <div role="group" aria-label="Correct the recorded status" className="inline-flex border border-[var(--border-strong)] shrink-0 self-start md:self-auto">
         <button
@@ -317,6 +407,13 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
     </div>
   );
 
+  // Always in the page, so a screen reader hears the message when it is filled in.
+  const savedNote = (
+    <div role="status" className="!mt-0 text-sm font-semibold">
+      {inventoryMeta && statusMessage && <p className="m-0 pt-3">{statusMessage}</p>}
+    </div>
+  );
+
   // Concepts with a hand-built lesson are taught by it; the rest keep the bench below.
   if (lesson) {
     return (
@@ -324,20 +421,25 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-5 pb-4 space-y-4">
           {backLink}
           {provenanceBanner}
+          {savedNote}
+          {/* Answered before the end: the way on must not wait on a step they may never open. */}
+          {inventoryMeta && statusMessage && !named && onward}
         </div>
         <LearningJourney
+          key={concept.slug}
           concept={concept}
           lesson={lesson}
           reducedMotion={reducedMotion}
           onAnswer={!fromInventory && !inventoryMeta ? (action) => void handleAcknowledge(action) : undefined}
           submitting={saving}
           error={inventoryMeta ? null : statusMessage}
-          onFreePlay={() => setFreePlay(true)}
+          onFreePlay={openPlay}
           onNamed={() => setNamed(true)}
+          onward={onward}
         />
         <CodeSection key={concept.slug} slug={concept.slug} title={concept.title} named={named || Boolean(inventoryMeta)} />
         <AnimatePresence>
-          {freePlay && <FocusLab concept={concept} reducedMotion={reducedMotion} onClose={() => setFreePlay(false)} />}
+          {playing && <FocusLab concept={concept} reducedMotion={reducedMotion} onClose={closePlay} />}
         </AnimatePresence>
       </div>
     );
@@ -386,6 +488,7 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
         </motion.header>
 
         {provenanceBanner}
+        {savedNote}
 
         {concept.relatedAcknowledged && (
           <p className="m-0 text-sm">

@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, RotateCcw } from 'lucide-react';
 import type { DomainSlug, ProgressStatus } from '@shared/types';
 import { apiFetch, getBrowserTimezone } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
@@ -37,21 +37,41 @@ interface StatsResponse {
   }>;
 }
 
+const fmtDay = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const fmtMonth = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' });
+
 export function StatisticsPage() {
   const { user, lastProgressTick } = useAuth();
   const [stats, setStats] = useState<StatsResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const reducedMotion = useSpeakMotionSafe(user?.preferences.reducedMotion);
 
-  useEffect(() => {
-    setLoading(true);
+  const load = useCallback(() => {
+    setError(null);
     const tz = encodeURIComponent(user?.preferences.timezone || getBrowserTimezone());
-    void apiFetch<StatsResponse>(`/api/statistics?timezone=${tz}`)
-      .then(setStats)
-      .finally(() => setLoading(false));
-  }, [lastProgressTick, user?.preferences.timezone]);
+    apiFetch<StatsResponse>(`/api/statistics?timezone=${tz}`).then(setStats, (err: unknown) =>
+      setError(err instanceof Error ? err.message : 'Please try again.')
+    );
+  }, [user?.preferences.timezone]);
+  useEffect(load, [load, lastProgressTick]);
 
-  if (loading || !stats) {
+  if (error && !stats) {
+    return (
+      <div role="alert" className="max-w-3xl mx-auto px-4 sm:px-8 py-20 space-y-6">
+        <h1 className="font-display font-bold text-4xl sm:text-5xl leading-[0.95]">Your insights didn’t arrive.</h1>
+        <p className="text-lg max-w-[52ch]">{error} What you have learned is safe.</p>
+        <button
+          type="button"
+          onClick={load}
+          className="inline-flex items-center gap-2 px-6 min-h-[52px] bg-[var(--ink-primary)] text-[var(--bg-canvas)] font-semibold"
+        >
+          <RotateCcw className="w-4 h-4" />
+          Try again
+        </button>
+      </div>
+    );
+  }
+  if (!stats) {
     return <SpeakUILoader label="Compiling editorial insights…" />;
   }
 
@@ -92,7 +112,7 @@ export function StatisticsPage() {
         </h1>
         <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-2xl">
           <TypewriterText
-            text="Derived directly from your actual discoveries—never treating already-known concepts as newly learned and never manufacturing synthetic mastery scores."
+            text="Counted from your own answers. A word you already knew is never counted as one you learned here."
             reducedMotion={reducedMotion}
           />
         </p>
@@ -101,7 +121,7 @@ export function StatisticsPage() {
       {/* The numbers, set like a printed report: big figures on hairlines, no boxes */}
       <section className="grid grid-cols-2 lg:grid-cols-4 border-y-2 border-[var(--ink-primary)] tabular-nums">
         <div className="py-7 pr-4 lg:pr-6 space-y-3 border-b lg:border-b-0 border-[var(--border-subtle)]">
-          <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">01 / Total acknowledged</div>
+          <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">01 / Words you know</div>
           <div style={bigNumber} className="font-display font-bold leading-[0.85] tracking-[-0.05em]">
             <AnimatedNumber value={stats.totalAcknowledged} reducedMotion={reducedMotion} />
             <span className="text-lg sm:text-xl font-medium tracking-normal text-[var(--text-secondary)]">
@@ -140,7 +160,7 @@ export function StatisticsPage() {
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-x-12 gap-y-10 items-start">
         <div className="lg:col-span-7 border-t-2 border-[var(--ink-primary)] pt-6 space-y-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em]">Domain distribution</h2>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em]">Your words by field</h2>
             <div className="flex items-center gap-4 font-mono text-[11px] text-[var(--text-secondary)]">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-3 h-3 bg-[#F5E642] border border-[#101010]" />
@@ -229,8 +249,8 @@ export function StatisticsPage() {
                         </>
                       )}
                     </motion.div>
-                    <span className="font-mono text-[10px] text-[var(--text-secondary)] tabular-nums">
-                      {day.date.slice(8)}
+                    <span className="text-[11px] whitespace-nowrap text-[var(--text-secondary)] tabular-nums">
+                      {fmtDay.format(new Date(day.date))}
                     </span>
                   </div>
                 );
@@ -239,7 +259,7 @@ export function StatisticsPage() {
           </div>
 
           <div className="border-t-2 border-[var(--ink-primary)] pt-6 space-y-4">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em]">6-month cadence</h2>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em]">Past 6 months</h2>
             <div className="grid grid-cols-6 gap-3 items-end h-32 pt-3">
               {stats.monthlyActivity.map((m) => {
                 const total = m.learnedCount + m.alreadyKnownCount;
@@ -273,8 +293,8 @@ export function StatisticsPage() {
                         </>
                       )}
                     </motion.div>
-                    <span className="font-mono text-[10px] text-[var(--text-secondary)] tabular-nums">
-                      {m.month.slice(5)}
+                    <span className="text-[11px] whitespace-nowrap text-[var(--text-secondary)] tabular-nums">
+                      {fmtMonth.format(new Date(`${m.month}-01`))}
                     </span>
                   </div>
                 );
@@ -288,9 +308,16 @@ export function StatisticsPage() {
       <section className="border-t-2 border-[var(--ink-primary)] pt-6 space-y-4">
         <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em]">Recent discoveries</h2>
         {stats.recentActivity.length === 0 ? (
-          <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-            No discoveries recorded yet. Open Discover to start your personal archive.
-          </p>
+          <div className="space-y-4">
+            <p className="m-0 text-base text-[var(--text-secondary)]">Nothing here yet. Your first word fills this page.</p>
+            <Link
+              to="/discover"
+              className="inline-flex items-center gap-2 px-6 min-h-[52px] bg-[var(--ink-primary)] text-[var(--bg-canvas)] font-semibold"
+            >
+              Open today’s word
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
         ) : (
           <div className="divide-y divide-[var(--border-subtle)]">
             {stats.recentActivity.map((act) => (

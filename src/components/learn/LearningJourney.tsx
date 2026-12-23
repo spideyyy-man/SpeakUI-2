@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { ArrowRight, Check, CheckCheck, Copy, Eye, Maximize2, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCheck, Copy, Eye, Maximize2, RotateCcw } from 'lucide-react';
 import type { ConceptDetailDTO, ProgressStatus } from '@shared/types';
 import type { Beat, Lesson } from '@/lessons/types';
+import { readLessonStep, saveLessonStep } from '@/lib/lessonStep';
 import { MOTION_TOKENS } from '@/lib/motion';
 import { KineticText } from '@/components/motion/KineticText';
 import { StageFrame } from '@/components/learn/StageFrame';
@@ -18,6 +19,8 @@ interface LearningJourneyProps {
   onFreePlay?: () => void;
   /** The learner has reached the step that names the idea, so its name and code may be shown. */
   onNamed?: () => void;
+  /** Where to go once the concept is filed, shown on the last step. */
+  onward?: ReactNode;
 }
 
 const nextBtn =
@@ -38,11 +41,13 @@ export function LearningJourney({
   error = null,
   onFreePlay,
   onNamed,
+  onward,
 }: LearningJourneyProps) {
   const { beats, Stage } = lesson;
-  const [idx, setIdx] = useState(0);
-  const [furthest, setFurthest] = useState(0);
-  const [outcomes, setOutcomes] = useState<Record<string, { key: string; note?: string }>>({});
+  const [left] = useState(() => readLessonStep(concept.slug, beats));
+  const [idx, setIdx] = useState(left?.idx ?? 0);
+  const [furthest, setFurthest] = useState(left?.furthest ?? 0);
+  const [outcomes, setOutcomes] = useState<Record<string, { key: string; note?: string }>>(left?.outcomes ?? {});
   const [showMe, setShowMe] = useState<Record<string, number>>({});
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'blocked'>('idle');
   const rootRef = useRef<HTMLElement>(null);
@@ -67,6 +72,27 @@ export function LearningJourney({
     setCopyState('idle');
     if (beats.slice(0, i + 1).some((b) => b.kind === 'name')) onNamed?.();
   };
+
+  // A lesson picked up past its Name step has already told its name.
+  useEffect(() => {
+    if (left && beats.slice(0, left.idx + 1).some((b) => b.kind === 'name')) onNamed?.();
+    // Only the place it was opened at counts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const filed = !onAnswer;
+  useEffect(() => {
+    const over = filed && beats[idx]!.kind === 'save';
+    const started = furthest > 0 || Object.keys(outcomes).length > 0;
+    saveLessonStep(concept.slug, started && !over ? { idx, furthest, outcomes } : null);
+  }, [concept.slug, beats, idx, furthest, outcomes, filed]);
+
+  // The answer buttons leave once the answer is saved, so the focus goes to what replaced them.
+  const wasFiled = useRef(filed);
+  useEffect(() => {
+    if (filed && !wasFiled.current) headingRef.current?.focus({ preventScroll: true });
+    wasFiled.current = filed;
+  }, [filed]);
 
   // After moving, put focus on the new question so keyboard and screen-reader users start there.
   useEffect(() => {
@@ -221,6 +247,12 @@ export function LearningJourney({
       );
       foot = (
         <>
+          {error && (
+            <p role="alert" className="m-0 px-3 py-2 bg-[#101010] text-[#F5E642] text-base font-semibold max-w-[34rem]">
+              {error}
+            </p>
+          )}
+          {filed && onward}
           {onAnswer && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-[34rem]">
               <button
@@ -330,6 +362,17 @@ export function LearningJourney({
             })}
           </ol>
 
+          {idx > 0 && (
+            <button
+              type="button"
+              data-testid="lesson-back"
+              aria-label="Go back one step"
+              onClick={() => goTo(idx - 1)}
+              className="lg:hidden shrink-0 inline-flex items-center justify-center w-11 h-11 border-2 border-[#101010] hover:bg-[#E8E8E2]"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+          )}
           <div className="lg:hidden flex-1 min-w-0">
             <p className="m-0 text-sm">
               <span className="font-semibold">{beat.step}</span>
@@ -363,7 +406,7 @@ export function LearningJourney({
           )}
         </nav>
 
-        {error && (
+        {error && beat.kind !== 'save' && (
           <p role="alert" className={`w-full ${pad} pt-3 m-0 text-sm font-semibold`}>
             {error}
           </p>

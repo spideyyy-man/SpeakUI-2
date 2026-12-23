@@ -10,9 +10,13 @@ import {
   Copy,
   Maximize2,
   RotateCcw,
+  X,
 } from 'lucide-react';
 import type { DiscoveryPayloadDTO, ProgressStatus } from '@shared/types';
 import { apiFetch, getBrowserTimezone } from '@/lib/api';
+import { fetchCatalogue } from '@/lib/catalogue';
+import { dueCount, parseLog } from '@/lib/practice';
+import { PRACTICE_KEY, readStored } from '@/lib/storage';
 import { useAuth } from '@/context/AuthContext';
 import { ConceptRenderer } from '@/components/playground/ConceptRenderer';
 import { FocusLab } from '@/components/playground/FocusLab';
@@ -21,6 +25,7 @@ import { LearningJourney } from '@/components/learn/LearningJourney';
 import { StageFrame } from '@/components/learn/StageFrame';
 import { loadLesson } from '@/lessons';
 import { ReloadNotice } from '@/components/layout/ChunkBoundary';
+import { saveLessonStep } from '@/lib/lessonStep';
 import { useLesson } from '@/lib/useLesson';
 import { MOTION_EASE, MOTION_TOKENS, useSpeakMotionSafe } from '@/lib/motion';
 
@@ -87,13 +92,15 @@ export function DiscoveryHomePage() {
   const [loading, setLoading] = useState(true);
   const [submittingAction, setSubmittingAction] = useState<ProgressStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [feedbackNote, setFeedbackNote] = useState<string | null>(null);
+  const [feedbackNote, setFeedbackNote] = useState<{ slug: string; text: string } | null>(null);
+  const noteRef = useRef<HTMLDivElement>(null);
   const [copiedTerm, setCopiedTerm] = useState<string | null>(null);
   const idemKeyRef = useRef<string>('');
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
   const [playVariation, setPlayVariation] = useState('');
+  const [due, setDue] = useState(0);
   const [namedSlug, setNamedSlug] = useState<string | null>(null);
 
   const loadDiscovery = useCallback(async () => {
@@ -115,6 +122,20 @@ export function DiscoveryHomePage() {
   useEffect(() => {
     void loadDiscovery();
   }, [loadDiscovery, lastProgressTick]);
+
+  // How many words are ready to say back. It is a small extra, so it waits for the page and stays away if it fails.
+  const known = data?.progressSummary.totalAcknowledged ?? 0;
+  useEffect(() => {
+    if (known === 0) return;
+    let alive = true;
+    fetchCatalogue().then(
+      (items) => alive && setDue(dueCount(items, parseLog(readStored(PRACTICE_KEY)), Date.now())),
+      () => undefined
+    );
+    return () => {
+      alive = false;
+    };
+  }, [known]);
 
   /** Resolves true only once the server has saved the answer. */
   const handleAcknowledge = async (action: ProgressStatus): Promise<boolean> => {
@@ -141,11 +162,14 @@ export function DiscoveryHomePage() {
       await withLesson(res.nextDiscovery);
 
       // Only confirm and move on AFTER the server has persisted the acknowledgement
-      setFeedbackNote(
-        action === 'learned'
-          ? `“${activeConcept.title}” is now in your vocabulary, learned here.`
-          : `“${activeConcept.title}” is now in your vocabulary, as a word you already knew.`
-      );
+      saveLessonStep(activeConcept.slug, null);
+      setFeedbackNote({
+        slug: activeConcept.slug,
+        text:
+          action === 'learned'
+            ? `“${activeConcept.title}” is now in your vocabulary, learned here.`
+            : `“${activeConcept.title}” is now in your vocabulary, as a word you already knew.`,
+      });
       setData(res.nextDiscovery);
       if (res.nextDiscovery.concept) {
         idemKeyRef.current = makeIdempotencyKey(res.nextDiscovery.concept.id);
@@ -164,6 +188,13 @@ export function DiscoveryHomePage() {
       setSubmittingAction(null);
     }
   };
+
+  // The answer is given at the end of a long page: go up to the confirmation and the next word's beginning.
+  useEffect(() => {
+    if (!feedbackNote) return;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    noteRef.current?.focus({ preventScroll: true });
+  }, [feedbackNote]);
 
   // Full screen lives in the URL (?play=<slug>) so a phone's Back button closes it and a refresh keeps it.
   const openPlay = (variationSlug: string) => {
@@ -233,7 +264,16 @@ export function DiscoveryHomePage() {
               'Discover'
             )}
           </span>
-          <span className="truncate">{today}</span>
+          {due > 0 && (
+            <Link
+              to="/practice"
+              data-testid="practice-due"
+              className="-my-3 py-3 text-right font-semibold underline underline-offset-4 decoration-2 decoration-[#F5E642]"
+            >
+              {due === 1 ? '1 word is' : `${due} words are`} ready to say back
+            </Link>
+          )}
+          <span className={`truncate ${due > 0 ? 'hidden sm:inline' : ''}`}>{today}</span>
         </div>
       </div>
 
@@ -241,23 +281,47 @@ export function DiscoveryHomePage() {
       <AnimatePresence>
         {feedbackNote && (
           <motion.div
-            key={feedbackNote}
+            key={feedbackNote.slug}
+            ref={noteRef}
+            tabIndex={-1}
+            data-testid="discovery-saved"
             role="status"
             aria-live="polite"
             initial={reducedMotion ? { opacity: 1 } : { opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={reducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
             transition={MOTION_TOKENS.settle}
-            className="bg-[#101010] text-[#F7F7F2] overflow-hidden"
+            className="bg-[#101010] text-[#F7F7F2] overflow-hidden focus:outline-none"
           >
-            <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-2.5 flex items-center justify-between gap-4 text-sm">
-              <span className="flex items-center gap-2.5 min-w-0">
-                <Check className="w-4 h-4 text-[#F5E642] shrink-0" />
-                <span className="truncate">{feedbackNote}</span>
+            <div className="max-w-[1440px] mx-auto pl-4 sm:pl-8 lg:pl-12 pr-2 sm:pr-6 lg:pr-10 py-1 flex items-center gap-x-2 sm:gap-x-4 text-sm">
+              <div className="flex-1 min-w-0 flex flex-wrap items-center justify-between gap-x-6">
+              <span className="flex items-start gap-2.5 min-w-0 pt-2 sm:pb-2">
+                <Check className="w-4 h-4 mt-0.5 text-[#F5E642] shrink-0" />
+                <span className="min-w-0 break-words">{feedbackNote.text}</span>
               </span>
-              <Link to="/inventory" className="shrink-0 font-semibold underline underline-offset-4 decoration-[#F5E642]">
-                Open your lexicon
-              </Link>
+              <span className="flex flex-wrap items-center gap-x-5">
+                <Link
+                  to={`/inventory/${feedbackNote.slug}`}
+                  className="inline-flex items-center min-h-[44px] font-semibold underline underline-offset-4 decoration-[#F5E642]"
+                >
+                  Change this answer
+                </Link>
+                <Link
+                  to="/inventory"
+                  className="inline-flex items-center min-h-[44px] font-semibold underline underline-offset-4 decoration-[#F5E642]"
+                >
+                  Open your lexicon
+                </Link>
+              </span>
+              </div>
+              <button
+                type="button"
+                aria-label="Close this message"
+                onClick={() => setFeedbackNote(null)}
+                className="shrink-0 inline-flex items-center justify-center w-11 h-11 hover:text-[#F5E642]"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
           </motion.div>
         )}
@@ -360,6 +424,7 @@ export function DiscoveryHomePage() {
                 key={concept.id}
                 concept={concept}
                 reducedMotion={reducedMotion}
+                heading="Today’s word · free play"
                 initialVariationSlug={playVariation}
                 onClose={closePlay}
                 onAnswer={(action) => void answerFromPlay(action)}

@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { DomainSlug, ExperienceLevel, UserDTO, UserPreferences } from '@shared/types';
 import { apiFetch, guestStore, setGuestMode } from '@/lib/api';
+import { writeStored } from '@/lib/storage';
 
 type SyncMessage =
   | { type: 'AUTH_CHANGED' }
@@ -39,15 +40,19 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 const CHANNEL_NAME = 'speak-ui-tab-sync';
 
+/** Shows a theme without saving it. AppShell then gives the browser's bar the colour of sections with their own. */
+export function showTheme(theme: 'light' | 'dark') {
+  document.documentElement.setAttribute('data-theme', theme);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#101010' : '#F7F7F2');
+}
+
 function applyDocumentPreferences(prefs?: UserPreferences | null) {
   const theme = prefs?.theme === 'dark' ? 'dark' : 'light';
   const reduced = Boolean(prefs?.reducedMotion);
-  document.documentElement.setAttribute('data-theme', theme);
+  showTheme(theme);
   document.documentElement.setAttribute('data-reduced-motion', reduced ? 'true' : 'false');
-  const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) {
-    metaTheme.setAttribute('content', theme === 'dark' ? '#101010' : '#F7F7F2');
-  }
+  // Read by the script in index.html, so the next visit starts in this theme. Light needs no note.
+  writeStored('speakui_theme', theme === 'dark' ? theme : null);
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
