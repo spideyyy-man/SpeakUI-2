@@ -5,6 +5,7 @@ import { PATHS } from '../src/lib/paths';
 import { PREVIEW_SANDBOX, previewDocument } from '../src/lib/recipePreview';
 
 const PHONE = { width: 390, height: 844 };
+/** On a wide screen: the numbered steps are not shown on a phone. */
 const toSave = (page: Page) =>
   page.getByRole('navigation', { name: 'Lesson steps' }).getByRole('button', { name: /Save$/ }).click();
 
@@ -244,9 +245,9 @@ test.describe('Keeping your place', () => {
   });
 
   test('The phone’s Back closes full screen and stays in the lesson', async ({ page }) => {
-    await page.setViewportSize(PHONE);
     await page.goto('/concept/accordion-disclosure?from=explore');
     await toSave(page);
+    await page.setViewportSize(PHONE);
     await page.getByTestId('lesson-free-play').click();
     await expect(page.getByTestId('focus-lab')).toBeVisible();
     await page.goBack();
@@ -258,11 +259,11 @@ test.describe('Keeping your place', () => {
   });
 
   test('A saved word is confirmed where a phone can see it, and the day it opens too', async ({ page }) => {
-    await page.setViewportSize(PHONE);
     await page.goto('/discover');
     const lesson = page.getByTestId('learning-journey');
     await expect(page.getByTestId('discovery-concept-title').or(lesson)).toBeVisible();
     if (await lesson.count()) await toSave(page);
+    await page.setViewportSize(PHONE);
     await page.getByTestId('btn-learned-it').click();
     const note = page.getByTestId('discovery-saved');
     await expect(note).toBeInViewport();

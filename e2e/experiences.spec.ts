@@ -2079,7 +2079,7 @@ test.describe('Redesigned page experiences', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     await expect(page.getByText(/of 11 named/)).toHaveCount(0);
-    const meter = page.getByRole('img', { name: /A meter of all \d+ concepts/ });
+    const meter = page.getByRole('img', { name: /A meter of every word/ });
     await expect(meter).toBeVisible();
     await page.setViewportSize({ width: 390, height: 844 });
     expect(await meter.evaluate((el) => el.scrollWidth - el.clientWidth), 'the meter fits a phone').toBeLessThanOrEqual(0);
