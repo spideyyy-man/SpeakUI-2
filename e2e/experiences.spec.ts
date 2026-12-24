@@ -85,7 +85,7 @@ test.describe('Redesigned page experiences', () => {
     await expect(page).toHaveURL(/\/concept\/[a-z0-9-]+\?from=explore/);
     // A concept with a lesson opens it; the rest open the bench
     await expect(page.getByTestId('concept-playground').or(page.getByTestId('learning-journey'))).toBeVisible();
-    await expect(page.getByRole('link', { name: /Back to Exhibition/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Back to Explore/i })).toBeVisible();
 
     const after = await currentDiscovery(page);
     expect(after.concept.id).toBe(before.concept.id);

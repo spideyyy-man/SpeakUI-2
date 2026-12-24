@@ -116,7 +116,8 @@ function createRateLimiter(maxRequests: number, windowMs: number) {
         if (oldestKey) hits.delete(oldestKey);
       }
     }
-    const key = `${req.ip ?? 'local'}:${req.path}`;
+    // One spelling per address: the router also answers "/LOGIN" and "/login/".
+    const key = `${req.ip ?? 'local'}:${req.path.toLowerCase().replace(/\/+$/, '')}`;
     const record = hits.get(key);
     if (!record || record.resetAt <= now) {
       hits.set(key, { count: 1, resetAt: now + windowMs });
@@ -139,6 +140,7 @@ function createRateLimiter(maxRequests: number, windowMs: number) {
 
 /** Centralized safe error handler */
 export function handleError(err: unknown, _req: Request, res: Response, _next: NextFunction): void {
+  res.setHeader('Cache-Control', 'no-store'); // the route may already have called its answer shareable
   if (err instanceof ZodError) {
     res.status(400).json({
       error: {
@@ -201,6 +203,9 @@ export function createBaseApp() {
   return app;
 }
 
+/** Matching looks at every word of a search, so a pasted page of text would tie the server up. */
+const searchOf = (req: Request) => (typeof req.query.search === 'string' ? req.query.search.slice(0, 100) : undefined);
+
 /** For an answer that is the same for everyone: the CDN keeps it 5 minutes, then refreshes it in the background. */
 const sharedFor = (seconds: number) => `public, max-age=${seconds}, s-maxage=300, stale-while-revalidate=3600`;
 
@@ -233,7 +238,7 @@ export function addCatalogueRoutes(app: Express, source: CatalogueSource, { acco
       const domainSlug = domainParam ? DomainSlugSchema.parse(domainParam) : undefined;
       const limit =
         req.query.limit !== undefined
-          ? z.coerce.number().int().min(1).max(100).parse(req.query.limit)
+          ? z.coerce.number().int().min(1).max(500).parse(req.query.limit)
           : 60;
       const offset =
         req.query.offset !== undefined
@@ -251,7 +256,7 @@ export function addCatalogueRoutes(app: Express, source: CatalogueSource, { acco
     try {
       setPersonalCaching(req, res);
 
-      const search = typeof req.query.search === 'string' ? req.query.search : undefined;
+      const search = searchOf(req);
       const rawDomain = typeof req.query.domain === 'string' ? req.query.domain : 'all';
       const domain = rawDomain === 'all' ? 'all' : DomainSlugSchema.parse(rawDomain);
       const rawDifficulty =
@@ -268,7 +273,7 @@ export function addCatalogueRoutes(app: Express, source: CatalogueSource, { acco
           : 1;
       const pageSize =
         req.query.pageSize !== undefined
-          ? z.coerce.number().int().min(1).max(60).parse(req.query.pageSize)
+          ? z.coerce.number().int().min(1).max(500).parse(req.query.pageSize)
           : 18;
 
       const payload = await source.explorePublishedConcepts({
@@ -296,6 +301,7 @@ export function addCatalogueRoutes(app: Express, source: CatalogueSource, { acco
         allowUnpublished: req.user?.role === 'admin',
       });
       if (!concept) {
+        res.setHeader('Cache-Control', 'no-store'); // it may be published a minute from now
         res.status(404).json({
           error: { code: 'NOT_FOUND', message: 'Concept not found or unpublished.' },
         });
@@ -556,7 +562,7 @@ export function createApp(db: DatabaseAdapter) {
   // ================= INVENTORY =================
   app.get('/api/inventory', requireAuth, async (req, res, next) => {
     try {
-      const search = typeof req.query.search === 'string' ? req.query.search : undefined;
+      const search = searchOf(req);
       const rawStatus = typeof req.query.status === 'string' ? req.query.status : 'all';
       const status =
         rawStatus === 'all' ? 'all' : ProgressStatusSchema.parse(rawStatus);
@@ -790,9 +796,12 @@ export function createApp(db: DatabaseAdapter) {
   // Serve built SPA in production / E2E mode
   const distPath = path.resolve(__dirname, '../dist');
   if (fs.existsSync(distPath)) {
-    app.use(express.static(distPath));
-    app.get(/^\/(?!api|assets\/).*/, (_req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+    app.use(express.static(distPath, { redirect: false }));
+    app.get(/^\/(?!api|assets\/).*/, (req, res) => {
+      // A lesson or path has a file of its own (scripts/prerender.ts); every other address gets the app's.
+      res.sendFile(path.posix.join(req.path, 'index.html'), { root: distPath }, (err) => {
+        if (err && !res.headersSent) res.sendFile(path.join(distPath, 'index.html'));
+      });
     });
   }
 

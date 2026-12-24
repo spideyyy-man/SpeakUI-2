@@ -112,12 +112,35 @@ function parseState(raw: string | null, now: () => Date): GuestState {
   };
 }
 
+const dayFormats = new Map<string, Intl.DateTimeFormat>();
 /** The calendar day (YYYY-MM-DD) a moment falls on in a time zone. */
 function localDay(at: string | Date, timeZone: string): string {
-  // Swedish writes dates as YYYY-MM-DD.
-  return new Intl.DateTimeFormat('sv-SE', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(
-    new Date(at)
-  );
+  let format = dayFormats.get(timeZone);
+  if (!format) {
+    // Swedish writes dates as YYYY-MM-DD. Kept, because making one costs far more than using it.
+    format = new Intl.DateTimeFormat('sv-SE', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
+    dayFormats.set(timeZone, format);
+  }
+  return format.format(new Date(at));
+}
+
+/** Two copies of one person's progress as one: for a word in both the newer answer counts, and no event is lost. */
+function combine(mine: GuestState, theirs: GuestState): GuestState {
+  const progress = { ...theirs.progress };
+  for (const [slug, p] of Object.entries(mine.progress)) {
+    const other = progress[slug];
+    if (!other) {
+      progress[slug] = p;
+      continue;
+    }
+    progress[slug] = {
+      ...(Date.parse(other.last) > Date.parse(p.last) ? other : p),
+      first: Date.parse(other.first) < Date.parse(p.first) ? other.first : p.first,
+    };
+  }
+  const seen = new Set(theirs.history.map((e) => `${e.slug} ${Date.parse(e.at)}`));
+  const history = [...theirs.history, ...mine.history.filter((e) => !seen.has(`${e.slug} ${Date.parse(e.at)}`))];
+  return { ...mine, progress, history: history.sort((a, b) => newestFirst(b.at, a.at)) };
 }
 
 const newestFirst = (a: string, b: string) => Date.parse(b) - Date.parse(a);
@@ -132,19 +155,27 @@ export function createGuest(deps: {
   rng?: () => number;
 }) {
   const now = deps.now ?? (() => new Date());
-  // Holds the progress when the browser refuses to store it, until the tab closes.
-  let unsaved: GuestState | null = null;
+  // Holds the progress when the browser refuses to store it, until the tab closes, and what was stored at that moment.
+  let unsaved: { state: GuestState; stored: string | null } | null = null;
+  // The last library that arrived, for when a refresh fails: learning goes on without a connection.
+  let lastLibrary: Map<string, ConceptDetailDTO> | null = null;
   let catalogue: { at: number; load: Promise<Map<string, ConceptDetailDTO>> } | null = null;
 
-  function read(): GuestState {
-    if (unsaved) return unsaved;
-    let raw: string | null = null;
+  function stored(): string | null {
     try {
-      raw = deps.storage().getItem(GUEST_STORAGE_KEY);
+      return deps.storage().getItem(GUEST_STORAGE_KEY);
     } catch {
-      // Storage is blocked: a new guest each visit.
+      return null; // Storage is blocked: a new guest each visit.
     }
-    return parseState(raw, now);
+  }
+
+  function read(): GuestState {
+    const raw = stored();
+    if (unsaved && raw !== unsaved.stored) {
+      // Another tab has saved since: keep both tabs' words. Nothing there now means they were deleted on purpose.
+      unsaved = raw === null ? null : { state: combine(unsaved.state, parseState(raw, now)), stored: raw };
+    }
+    return unsaved ? unsaved.state : parseState(raw, now);
   }
 
   function write(state: GuestState): void {
@@ -152,7 +183,7 @@ export function createGuest(deps: {
       deps.storage().setItem(GUEST_STORAGE_KEY, JSON.stringify(state));
       unsaved = null;
     } catch {
-      unsaved = state;
+      unsaved = { state, stored: stored() };
     }
   }
 
@@ -169,17 +200,22 @@ export function createGuest(deps: {
   function loadCatalogue(): Promise<Map<string, ConceptDetailDTO>> {
     if (catalogue && now().getTime() - catalogue.at < CATALOGUE_TTL_MS) return catalogue.load;
     type Page = { items: ConceptDetailDTO[]; total: number };
-    const page = (offset: number) => deps.fetchJson<Page>(`/api/concepts?limit=100&offset=${offset}`);
-    const load = (async () => {
+    const page = (offset: number) => deps.fetchJson<Page>(`/api/concepts?limit=500&offset=${offset}`);
+    const fresh = (async () => {
       const first = await page(0);
-      const offsets = Array.from({ length: Math.ceil(first.total / 100) - 1 }, (_, i) => (i + 1) * 100);
+      const offsets = Array.from({ length: Math.ceil(first.total / 500) - 1 }, (_, i) => (i + 1) * 500);
       const rest = await Promise.all(offsets.map(page));
       return new Map([first, ...rest].flatMap((p) => p.items).map((c) => [c.slug, c] as const));
     })();
+    const load = fresh.then(
+      (library) => (lastLibrary = library),
+      (err: unknown) => {
+        catalogue = null; // try again on the next request
+        if (lastLibrary) return lastLibrary;
+        throw err;
+      }
+    );
     catalogue = { at: now().getTime(), load };
-    load.catch(() => {
-      catalogue = null; // try again on the next request
-    });
     return load;
   }
 
@@ -318,7 +354,8 @@ export function createGuest(deps: {
       }
       record(state, concept, {
         action: input.action,
-        kind: 'discovery',
+        // A word is discovered once; a second answer changes it and must not count towards another day.
+        kind: state.progress[concept.slug] ? 'status_correction' : 'discovery',
         timezone: sanitizeTimezone(input.timezone),
         key: input.idempotencyKey,
       });
@@ -810,8 +847,15 @@ export function createGuest(deps: {
       if (Object.keys(state.progress).length === 0) return false;
       write({ ...state, movingTo: accountId });
       const lessons = await loadCatalogue();
-      const oldestFirst = known(state, lessons).sort((a, b) => newestFirst(b.progress.last, a.progress.last));
-      for (const { concept, progress } of oldestFirst) {
+      const sent = new Set<string>();
+      // Looked up again after each one, so a word another tab saves meanwhile goes along too.
+      const nextOne = () =>
+        known(read(), lessons)
+          .filter((k) => !sent.has(k.concept.slug))
+          .sort((a, b) => newestFirst(b.progress.last, a.progress.last))[0];
+      for (let word = nextOne(); word; word = nextOne()) {
+        const { concept, progress } = word;
+        sent.add(concept.slug);
         await deps.fetchJson('/api/discovery/acknowledge', {
           method: 'POST',
           body: JSON.stringify({
@@ -836,7 +880,11 @@ export function createGuest(deps: {
     moveTo,
     readBackup,
     restore,
+    /** The browser refused to store the progress, so it goes when this tab closes. */
+    isUnsaved: () => unsaved !== null,
     hasProgress: () => wordCount() > 0,
+    /** Asks for the library early, for a page that is about to need it. */
+    preload: () => void loadCatalogue().catch(() => undefined),
     wordCount,
     movingTo: () => read().movingTo,
   };

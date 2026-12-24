@@ -276,5 +276,5 @@ export const easingCurvesLesson: Lesson = {
     seenIn: 'Every menu, drawer, toggle and page change. Even “no easing” is a curve: linear.',
   },
   prompt:
-    'Animate menus and panels that enter the screen with an ease-out curve, cubic-bezier(0.23, 1, 0.32, 1), over about 250ms. Use ease-in-out for elements moving from one place to another on screen, and never use linear easing for interface motion.',
+    'Animate menus and panels that enter the screen with an ease-out curve, cubic-bezier(0.23, 1, 0.32, 1), over about 250ms. Use ease-in-out for elements moving from one place to another on screen, and keep linear easing for spinners and progress bars.',
 };

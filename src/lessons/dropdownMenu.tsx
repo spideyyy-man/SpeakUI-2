@@ -309,9 +309,9 @@ function MailToolbar({ inMenu, onMove, named }: { inMenu: string[]; onMove?: (id
         <p className="m-0 font-mono text-[11px] uppercase tracking-[0.14em] text-[#333333]">Ana · 09:12</p>
         <p className="m-0 mt-1 font-display text-xl font-bold">Dinner on Friday?</p>
         <div className="mt-4 flex items-start gap-2">
-          <ul role="group" aria-label="In view" className="m-0 p-0 list-none flex-1 flex flex-wrap gap-2">
-            {inView.map((a) => item(a, 'bar'))}
-          </ul>
+          <div role="group" aria-label="In view" className="flex-1">
+            <ul className="m-0 p-0 list-none flex flex-wrap gap-2">{inView.map((a) => item(a, 'bar'))}</ul>
+          </div>
           <div className="relative shrink-0 flex flex-col items-end">
             <span
               aria-hidden="true"
@@ -326,9 +326,8 @@ function MailToolbar({ inMenu, onMove, named }: { inMenu: string[]; onMove?: (id
         <div className="mt-1.5 flex justify-end">
           <div className="relative w-52">
             {named && <Tag className="absolute top-2 -left-3 -translate-x-full">Menu</Tag>}
+            <div role="group" aria-label="In the menu">
             <ul
-              role="group"
-              aria-label="In the menu"
               className={`${menuPanel} m-0 list-none py-1.5 min-h-[52px] ${tucked.length === 0 ? 'border-dashed !shadow-none' : ''}`}
             >
               {tucked.length === 0 && (
@@ -336,6 +335,7 @@ function MailToolbar({ inMenu, onMove, named }: { inMenu: string[]; onMove?: (id
               )}
               {tucked.map((a) => item(a, 'menu'))}
             </ul>
+            </div>
           </div>
         </div>
       </div>
@@ -525,7 +525,7 @@ export const dropdownMenuLesson: Lesson = {
     say: 'That’s called a dropdown menu.',
     plain:
       'A button that opens a short list of actions or options right below it, and closes again when you pick one, press Escape or click elsewhere. It keeps occasional actions out of sight without losing them.',
-    alsoCalled: ['Menu button', 'Overflow menu', 'Kebab or meatball menu (⋮ ⋯)', 'Context menu'],
+    alsoCalled: ['Menu button', 'Overflow menu', 'Kebab or meatball menu (⋮ ⋯)'],
     seenIn: 'The ⋯ on photos and files, “More” in email, account menus in the top corner, and “Sort by” buttons.',
   },
   prompt:

@@ -317,7 +317,10 @@ export function DiscoveryHomePage() {
               <button
                 type="button"
                 aria-label="Close this message"
-                onClick={() => setFeedbackNote(null)}
+                onClick={() => {
+                  setFeedbackNote(null);
+                  document.getElementById('main-content')?.focus({ preventScroll: true });
+                }}
                 className="shrink-0 inline-flex items-center justify-center w-11 h-11 hover:text-[#F5E642]"
               >
                 <X className="w-5 h-5" />
@@ -363,7 +366,7 @@ export function DiscoveryHomePage() {
               setLoading(true);
               void loadDiscovery();
             }}
-            className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#101010] text-[#F7F7F2] font-semibold min-h-[52px]"
+            className="inline-flex items-center gap-2 px-6 py-3.5 bg-[var(--ink-primary)] text-[var(--bg-canvas)] font-semibold min-h-[52px]"
           >
             <RotateCcw className="w-4 h-4" />
             Try again
@@ -386,7 +389,7 @@ export function DiscoveryHomePage() {
           <div className="flex flex-wrap gap-3">
             <Link
               to="/inventory"
-              className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#101010] text-[#F7F7F2] font-semibold min-h-[52px]"
+              className="inline-flex items-center gap-2 px-6 py-3.5 bg-[var(--ink-primary)] text-[var(--bg-canvas)] font-semibold min-h-[52px]"
             >
               Open your lexicon
             </Link>
@@ -516,7 +519,7 @@ export function DiscoveryHomePage() {
                     type="button"
                     data-testid="btn-play-full-screen"
                     onClick={() => openPlay('')}
-                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-[#101010] text-[#F7F7F2] border-2 border-[#101010] text-base font-semibold min-h-[52px]"
+                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-[var(--ink-primary)] text-[var(--bg-canvas)] border-2 border-[var(--ink-primary)] text-base font-semibold min-h-[52px]"
                   >
                     <Maximize2 className="w-5 h-5 text-[#F5E642]" />
                     Play with it full screen
@@ -569,7 +572,7 @@ export function DiscoveryHomePage() {
                     data-testid="btn-learned-it"
                     disabled={submittingAction !== null}
                     onClick={() => void handleAcknowledge('learned')}
-                    className="group inline-flex items-center justify-between gap-3 px-5 py-4 bg-[#101010] text-[#F7F7F2] border-2 border-[#101010] text-base font-semibold transition-colors hover:bg-[#F7F7F2] hover:text-[#101010] disabled:opacity-60 min-h-[56px]"
+                    className="group inline-flex items-center justify-between gap-3 px-5 py-4 bg-[var(--ink-primary)] text-[var(--bg-canvas)] border-2 border-[var(--ink-primary)] text-base font-semibold transition-colors hover:bg-[#F7F7F2] hover:text-[#101010] disabled:opacity-60 min-h-[56px]"
                   >
                     <span>{submittingAction === 'learned' ? 'Saving…' : 'Learned it'}</span>
                     <Check className="w-5 h-5 text-[#F5E642] group-hover:text-[#101010]" />

@@ -1,7 +1,8 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { RotateCcw } from 'lucide-react';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
+import { guestStore } from '@/lib/api';
 import { AppShell } from '@/components/layout/AppShell';
 import { ChunkBoundary } from '@/components/layout/ChunkBoundary';
 import { SpeakUILoader } from '@/components/brand/SpeakUIMark';
@@ -22,7 +23,10 @@ const FIRST_PAGE: Record<string, (() => Promise<unknown>) | undefined> = {
   practice: loadPractice,
   paths: loadPaths,
 };
-FIRST_PAGE[window.location.pathname.split('/')[1] ?? '']?.().catch(() => undefined);
+const opened = window.location.pathname.split('/')[1] ?? '';
+FIRST_PAGE[opened]?.().catch(() => undefined);
+// Someone who has learned here before needs the whole library on these pages: ask for it now, not after the session check.
+if (['discover', 'inventory', 'calendar', 'insights'].includes(opened) && guestStore().hasProgress()) guestStore().preload();
 
 const DiscoveryHomePage = lazy(() => loadDiscover().then((m) => ({ default: m.DiscoveryHomePage })));
 const ConceptLearningPage = lazy(() => loadConcept().then((m) => ({ default: m.ConceptLearningPage })));
@@ -47,6 +51,7 @@ const StatisticsPage = lazy(() =>
 const SettingsPage = lazy(() =>
   import('@/pages/SettingsPage').then((m) => ({ default: m.SettingsPage }))
 );
+const AboutPage = lazy(() => import('@/pages/AboutPage').then((m) => ({ default: m.AboutPage })));
 const AdminStudioPage = lazy(() =>
   import('@/pages/AdminStudioPage').then((m) => ({ default: m.AdminStudioPage }))
 );
@@ -111,6 +116,14 @@ function ProtectedRoute({
 }
 
 function NotFoundPage() {
+  // The host answers every address with the app, so this is what tells a search engine there is no page here.
+  useEffect(() => {
+    const meta = document.createElement('meta');
+    meta.name = 'robots';
+    meta.content = 'noindex';
+    document.head.append(meta);
+    return () => meta.remove();
+  }, []);
   return (
     <div className="max-w-xl mx-auto px-4 py-24 text-center space-y-5">
       <span className="inline-block px-2.5 py-1 bg-[#F5E642] text-[#101010] border border-[#101010] font-mono text-xs font-semibold">
@@ -122,7 +135,7 @@ function NotFoundPage() {
       </p>
       <Link
         to="/"
-        className="inline-flex items-center px-5 py-3 text-xs font-semibold uppercase tracking-wider bg-[#101010] text-[#F7F7F2] hover:bg-[#F5E642] hover:text-[#101010] border border-[#101010] transition-colors"
+        className="inline-flex items-center px-5 py-3 text-xs font-semibold uppercase tracking-wider bg-[var(--ink-primary)] text-[var(--bg-canvas)] hover:bg-[#F5E642] hover:text-[#101010] border border-[var(--ink-primary)] transition-colors"
       >
         Return to SpeakUI
       </Link>
@@ -160,6 +173,7 @@ export function App() {
               {/* Public & Authenticated UI Reference Exhibition */}
               <Route path="/explore" element={<ExplorePage />} />
 
+              <Route path="/about" element={<AboutPage />} />
               <Route path="/practice" element={<PracticePage />} />
               <Route path="/paths" element={<PathsPage />} />
               <Route path="/paths/:id" element={<PathsPage />} />

@@ -25,6 +25,11 @@ describe('How the site is served', () => {
     expect(cached).toEqual(['/assets/(.*)']);
   });
 
+  it('lets no answer that failed be kept', async () => {
+    const res = await request(createCatalogueApp()).get('/api/concepts/no-such-word').expect(404);
+    expect(res.headers['cache-control']).toBe('no-store');
+  });
+
   it('lists every published lesson in the sitemap', () => {
     const file = readFileSync(SITEMAP_FILE, 'utf8').replaceAll('\r\n', '\n');
     expect(file).toBe(sitemap(ALL_SEED_CONCEPTS.map((c) => c.slug)));

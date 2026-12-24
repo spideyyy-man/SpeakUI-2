@@ -13,7 +13,7 @@
   "vocabulary": [
     {
       "term": "Shape Divider",
-      "definition": "An SVG shape at the edge of a section, filled with the next colour.",
+      "definition": "An SVG shape at the edge of a section, filled with the neighbouring section’s colour.",
       "aiPromptCue": "Add an SVG shape divider at the top of the dark section."
     },
     {

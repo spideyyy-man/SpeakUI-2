@@ -114,7 +114,7 @@ export function AuthStudioPage({ initialMode }: { initialMode?: AuthMode }) {
         </p>
         <Link
           to="/discover"
-          className="inline-flex items-center gap-2.5 px-6 py-3.5 text-base font-semibold bg-[#101010] text-[#F7F7F2] hover:bg-[#F5E642] hover:text-[#101010] border-2 border-[#101010] transition-colors min-h-[48px]"
+          className="inline-flex items-center gap-2.5 px-6 py-3.5 text-base font-semibold bg-[var(--ink-primary)] text-[var(--bg-canvas)] hover:bg-[#F5E642] hover:text-[#101010] border-2 border-[var(--ink-primary)] transition-colors min-h-[48px]"
         >
           Start discovering
           <ArrowRight className="w-4 h-4" />
@@ -480,7 +480,7 @@ export function AuthStudioPage({ initialMode }: { initialMode?: AuthMode }) {
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="w-full inline-flex items-center justify-between px-5 py-3.5 bg-[#101010] text-[#F7F7F2] hover:bg-[#F5E642] hover:text-[#101010] border-2 border-[#101010] text-sm font-semibold transition-colors min-h-[48px]"
+                      className="w-full inline-flex items-center justify-between px-5 py-3.5 bg-[var(--ink-primary)] text-[var(--bg-canvas)] hover:bg-[#F5E642] hover:text-[#101010] border-2 border-[var(--ink-primary)] text-sm font-semibold transition-colors min-h-[48px]"
                     >
                       <span>{submitting ? 'Issuing token…' : 'Send recovery token'}</span>
                       <ArrowRight className="w-4 h-4" />
@@ -556,7 +556,7 @@ export function AuthStudioPage({ initialMode }: { initialMode?: AuthMode }) {
                         setResetStage('request');
                         switchMode('login');
                       }}
-                      className="w-full py-3.5 bg-[#101010] text-[#F7F7F2] text-sm font-semibold min-h-[46px]"
+                      className="w-full py-3.5 bg-[var(--ink-primary)] text-[var(--bg-canvas)] text-sm font-semibold min-h-[46px]"
                     >
                       Continue to Sign in
                     </button>
@@ -740,7 +740,7 @@ export function AuthStudioPage({ initialMode }: { initialMode?: AuthMode }) {
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="w-full inline-flex items-center justify-between px-5 py-3.5 bg-[#101010] text-[#F7F7F2] hover:bg-[#F5E642] hover:text-[#101010] border-2 border-[#101010] text-sm font-semibold transition-colors disabled:opacity-70 min-h-[48px]"
+                      className="w-full inline-flex items-center justify-between px-5 py-3.5 bg-[var(--ink-primary)] text-[var(--bg-canvas)] hover:bg-[#F5E642] hover:text-[#101010] border-2 border-[var(--ink-primary)] text-sm font-semibold transition-colors disabled:opacity-70 min-h-[48px]"
                     >
                       <span className="inline-flex items-center gap-2.5">
                         {submitting && (

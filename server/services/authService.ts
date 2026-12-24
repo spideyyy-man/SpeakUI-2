@@ -71,8 +71,6 @@ export async function registerUser(
 ): Promise<{ user: UserDTO; sessionToken: string; verificationToken: string }> {
   const normalizedEmail = input.email.trim().toLowerCase();
   const passwordHash = await hashPassword(input.password);
-  const adminEmail = (process.env.ADMIN_EMAIL ?? 'admin@speakui.local').trim().toLowerCase();
-  const role: 'member' | 'admin' = normalizedEmail === adminEmail ? 'admin' : 'member';
 
   return db.withTransaction(async (tx) => {
     const existing = await tx.query<{ id: string }>(`SELECT id FROM users WHERE email = $1`, [
@@ -87,9 +85,9 @@ export async function registerUser(
 
     const ins = await tx.query<RawUserRow>(
       `INSERT INTO users (email, password_hash, display_name, role, onboarding_completed, email_verified, preferences)
-       VALUES ($1, $2, $3, $4, FALSE, FALSE, '{"theme":"light","reducedMotion":false,"timezone":"UTC"}'::jsonb)
+       VALUES ($1, $2, $3, 'member', FALSE, FALSE, '{"theme":"light","reducedMotion":false,"timezone":"UTC"}'::jsonb)
        RETURNING *`,
-      [normalizedEmail, passwordHash, input.displayName.trim(), role]
+      [normalizedEmail, passwordHash, input.displayName.trim()]
     );
     const userRow = ins.rows[0]!;
     const sessionToken = await createSession(tx, userRow.id);

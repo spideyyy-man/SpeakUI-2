@@ -187,5 +187,5 @@ export const keyboardShortcutsLesson: Lesson = {
     seenIn: 'Ctrl+C and Ctrl+V everywhere, J and K in Gmail, and the ? key that lists them all in GitHub and Slack.',
   },
   prompt:
-    'Add keyboard shortcuts for the three most frequent actions only (for example C to check in, N for next, / to focus search). Show each key in a <kbd> on its button and in its tooltip, and list them all in a dialog opened with ?. Ignore them while the user is typing in a field, never put destructive actions on a single key, avoid clashes with browser and screen reader keys, and set aria-keyshortcuts.',
+    'Add keyboard shortcuts for the three most frequent actions only (for example C to check in, N for next, / to focus search). Show each key in a <kbd> on its button and in its tooltip, and list them all in a dialog opened with ?. Ignore them while the user is typing in a field, never put destructive actions on a single key, avoid clashes with browser and screen reader keys, and set aria-keyshortcuts. Let people turn single-key shortcuts off or change them.',
 };

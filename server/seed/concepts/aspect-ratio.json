@@ -18,7 +18,7 @@
     },
     {
       "term": "Object Fit",
-      "definition": "How a picture fills a box of a different shape: cover, contain or stretch.",
+      "definition": "How a picture fills a box of a different shape: cover, contain or fill (which stretches it).",
       "aiPromptCue": "Use object-fit cover so images fill their box without distortion."
     },
     {

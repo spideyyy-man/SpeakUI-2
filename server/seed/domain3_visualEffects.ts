@@ -280,7 +280,7 @@ export const visualEffectsConcepts: AdminConceptUpsertInput[] = [
       },
       {
         term: 'Focus Ring Offset',
-        definition: 'outline-offset: 2px leaving a dark gap between a button edge and its keyboard focus indicator.',
+        definition: 'outline-offset: 2px leaving a gap between a button edge and its keyboard focus indicator.',
         aiPromptCue: 'Add focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#101010] with a #F5E642 halo.',
       },
     ],
@@ -315,7 +315,7 @@ export const visualEffectsConcepts: AdminConceptUpsertInput[] = [
       {
         slug: 'high-visibility-focus',
         title: 'High-Contrast Focus Ring',
-        description: 'Wider 4px offset for maximum WCAG 2.2 keyboard clarity.',
+        description: 'Wider 4px offset, so the ring stands clear of the button’s own border.',
         variationOrder: 2,
         rendererType: 'surface-optics-lab',
         configuration: { specimen: 'borders', borderWidth: 1, borderOpacity: 50, ringOffset: 4, showFocusRing: true },
@@ -759,7 +759,7 @@ export const visualEffectsConcepts: AdminConceptUpsertInput[] = [
       {
         slug: 'difference-editorial',
         title: 'High-Contrast Difference Overlap',
-        description: 'Automatically inverts overlapping strokes for guaranteed edge contrast.',
+        description: 'Inverts overlapping strokes against light or dark areas; mid-greys can still lose contrast.',
         variationOrder: 2,
         rendererType: 'surface-optics-lab',
         configuration: { specimen: 'blend', blendMode: 'difference', tintStrength: 70 },

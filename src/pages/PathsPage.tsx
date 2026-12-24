@@ -202,6 +202,20 @@ function OnePath({ path, catalogue, trouble }: ViewProps & { path: LearningPath 
         </div>
       </header>
       {trouble}
+      {progress && !progress.next && (
+        <div data-testid="path-finished" className="mb-12 py-8 border-y-[6px] border-[var(--border-strong)] flex flex-wrap items-center justify-between gap-6">
+          <h2 className="font-display text-3xl sm:text-4xl font-bold leading-tight">You have walked all of it.</h2>
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+            <Link to="/practice" className="inline-flex items-center gap-2 px-6 min-h-[52px] bg-[var(--ink-primary)] text-[var(--bg-canvas)] font-semibold">
+              Say it back
+              <ArrowRight className="w-5 h-5" />
+            </Link>
+            <Link to="/paths" className="inline-flex items-center min-h-[44px] text-base font-semibold underline underline-offset-4 decoration-2">
+              Choose another path
+            </Link>
+          </div>
+        </div>
+      )}
       {!progress ? (
         !trouble && (
           <div role="status" aria-label="Laying the path" className="space-y-6">
@@ -218,7 +232,7 @@ function OnePath({ path, catalogue, trouble }: ViewProps & { path: LearningPath 
               const isNext = slug === progress.next?.slug;
               const last = i === progress.stops.length - 1;
               return (
-                <li key={slug} ref={isNext ? nextRef : undefined} aria-current={isNext ? 'step' : undefined} className="scroll-mt-24 grid grid-cols-[2rem_minmax(0,1fr)] gap-x-4 sm:gap-x-8">
+                <li key={slug} ref={isNext ? nextRef : undefined} aria-current={isNext ? 'step' : undefined} className="scroll-mt-8 grid grid-cols-[2rem_minmax(0,1fr)] gap-x-4 sm:gap-x-8">
                   <div aria-hidden="true" className="relative">
                     {!last && <span className="absolute left-[13px] top-3 -bottom-3 w-[6px] bg-[var(--ink-primary)]" />}
                     <span
@@ -267,15 +281,6 @@ function OnePath({ path, catalogue, trouble }: ViewProps & { path: LearningPath 
               );
             })}
           </ol>
-          {!progress.next && (
-            <div className="mt-4 pt-8 border-t-[6px] border-[var(--border-strong)] flex flex-wrap items-center justify-between gap-6">
-              <h2 className="font-display text-3xl sm:text-4xl font-bold leading-tight">You have walked all of it.</h2>
-              <Link to="/practice" className="inline-flex items-center gap-2 px-6 min-h-[52px] bg-[var(--ink-primary)] text-[var(--bg-canvas)] font-semibold">
-                Say it back
-                <ArrowRight className="w-5 h-5" />
-              </Link>
-            </div>
-          )}
         </>
       )}
     </>

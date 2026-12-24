@@ -16,6 +16,7 @@ import {
   Shield,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { guestStore } from '@/lib/api';
 import { SpeakUIWordmark } from '@/components/brand/SpeakUIMark';
 import { MOTION_TOKENS, useSpeakMotionSafe } from '@/lib/motion';
 import { useScrollMemory } from '@/lib/useScrollMemory';
@@ -42,6 +43,7 @@ const TITLES: Record<string, string> = {
   settings: 'Settings',
   '/onboarding': 'Welcome',
   '/admin': 'Studio',
+  '/about': 'About',
   ...Object.fromEntries(PRIMARY_DESTINATIONS.filter((d) => d.to !== '/paths').map((d) => [d.to, d.label])),
 };
 /** Lessons and paths name themselves; everything else is named here. */
@@ -151,6 +153,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   useScrollMemory(routeFamily);
 
+  // The link that led here is gone with its page: start keyboards and screen readers at the new one, unless it took the focus itself.
+  const shownPath = useRef(location.pathname);
+  useEffect(() => {
+    if (shownPath.current === location.pathname) return;
+    shownPath.current = location.pathname;
+    if (document.activeElement === document.body) document.getElementById('main-content')?.focus({ preventScroll: true });
+  }, [location.pathname]);
+
   const [logoutFailed, setLogoutFailed] = useState(false);
   const handleLogout = async () => {
     setLogoutFailed(false);
@@ -161,6 +171,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       setLogoutFailed(true);
     }
   };
+
+  // Ctrl+K or Cmd+K searches the library from anywhere, except while typing or with something open on top.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== 'k' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.defaultPrevented) return;
+      const at = e.target as HTMLElement;
+      if (at.closest?.('input, textarea, select, [contenteditable="true"]') || document.querySelector('[role="dialog"], dialog[open]')) return;
+      e.preventDefault();
+      navigate('/explore?focus=search');
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [navigate]);
 
   const isAuthPage = routeFamily === 'auth';
   const world = getWorld(location.pathname);
@@ -195,7 +218,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Slim Cohesive Editorial Top Navigation */}
       <header className="sticky top-0 z-40 bg-[var(--bg-canvas)]/95 backdrop-blur-md border-b border-[var(--border-strong)] transition-colors duration-500 motion-reduce:transition-none">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-15 flex items-center justify-between gap-4">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-14 sm:h-15 flex items-center justify-between gap-4">
           <Link
             to={inApp ? '/discover' : '/'}
             aria-label="SpeakUI Home"
@@ -239,9 +262,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {/* Right: Secondary Search, Profile/Settings, Admin & Logout */}
               <div className="flex items-center gap-2">
                 <Link
-                  to="/inventory?focus=search"
-                  aria-label="Search inventory"
-                  title="Search your design memory"
+                  to="/explore?focus=search"
+                  aria-label="Search the library"
+                  aria-keyshortcuts="Control+K Meta+K"
+                  title="Search the library (Ctrl K)"
                   className="inline-flex items-center justify-center w-9 h-9 border border-[var(--border-subtle)] hover:border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)] transition-colors"
                 >
                   <Search className="w-4 h-4" />
@@ -340,7 +364,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   )}
                   <Link
                     to="/discover"
-                    className="inline-flex items-center whitespace-nowrap px-4 py-2 text-xs font-semibold bg-[#101010] text-[#F7F7F2] hover:bg-[#F5E642] hover:text-[#101010] border border-[#101010] transition-colors min-h-[40px]"
+                    className="inline-flex items-center whitespace-nowrap px-4 py-2 text-xs font-semibold bg-[var(--ink-primary)] text-[var(--bg-canvas)] hover:bg-[#F5E642] hover:text-[#101010] border border-[var(--ink-primary)] transition-colors min-h-[40px]"
                   >
                     Start discovering
                   </Link>
@@ -357,8 +381,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </p>
       )}
 
+      {isGuest && guestStore().isUnsaved() && (
+        <p role="alert" data-testid="unsaved-notice" className="m-0 px-4 sm:px-6 lg:px-8 py-2.5 bg-[#101010] text-[#F5E642] text-sm font-semibold">
+          This browser won’t store your progress, so it will be gone when you close this tab.{' '}
+          <Link to="/settings" className="underline underline-offset-4">Download a copy in Settings</Link>
+        </p>
+      )}
+
       {/* Calm, Persistent Main Stage (no unnecessary full-tree remounting on route clicks) */}
-      <main id="main-content" className="flex-1 overflow-x-clip">
+      <main id="main-content" tabIndex={-1} className="flex-1 overflow-x-clip focus:outline-none focus-visible:shadow-none">
         {children}
       </main>
 

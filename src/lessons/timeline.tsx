@@ -76,7 +76,7 @@ function TimelineStage({ beat, done, showMe }: StageProps) {
           const here = marked && i === NOW;
           const next = marked && i > NOW;
           return (
-            <li key={s.code} className={`relative flex items-start gap-2.5 pb-2.5 last:pb-0 ${next ? 'opacity-50' : ''}`}>
+            <li key={s.code} className={`relative flex items-start gap-2.5 pb-2.5 last:pb-0 ${next ? 'opacity-70' : ''}`}>
               <span
                 className={`relative mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-[#101010] ${past ? 'bg-[#101010] text-[#F7F7F2]' : here ? 'bg-[#F5E642]' : 'bg-[#F7F7F2]'}`}
               >

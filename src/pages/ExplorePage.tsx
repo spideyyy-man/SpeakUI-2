@@ -24,8 +24,7 @@ import type {
 } from '@shared/types';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
-import { LessonPlate } from '@/components/learn/LessonPlate';
-import { SpecimenPreviewThumbnail } from '@/components/playground/SpecimenCanvas';
+import { LessonPlate, SpecimenPreviewThumbnail } from '@/components/learn/LessonPlate';
 import { hasLesson } from '@/lessons';
 import { MOTION_EASE, MOTION_TOKENS, useSpeakMotionSafe } from '@/lib/motion';
 import { KineticText } from '@/components/motion/KineticText';
@@ -39,7 +38,7 @@ const VALID_DOMAINS = new Set([
 ]);
 const VALID_DIFFICULTIES = new Set(['all', 'foundational', 'intermediate', 'advanced']);
 const VALID_STATUSES = new Set(['all', 'learned', 'already_known', 'unacknowledged']);
-const VALID_SORTS = new Set(['featured', 'importance', 'alphabetical', 'duration']);
+const VALID_SORTS = new Set(['featured', 'importance', 'alphabetical']);
 
 const BEGINNER_PROMPTS = [
   'The menu that opens below a button',
@@ -127,9 +126,11 @@ export function ExplorePage() {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
-  // Sync local input when URL changes via browser navigation or suggestion chips
+  // Follows the address when it changes by browser navigation, not when it is this box's own text coming back trimmed.
+  const sentQuery = useRef<string | null>(null);
   useEffect(() => {
-    setSearchInput(urlQuery);
+    if (urlQuery !== sentQuery.current) setSearchInput(urlQuery);
+    sentQuery.current = null;
   }, [urlQuery]);
 
   const updateQuery = useCallback(
@@ -191,6 +192,7 @@ export function ExplorePage() {
   /** A page is a place of its own, so the browser's Back returns to the one before. */
   const turnTo = (target: number) => {
     updateQuery({ page: target }, true);
+    resultsRef.current?.focus({ preventScroll: true }); // the pressed button may be gone or disabled on the new page
     showResults();
   };
 
@@ -199,6 +201,7 @@ export function ExplorePage() {
     const trimmed = searchInput.trim();
     if (trimmed === urlQuery.trim()) return;
     const timer = window.setTimeout(() => {
+      sentQuery.current = trimmed;
       updateQuery({ q: trimmed, page: 1 });
     }, 220);
     return () => window.clearTimeout(timer);
@@ -206,7 +209,9 @@ export function ExplorePage() {
 
   const pageSize = viewMode === 'index' ? 24 : 14;
 
+  const run = useRef(0);
   const loadCatalog = useCallback(async () => {
+    const mine = ++run.current; // a slow answer to an older search must not replace a newer one
     setError(null);
     if (!data) setLoading(true);
     else setRefreshing(true);
@@ -222,12 +227,17 @@ export function ExplorePage() {
       });
       if (urlQuery.trim()) qs.set('search', urlQuery.trim());
       const res = await apiFetch<ExploreResponseDTO>(`/api/explore?${qs.toString()}`);
+      if (mine !== run.current) return;
+      // An old link can ask for a page that is no longer there.
+      if (res.items.length === 0 && page > 1 && res.pagination.totalPages > 0) updateQuery({ page: res.pagination.totalPages });
       setData(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load the UI specimen exhibition.');
+      if (mine === run.current) setError(err instanceof Error ? err.message : 'Unable to load the UI specimen exhibition.');
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (mine === run.current) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [domainFilter, difficultyFilter, statusFilter, sort, page, pageSize, urlQuery]);
@@ -239,6 +249,7 @@ export function ExplorePage() {
   const resetAllFilters = () => {
     setSearchInput('');
     setSearchParams(new URLSearchParams(), { replace: true });
+    resultsRef.current?.focus({ preventScroll: true }); // the button leaves with the filters
   };
 
   const hasActiveFilters =
@@ -250,6 +261,8 @@ export function ExplorePage() {
   const facets = data?.facets;
   const activeDomainInfo = facets?.byDomain.find((d) => d.slug === domainFilter) ?? null;
 
+  const learnedSome = (data?.facets.byStatus.learned ?? 0) + (data?.facets.byStatus.alreadyKnown ?? 0) > 0;
+  const allLearned = statusFilter === 'unacknowledged' && !urlQuery && learnedSome;
   const plateNumberFor = (idx: number) =>
     data ? String((data.pagination.page - 1) * data.pagination.pageSize + idx + 1).padStart(2, '0') : '';
 
@@ -379,7 +392,7 @@ export function ExplorePage() {
                     type="button"
                     aria-pressed={selected}
                     data-testid={dom.slug === 'all' ? undefined : `explore-wing-${dom.slug}`}
-                    onClick={() => updateQuery({ domain: dom.slug, page: 1 })}
+                    onClick={() => updateQuery({ domain: dom.slug, page: 1 }, true)}
                     className={`relative px-3 sm:px-4 py-3.5 text-sm whitespace-nowrap shrink-0 transition-colors inline-flex items-center gap-2 ${
                       selected ? 'text-[#F5E642] font-semibold' : 'text-[#A5A59D] hover:text-[#F7F7F2]'
                     }`}
@@ -480,7 +493,6 @@ export function ExplorePage() {
                 <option value="featured">Curator’s hang</option>
                 <option value="importance">Most foundational first</option>
                 <option value="alphabetical">A–Z</option>
-                <option value="duration">Quickest first</option>
               </select>
               <div role="group" aria-label="Exhibition layout view" className="inline-flex border border-[var(--border-subtle)]">
                 <button
@@ -515,8 +527,9 @@ export function ExplorePage() {
         ref={resultsRef}
         tabIndex={-1}
         data-testid="explore-results"
-        className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-14 space-y-10 scroll-mt-14 lg:scroll-mt-48 focus:outline-none focus-visible:shadow-none"
+        className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-14 space-y-10 lg:scroll-mt-32 focus:outline-none focus-visible:shadow-none"
       >
+        {!activeDomainInfo && <h2 className="sr-only">Results</h2>}
         {activeDomainInfo && (
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 pb-6 border-b border-[var(--border-subtle)]">
             <div className="space-y-2">
@@ -559,10 +572,12 @@ export function ExplorePage() {
         ) : data && data.items.length === 0 ? (
           <div className="py-16 sm:py-24 max-w-2xl space-y-5">
             <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#F7F7F2]">
-              Nothing on these walls matches yet.
+              {allLearned ? 'You have been through all of these.' : 'Nothing on these walls matches yet.'}
             </h2>
             <p className="text-base text-[var(--text-secondary)] leading-relaxed">
-              {urlQuery
+              {allLearned
+                ? 'Every concept here is already in your vocabulary.'
+                : urlQuery
                 ? `No published concept matched “${urlQuery}” with the filters you chose. Try plainer words—how it looks or what it does—or clear a filter.`
                 : 'No concepts match this wing, difficulty and status together.'}
             </p>
@@ -708,7 +723,7 @@ export function ExplorePage() {
               {data.pagination.totalFiltered} matching concepts
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center justify-center gap-1.5">
               <button
                 type="button"
                 aria-label="Previous exhibition page"
@@ -717,7 +732,7 @@ export function ExplorePage() {
                 className="inline-flex items-center gap-1 px-3 py-2 text-xs font-mono uppercase bg-[var(--bg-elevated)] border border-[var(--border-strong)] hover:bg-[#F5E642] hover:text-[#101010] disabled:opacity-40 min-h-[38px]"
               >
                 <ChevronLeft className="w-4 h-4" />
-                <span>Prev</span>
+                <span>Previous</span>
               </button>
 
               {Array.from({ length: Math.min(data.pagination.totalPages, 7) }, (_, i) => {

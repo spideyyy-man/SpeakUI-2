@@ -16,8 +16,7 @@ import type { ConceptDetailDTO, DomainSlug, ProgressStatus } from '@shared/types
 import { apiFetch, getBrowserTimezone } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { SpeakUILoader } from '@/components/brand/SpeakUIMark';
-import { LessonPlate } from '@/components/learn/LessonPlate';
-import { SpecimenPreviewThumbnail } from '@/components/playground/SpecimenCanvas';
+import { LessonPlate, SpecimenPreviewThumbnail } from '@/components/learn/LessonPlate';
 import { hasLesson } from '@/lessons';
 import { MOTION_EASE, MOTION_TOKENS, useSpeakMotionSafe } from '@/lib/motion';
 import { KineticText } from '@/components/motion/KineticText';
@@ -381,16 +380,26 @@ export function InventoryPage() {
     listRef.current?.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' });
   };
 
-  useEffect(() => setSearchInput(search), [search]);
+  // Follows the address when it changes by browser navigation, not when it is this box's own text coming back trimmed.
+  const sentQuery = useRef<string | null>(null);
+  useEffect(() => {
+    if (search !== sentQuery.current) setSearchInput(search);
+    sentQuery.current = null;
+  }, [search]);
 
   // Debounce typing so the register settles instead of re-filtering on every keystroke.
   useEffect(() => {
     if (searchInput.trim() === search.trim()) return;
-    const timer = window.setTimeout(() => updateQuery({ q: searchInput.trim(), page: 1 }), 220);
+    const timer = window.setTimeout(() => {
+      sentQuery.current = searchInput.trim();
+      updateQuery({ q: searchInput.trim(), page: 1 });
+    }, 220);
     return () => window.clearTimeout(timer);
   }, [searchInput, search, updateQuery]);
 
+  const run = useRef(0);
   const loadInventory = useCallback(async () => {
+    const mine = ++run.current; // a slow answer to an older search must not replace a newer one
     setLoadError(null);
     try {
       const qs = new URLSearchParams({
@@ -401,9 +410,10 @@ export function InventoryPage() {
         pageSize: String(PAGE_SIZE),
       });
       if (search.trim()) qs.set('search', search.trim());
-      setData(await apiFetch<InventoryPayload>(`/api/inventory?${qs.toString()}`));
+      const res = await apiFetch<InventoryPayload>(`/api/inventory?${qs.toString()}`);
+      if (mine === run.current) setData(res);
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : 'Your collection could not be loaded.');
+      if (mine === run.current) setLoadError(err instanceof Error ? err.message : 'Your collection could not be loaded.');
     }
   }, [search, statusFilter, domainFilter, sort, page]);
 
@@ -438,11 +448,16 @@ export function InventoryPage() {
   const guideWords = items.length > 1 ? `${items[0]!.title} — ${items[items.length - 1]!.title}` : null;
 
   const jumpTo = (key: string) => {
-    document.getElementById(`section-${key}`)?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    const section = document.getElementById(`section-${key}`);
+    section?.focus({ preventScroll: true });
+    section?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
   };
 
   return (
     <div className="min-h-[calc(100vh-3.75rem)] text-[var(--ink-primary)]">
+      <p role="status" className="sr-only">
+        {search && data ? `${data.pagination.totalFiltered} ${data.pagination.totalFiltered === 1 ? 'entry matches' : 'entries match'} “${search}”` : ''}
+      </p>
       {/* Title page */}
       <header className="max-w-[1180px] mx-auto px-4 sm:px-8 pt-12 sm:pt-20 pb-10 sm:pb-14 text-center">
         <h1
@@ -592,6 +607,7 @@ export function InventoryPage() {
                         onClick={() => {
                           setSearchInput('');
                           updateQuery({ q: '', page: 1 });
+                          searchInputRef.current?.focus();
                         }}
                         className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-[var(--text-secondary)] hover:text-[var(--ink-primary)]"
                       >
@@ -665,6 +681,7 @@ export function InventoryPage() {
                   onClick={() => {
                     setSearchInput('');
                     setSearchParams(new URLSearchParams(), { replace: true });
+                    searchInputRef.current?.focus();
                   }}
                   className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-2 border-[var(--border-strong)] hover:bg-[#F5E642] hover:text-[#101010]"
                 >
@@ -673,7 +690,7 @@ export function InventoryPage() {
                 </button>
               </div>
             ) : (
-              <div ref={listRef} data-testid="inventory-list" className="scroll-mt-16 md:scroll-mt-44 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_44px] gap-x-10">
+              <div ref={listRef} data-testid="inventory-list" className="md:scroll-mt-28 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_44px] gap-x-10">
                 <div>
                   {/* Thumb index on phones: a row of letters */}
                   {sort === 'alphabetical' && (
@@ -693,7 +710,7 @@ export function InventoryPage() {
                   )}
 
                   {sections.map((sec) => (
-                    <section key={sec.key || 'all'} id={sec.key ? `section-${sec.key}` : undefined} aria-label={sec.key || undefined} className="scroll-mt-48">
+                    <section key={sec.key || 'all'} id={sec.key ? `section-${sec.key}` : undefined} aria-label={sec.key || undefined} tabIndex={-1} className="scroll-mt-32 focus:outline-none">
                       {sec.key && (
                         <div className="pt-10">
                           <h2

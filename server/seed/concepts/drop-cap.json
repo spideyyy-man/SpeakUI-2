@@ -13,7 +13,7 @@
   "vocabulary": [
     {
       "term": "First Letter",
-      "definition": "A CSS selector for the first letter of a block.",
+      "definition": "The CSS pseudo-element ::first-letter, which styles only the first letter of a block.",
       "aiPromptCue": "Style p::first-letter as the drop cap."
     },
     {

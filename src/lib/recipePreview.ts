@@ -14,6 +14,14 @@ addEventListener('click', (e) => {
   e.preventDefault();
   b.form.requestSubmit(b);
 });
+addEventListener('keydown', (e) => {
+  // Enter in a form without a submit button: the browser would submit it, and here nothing does.
+  const f = e.target.form;
+  if (e.key !== 'Enter' || e.isComposing || e.defaultPrevented || !f || !e.target.matches('input')) return;
+  if (f.querySelector('button:not([type]), [type=submit], [type=image]')) return;
+  e.preventDefault();
+  f.requestSubmit();
+});
 HTMLFormElement.prototype.requestSubmit = function (submitter = null) {
   if (!this.noValidate && !submitter?.formNoValidate && !this.reportValidity()) return;
   const go = this.dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true, submitter }));

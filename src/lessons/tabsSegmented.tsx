@@ -264,7 +264,7 @@ export const tabsSegmentedLesson: Lesson = {
     say: 'Those are called tabs.',
     plain:
       'A row of labels that swap what one panel shows, without leaving the page, so related content shares one place. When the choices change how the same thing is shown, like Day, Week and Month, the compact version is called a segmented control.',
-    alsoCalled: ['Tab bar', 'Segmented control', 'Toggle group', 'View switcher'],
+    alsoCalled: ['Tab bar', 'Segmented control', 'Toggle group'],
     seenIn: 'Product pages (Details, Sizes, Reviews), settings screens, and calendar and map views.',
   },
   prompt:

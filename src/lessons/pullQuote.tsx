@@ -160,5 +160,5 @@ export const pullQuoteLesson: Lesson = {
     seenIn: 'Magazines like Wired and The Atlantic, Medium articles, and long case studies.',
   },
   prompt:
-    'Add a pull quote to long articles: an <aside> (so screen readers know it repeats the text, with aria-hidden on the repeated quote if needed) between paragraphs about a third of the way down, in the display font at roughly 1.5× body size, with a 4px accent rule on the left. Pick a surprising line from later in the piece, and at most one per 800 words.',
+    'Add a pull quote to long articles: an <aside> with aria-hidden="true" (the sentence is already in the article, so screen readers shouldn’t hear it twice) between paragraphs about a third of the way down, in the display font at roughly 1.5× body size, with a 4px accent rule on the left. Pick a surprising line from later in the piece, and at most one per 800 words.',
 };

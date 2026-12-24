@@ -67,7 +67,7 @@ export const motionAnimationConcepts: AdminConceptUpsertInput[] = [
       {
         slug: 'snappy-micro',
         title: 'Ultra-Crisp 120ms Response',
-        description: 'Dense developer-tool response with zerovertical lift and instant border clarity.',
+        description: 'Dense developer-tool response with zero vertical lift and instant border clarity.',
         variationOrder: 2,
         rendererType: 'motion-physics-lab',
         configuration: { specimen: 'hover', liftPx: 0, durationMs: 120 },
@@ -297,10 +297,10 @@ export const motionAnimationConcepts: AdminConceptUpsertInput[] = [
       {
         slug: 'snappy-ui',
         title: 'Critically Damped UI Spring',
-        description: 'Stiffness 420 / Damping 32—crisp, zero-wobble precision.',
+        description: 'Stiffness 420 / Damping 41: crisp, no overshoot.',
         variationOrder: 1,
         rendererType: 'motion-physics-lab',
-        configuration: { specimen: 'spring', stiffness: 420, damping: 32, mass: 1 },
+        configuration: { specimen: 'spring', stiffness: 420, damping: 41, mass: 1 },
         isActive: true,
       },
       {
@@ -545,7 +545,7 @@ export const motionAnimationConcepts: AdminConceptUpsertInput[] = [
     fullExplanation:
       'View transitions orient the user spatially: horizontal push transitions imply moving forward or back in a sequence, upward sheet transitions imply drilling into a detail child view, and subtle crossfades switch peer routes calmly.',
     usageContext:
-      'Keep route transitions subtle (160ms–240ms) and short in distance (8px–16px) so frequent navigation never feels theatrical or slow.',
+      'Keep small step changes to 160ms–240ms and 8px–16px, so frequent navigation never feels slow. A full-screen push covers more ground and needs about 250ms–350ms.',
     domainSlug: 'motion-animation',
     importanceScore: 66,
     difficulty: 'intermediate',

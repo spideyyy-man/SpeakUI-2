@@ -8,7 +8,7 @@
     "dev:api": "tsx watch server/index.ts",
     "dev:web": "vite --port 5173",
     "dev": "concurrently -k -n api,web \"npm run dev:api\" \"npm run dev:web\"",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && tsx scripts/prerender.ts",
     "start": "NODE_ENV=production tsx server/index.ts",
     "db:seed": "tsx server/scripts/seed.ts",
     "lesson": "tsx scripts/lesson.ts",

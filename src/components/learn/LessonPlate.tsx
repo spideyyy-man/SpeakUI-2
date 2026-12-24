@@ -1,8 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState, type ComponentProps } from 'react';
 import type { ExploreConceptItemDTO } from '@shared/types';
-import { SpecimenPreviewThumbnail, ThumbnailErrorBoundary } from '@/components/playground/SpecimenCanvas';
+import { ThumbnailErrorBoundary } from '@/components/playground/ThumbnailErrorBoundary';
 import { hasLesson } from '@/lessons';
 import { useLesson } from '@/lib/useLesson';
+
+// Only a concept without a lesson needs the playground engines, so they load when one is shown.
+const Thumbnail = lazy(() => import('@/components/playground/SpecimenCanvas').then((m) => ({ default: m.SpecimenPreviewThumbnail })));
+export function SpecimenPreviewThumbnail(props: ComponentProps<typeof Thumbnail>) {
+  return (
+    <Suspense fallback={<div className={props.heightClass ?? 'h-[212px]'} />}>
+      <Thumbnail {...props} />
+    </Suspense>
+  );
+}
 
 const noop = () => {};
 /** The size a lesson's stage is laid out at (its desktop stage) before it is shrunk to fit inside the plate. */

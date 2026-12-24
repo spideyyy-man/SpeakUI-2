@@ -596,9 +596,9 @@ export const layoutPrinciplesConcepts: AdminConceptUpsertInput[] = [
     shortDescription: 'Adapting multi-column layouts, touch target sizes, and navigation across mobile, tablet, and desktop widths.',
     plainIntent: 'How should a two-column desktop workspace reorganize itself cleanly on a 390px phone screen?',
     fullExplanation:
-      'Responsive design is more than shrinking columns until text wraps vertically one letter per line. True responsive architecture reflows hierarchy intentionally: stacking interactive stages near the top on mobile, guaranteeing `44×44px` touch targets with `8px` clearance, using fluid `clamp()` typography, and eliminating horizontal overflow down to `360px`.',
+      'Responsive design is more than shrinking columns until text wraps vertically one letter per line. True responsive architecture reflows hierarchy intentionally: stacking interactive stages near the top on mobile, guaranteeing `44×44px` touch targets with `8px` clearance, using fluid `clamp()` typography, and eliminating horizontal overflow down to `320px`.',
     usageContext:
-      'Verify real layouts at 360px, 390px, 768px, 1024px, and 1440px—never rely solely on desktop browser assumptions.',
+      'Verify real layouts at 320px, 390px, 768px, 1024px, and 1440px—never rely solely on desktop browser assumptions.',
     domainSlug: 'layout-principles',
     importanceScore: 64,
     difficulty: 'intermediate',

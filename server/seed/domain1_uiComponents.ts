@@ -565,7 +565,7 @@ export const uiComponentConcepts: AdminConceptUpsertInput[] = [
     vocabulary: [
       {
         term: 'Persistent Field Label',
-        definition: 'A visible <label> linked via htmlFor that remains readable while typing.',
+        definition: 'A visible <label> linked with for (htmlFor in React) that remains readable while typing.',
         aiPromptCue: 'Place a persistent visible label above every input and link error text via aria-describedby.',
       },
       {
@@ -899,7 +899,7 @@ export const uiComponentConcepts: AdminConceptUpsertInput[] = [
     vocabulary: [
       {
         term: 'Collapsible Icon Rail',
-        definition: 'Condensing a 240px labeled sidebar into a compact 56px icon strip with tooltips.',
+        definition: 'Condensing a 240px labeled sidebar into a compact 60px icon strip with tooltips.',
         aiPromptCue: 'Implement a collapsible left sidebar that transitions smoothly between 240px labeled and 60px icon rail.',
       },
       {

@@ -271,7 +271,7 @@ export function SettingsPage({
 
         <nav
           aria-label="Settings sections"
-          className="inline-flex items-center border border-[var(--border-strong)] bg-[var(--bg-surface)] p-1 self-start"
+          className="inline-flex flex-wrap items-center border border-[var(--border-strong)] bg-[var(--bg-surface)] p-1 self-start"
         >
           {[
             { key: 'all', label: 'Overview', to: '/settings' },
@@ -323,7 +323,7 @@ export function SettingsPage({
                     <button
                       type="button"
                       onClick={() => void handleVerifyNow()}
-                      className="px-2.5 py-0.5 bg-[#101010] text-[#F7F7F2] font-mono text-[11px] hover:bg-[#F5E642] hover:text-[#101010] border border-[#101010] transition-colors"
+                      className="px-2.5 py-0.5 bg-[var(--ink-primary)] text-[var(--bg-canvas)] font-mono text-[11px] hover:bg-[#F5E642] hover:text-[#101010] border border-[var(--ink-primary)] transition-colors"
                     >
                       Verify email now
                     </button>
@@ -491,7 +491,7 @@ export function SettingsPage({
 
           <button
             type="submit"
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider bg-[#101010] text-[#F7F7F2] hover:bg-[#F5E642] hover:text-[#101010] border border-[#101010] transition-colors min-h-[44px]"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider bg-[var(--ink-primary)] text-[var(--bg-canvas)] hover:bg-[#F5E642] hover:text-[#101010] border border-[var(--ink-primary)] transition-colors min-h-[44px]"
           >
             <Check className="w-3.5 h-3.5" />
             <span>Save preferences</span>

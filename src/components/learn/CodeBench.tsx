@@ -20,6 +20,8 @@ export default function CodeBench({ slug, title }: { slug: string; title: string
   const [kept, setKept] = useState(true);
   const [note, setNote] = useState('');
   const [problem, setProblem] = useState('');
+  // Changes from an earlier visit wait for a press: a loop that never ends would otherwise freeze every visit.
+  const [held, setHeld] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
@@ -33,6 +35,7 @@ export default function CodeBench({ slug, title }: { slug: string; title: string
         setSource(recipe);
         setCode(mine);
         setShown(mine);
+        setHeld(mine !== recipe);
         setState('ready');
       },
       () => alive && setState('failed')
@@ -63,6 +66,7 @@ export default function CodeBench({ slug, title }: { slug: string; title: string
 
   const edit = (next: string) => {
     setCode(next);
+    setHeld(false);
     setNote('');
     setKept(writeStored(storageKey, next === source ? null : next));
   };
@@ -79,7 +83,7 @@ export default function CodeBench({ slug, title }: { slug: string; title: string
   const edited = code !== source;
 
   return (
-    <section id="take-the-code" data-testid="code-bench" aria-labelledby={`${id}-title`} className="scroll-mt-20 space-y-5">
+    <section id="take-the-code" tabIndex={-1} data-testid="code-bench" aria-labelledby={`${id}-title`} className="scroll-mt-4 space-y-5 focus:outline-none">
       <div className="pt-6 border-t-2 border-[var(--border-strong)] grid grid-cols-1 lg:grid-cols-12 gap-x-12 gap-y-3 items-end">
         <h2
           id={`${id}-title`}
@@ -168,6 +172,19 @@ export default function CodeBench({ slug, title }: { slug: string; title: string
             </div>
             <div className="flex flex-1 bg-[var(--bg-surface)]">
               {/* A fresh frame per version: rewriting srcDoc in place would add a step to the Back button. */}
+              {held ? (
+                <div className="m-auto p-6 min-h-[520px] flex flex-col items-center justify-center gap-4 text-center">
+                  <p className="m-0 text-base max-w-[34ch]">This is your own version from an earlier visit.</p>
+                  <button
+                    type="button"
+                    data-testid="run-kept-code"
+                    onClick={() => setHeld(false)}
+                    className={`${actionBtn} bg-[#101010] text-[#F7F7F2] border-2 border-[#101010] hover:bg-[#F5E642] hover:text-[#101010]`}
+                  >
+                    Run it
+                  </button>
+                </div>
+              ) : (
               <iframe
                 ref={frame}
                 key={shown}
@@ -179,6 +196,7 @@ export default function CodeBench({ slug, title }: { slug: string; title: string
                   phone ? 'w-full max-w-[360px]' : 'w-full'
                 }`}
               />
+              )}
             </div>
           </div>
         </div>

@@ -481,6 +481,34 @@ describe('SpeakUI — Unit & Integration Suite (PostgreSQL + API)', () => {
     });
   });
 
+  describe('2b. What signing up and signing in must not allow', () => {
+    it('never makes someone an admin for registering with the admin’s address', async () => {
+      process.env.ADMIN_EMAIL = 'future-admin@example.test';
+      try {
+        const res = await request(app)
+          .post('/api/auth/register')
+          .send({ email: 'future-admin@example.test', password: 'A-long-test-password-1', displayName: 'Someone' });
+        expect(res.status).toBe(201);
+        expect(res.body.user.role).toBe('member');
+      } finally {
+        delete process.env.ADMIN_EMAIL;
+      }
+    });
+
+    it('limits sign-in attempts however the address is spelled', async () => {
+      const limited = createApp(db);
+      process.env.DISABLE_RATE_LIMIT = 'false';
+      try {
+        const spellings = ['/api/auth/login', '/api/auth/LOGIN', '/api/auth/login/'];
+        let status = 0;
+        for (let i = 0; i < 36; i++) status = (await request(limited).post(spellings[i % 3]!).send({})).status;
+        expect(status).toBe(429);
+      } finally {
+        process.env.DISABLE_RATE_LIMIT = 'true';
+      }
+    });
+  });
+
   describe('3. Explore Exhibition API — Natural-Language Search, Combined Filters, Pagination & Zero Side Effects', () => {
     it('discovers all published concepts via pagination, supports natural-language search, combines filters, and never mutates discovery or progress', async () => {
       const explorer = request.agent(app);

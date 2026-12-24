@@ -172,5 +172,5 @@ export const iconMorphLesson: Lesson = {
     seenIn: 'Menu buttons on most mobile sites, play/pause in Spotify and YouTube, and Material Design’s animated icons.',
   },
   prompt:
-    'Make the menu button an icon morph: draw ☰ as three SVG lines, and when the menu opens rotate the top and bottom lines 45° and −45° about the centre while the middle line scales to zero, over 220ms with ease-out. Reverse it on close, update aria-expanded and the accessible label (“Open menu” / “Close menu”), and swap instantly for reduced motion.',
+    'Make the menu button an icon morph: draw ☰ as three SVG lines, and when the menu opens move the top and bottom lines to the centre and rotate them 45° and −45° while the middle line scales to zero, over 220ms with ease-out. Reverse it on close, update aria-expanded and the accessible label (“Open menu” / “Close menu”), and swap instantly for reduced motion.',
 };

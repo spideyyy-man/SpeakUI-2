@@ -168,7 +168,7 @@ export function OnboardingPage() {
             type="button"
             disabled={saving}
             onClick={() => void handleFinish(false)}
-            className="inline-flex items-center justify-between gap-4 px-6 py-3.5 bg-[#101010] text-[#F7F7F2] hover:bg-[#F5E642] hover:text-[#101010] border-2 border-[#101010] text-sm font-semibold transition-colors min-h-[48px]"
+            className="inline-flex items-center justify-between gap-4 px-6 py-3.5 bg-[var(--ink-primary)] text-[var(--bg-canvas)] hover:bg-[#F5E642] hover:text-[#101010] border-2 border-[var(--ink-primary)] text-sm font-semibold transition-colors min-h-[48px]"
           >
             <span>{saving ? 'Opening studio…' : 'Enter Discovery'}</span>
             <ArrowRight className="w-4 h-4" />

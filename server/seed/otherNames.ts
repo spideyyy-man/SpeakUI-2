@@ -118,8 +118,6 @@ export const OTHER_NAMES: Record<string, string[]> = {
   ],
   "breadcrumbs-pagination": [
     "Breadcrumb trail",
-    "Page numbers",
-    "Pager",
     "Wayfinding",
     "Hierarchical navigation"
   ],
@@ -252,8 +250,7 @@ export const OTHER_NAMES: Record<string, string[]> = {
   "dropdown-menu": [
     "Menu button",
     "Overflow menu",
-    "Kebab or meatball menu (⋮ ⋯)",
-    "Context menu"
+    "Kebab or meatball menu (⋮ ⋯)"
   ],
   "easing-curves": [
     "Easing function",
@@ -500,8 +497,7 @@ export const OTHER_NAMES: Record<string, string[]> = {
     "Modal",
     "Dialog box",
     "Popup",
-    "Confirmation dialog",
-    "Lightbox"
+    "Confirmation dialog"
   ],
   "navigation-bar": [
     "Navbar",
@@ -528,8 +524,7 @@ export const OTHER_NAMES: Record<string, string[]> = {
   ],
   "notification-centre": [
     "Notification inbox",
-    "Notification panel",
-    "Activity feed"
+    "Notification panel"
   ],
   "number-ticker": [
     "Count-up animation",
@@ -770,7 +765,6 @@ export const OTHER_NAMES: Record<string, string[]> = {
   ],
   "social-sign-in": [
     "Social login",
-    "Single sign-on",
     "Sign in with Google"
   ],
   "spacing-scale-rhythm": [
@@ -864,8 +858,7 @@ export const OTHER_NAMES: Record<string, string[]> = {
   "tabs-segmented-control": [
     "Tab bar",
     "Segmented control",
-    "Toggle group",
-    "View switcher"
+    "Toggle group"
   ],
   "tabular-figures": [
     "Tabular numbers",
@@ -913,8 +906,7 @@ export const OTHER_NAMES: Record<string, string[]> = {
     "Snackbar",
     "Notification",
     "Flash message",
-    "Undo bar",
-    "Inline status"
+    "Undo bar"
   ],
   "toggle-checkbox-radio": [
     "Toggle",

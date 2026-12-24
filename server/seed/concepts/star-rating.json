@@ -13,7 +13,7 @@
   "vocabulary": [
     {
       "term": "Average Score",
-      "definition": "The middle of all scores, shown to one decimal. It needs the number of people next to it.",
+      "definition": "All the scores added up and divided by how many there are, shown to one decimal. It needs the number of people next to it.",
       "aiPromptCue": "Show the average to one decimal with the review count right beside it."
     },
     {

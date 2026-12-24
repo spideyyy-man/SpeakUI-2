@@ -319,7 +319,7 @@ export const breadcrumbsLesson: Lesson = {
     say: 'Those are breadcrumbs and pagination.',
     plain:
       'Breadcrumbs are the trail of links above a page showing the levels it sits under, so you can step back up. Pagination splits a long list into numbered pages, showing where you are and letting you jump between them.',
-    alsoCalled: ['Breadcrumb trail', 'Page numbers', 'Pager', 'Wayfinding', 'Hierarchical navigation'],
+    alsoCalled: ['Breadcrumb trail', 'Wayfinding', 'Hierarchical navigation'],
     seenIn: 'Shop category pages on Amazon and IKEA, documentation sites, Google results and admin tables.',
   },
   prompt:

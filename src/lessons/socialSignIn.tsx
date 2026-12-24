@@ -156,7 +156,7 @@ export const socialSignInLesson: Lesson = {
   name: {
     say: 'Those are social sign-in buttons.',
     plain: '“Continue with Apple” or “Continue with Google” buttons that create or open an account using one people already have, with email kept as an option.',
-    alsoCalled: ['Social login', 'Single sign-on', 'Sign in with Google'],
+    alsoCalled: ['Social login', 'Sign in with Google'],
     seenIn: 'Strava, Airbnb, Notion, Spotify, Figma and most consumer apps.',
   },
   prompt:

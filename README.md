@@ -17,6 +17,7 @@
   - **Five-Family Motion Language:** `Drop`, `Shift`, `Reveal` (`clip-path`), `Follow` (pointer-responsive), and `Settle` (`cubic-bezier(0.23, 1, 0.32, 1)`), with full `prefers-reduced-motion` & in-app Reduced Motion support.
 - **Primary Routes:**
   - Public & Auth Studio: `/`, `/auth` (`/login`, `/register`, `/forgot-password`), `/concept/:slug` (alias `/concepts/:slug`)
+  - Library, open to everyone: `/explore`, `/practice`, `/paths`, `/paths/:id`, `/about`
   - Core Destinations, open to guests too: `/discover`, `/inventory`, `/calendar`, `/insights` (`/statistics` redirects to `/insights`)
   - Secondary Account & Editorial Studio: `/onboarding`, `/settings`, `/settings/profile`, `/settings/preferences`, `/admin`
 - **Backend API:** Node.js + Express 5 + Zod boundary validation + `crypto.scrypt` password hashing + HTTP-only `SameSite=Lax` server-backed session cookies (with expired-token pruning & session revocation on password change) + bounded sliding-window rate limiting.

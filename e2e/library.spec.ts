@@ -97,6 +97,9 @@ test.describe('The code under a lesson', () => {
     await page.reload();
     await page.getByTestId('show-code').click();
     await expect(editor).toHaveValue('<h1>My own version</h1>');
+    // It waits for a press, so a loop that never ends cannot freeze every visit
+    await expect(page.getByTestId('code-preview')).toHaveCount(0);
+    await page.getByTestId('run-kept-code').click();
     await expect(preview.getByRole('heading', { name: 'My own version' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Reset code' }).click();
@@ -208,7 +211,7 @@ test.describe('Keeping your place', () => {
     await expect(page.getByTestId('explore-match-count')).toContainText(/\d+ match/);
     await page.getByTestId('explore-results').locator('a[href^="/concept/"]').first().click();
     await expect(page).toHaveURL(/\/concept\//);
-    await page.getByRole('link', { name: 'Back to Exhibition' }).click();
+    await page.getByRole('link', { name: 'Back to Explore' }).click();
     await expect(page).toHaveURL(/\/explore\?.*q=menu/);
     await expect(page.getByTestId('explore-search-input')).toHaveValue('menu');
 
@@ -223,10 +226,32 @@ test.describe('Keeping your place', () => {
 
   test('The header’s search goes to a box that is ready to type in', async ({ page }) => {
     await page.goto('/calendar');
-    await page.getByRole('link', { name: 'Search inventory' }).click();
-    // Nothing is learned yet, so the whole library is searched instead
+    await page.getByRole('link', { name: 'Search the library' }).click();
     await expect(page).toHaveURL(/\/explore$/);
     await expect(page.getByTestId('explore-search-input')).toBeFocused();
+
+    // A search keeps the space between two words, and the keyboard gets there too
+    await page.getByTestId('explore-search-input').pressSequentially('menu ', { delay: 20 });
+    await expect(page).toHaveURL(/q=menu$/);
+    await expect(page.getByTestId('explore-search-input')).toHaveValue('menu ');
+    await page.goto('/calendar');
+    await expect(page.getByRole('link', { name: 'Search the library' })).toBeVisible();
+    await page.keyboard.press('Control+k');
+    await expect(page.getByTestId('explore-search-input')).toBeFocused();
+  });
+
+  test('A lesson can be looked up without taking it, and says what it is mistaken for', async ({ page }) => {
+    const problems = complaints(page);
+    await page.goto('/concept/modal-dialog');
+    await expect(page).toHaveTitle(/^Modal/);
+    await page.getByTestId('show-reference').click();
+    const entry = page.getByTestId('lesson-reference');
+    await expect(entry.getByRole('heading', { name: 'When to use it' })).toBeVisible();
+    await expect(entry.getByRole('heading', { name: 'Easily confused with' })).toBeVisible();
+    await entry.locator('dl').first().getByRole('link').first().click();
+    await expect(page).not.toHaveURL(/modal-dialog/);
+    await expect(page.getByTestId('show-reference')).toBeVisible();
+    expect(problems).toEqual([]);
   });
 
   test('A lost connection is not a missing lesson', async ({ page }) => {
@@ -422,4 +447,23 @@ test.describe('Around the new pages', () => {
       expect(await spill(page), 'sideways overflow at 360px').toBeLessThanOrEqual(0);
     });
   }
+});
+
+test('the focus stays with the reader when the button they pressed goes away', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  await page.goto('/concept/interactive-button');
+  const lesson = page.getByTestId('learning-journey');
+  await lesson.getByRole('button', { name: 'Show me' }).press('Enter');
+  await expect(lesson.getByRole('status')).toContainText('Publish is the only button');
+  await expect(lesson.getByRole('status')).toBeFocused();
+  await expect(lesson.getByTestId('lesson-next')).toBeInViewport();
+
+  // The first page has no previous one, so the button is disabled as soon as it is pressed.
+  await page.goto('/explore?page=2');
+  await page.getByRole('button', { name: 'Previous exhibition page' }).press('Enter');
+  await expect(page.getByTestId('explore-results')).toBeFocused();
+
+  await page.getByTestId(/^explore-card-/).first().press('Enter');
+  await expect(page).toHaveURL(/\/concept\//);
+  await expect(page.locator('#main-content')).toBeFocused();
 });

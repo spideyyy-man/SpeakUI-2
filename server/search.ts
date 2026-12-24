@@ -61,7 +61,7 @@ export const spellings = (search: string): string[] => [...new Set([british(sear
 /** What people type that no lesson lists as a name. */
 const SEARCH_ONLY_NAMES: Record<string, string[]> = {
   'navigation-bar': ['Hamburger menu', 'Burger menu'],
-  'dropdown-menu': ['Three dots menu'],
+  'dropdown-menu': ['Three dots menu', 'Context menu'],
   'load-more': ['Infinite scroll'],
   marquee: ['Scrolling logos'],
   'micro-interactions': ['Heart animation', 'Like button'],

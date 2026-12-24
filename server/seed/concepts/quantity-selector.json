@@ -23,7 +23,7 @@
     },
     {
       "term": "Spinbutton Role",
-      "definition": "The accessibility role that makes arrow keys change the number.",
+      "definition": "The accessibility role that tells screen readers this is a number with limits. You add the arrow keys yourself, or use input type=number.",
       "aiPromptCue": "Use role=\"spinbutton\" with aria-valuenow, aria-valuemin and aria-valuemax."
     }
   ],

@@ -278,6 +278,12 @@ export async function acknowledgeDiscoveryConcept(
       );
 
       if (!recentCheck.rows[0]) {
+        // A word is discovered once; a second answer changes it and must not count towards another day.
+        const known = await tx.query(
+          `SELECT 1 FROM user_concept_progress WHERE user_id = $1 AND concept_id = $2`,
+          [params.userId, params.conceptId]
+        );
+
         // 4. Insert or update user_concept_progress (unique on user_id, concept_id)
         await tx.query(
           `INSERT INTO user_concept_progress (
@@ -296,9 +302,9 @@ export async function acknowledgeDiscoveryConcept(
         // 5. Append activity_history record (never delete historical activity)
         await tx.query(
           `INSERT INTO activity_history (
-             user_id, concept_id, action, occurred_at, timezone, content_version, idempotency_key
+             user_id, concept_id, action, occurred_at, timezone, content_version, idempotency_key, event_kind
            )
-           VALUES ($1, $2, $3, NOW(), $4, $5, $6)`,
+           VALUES ($1, $2, $3, NOW(), $4, $5, $6, $7)`,
           [
             params.userId,
             params.conceptId,
@@ -306,6 +312,7 @@ export async function acknowledgeDiscoveryConcept(
             safeTz,
             conceptRow.content_version,
             params.idempotencyKey ?? null,
+            known.rows[0] ? 'status_correction' : 'discovery',
           ]
         );
       }

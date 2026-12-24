@@ -178,7 +178,7 @@ export const notificationCentreLesson: Lesson = {
   name: {
     say: 'That’s called a notification centre.',
     plain: 'A panel behind a bell icon that lists recent updates, newest first, grouped into new and earlier, with unread ones marked and a way to mark them all as read.',
-    alsoCalled: ['Notification inbox', 'Notification panel', 'Activity feed'],
+    alsoCalled: ['Notification inbox', 'Notification panel'],
     seenIn: 'GitHub, LinkedIn, Facebook and YouTube behind the bell, and team apps like Linear and Asana.',
   },
   prompt:

@@ -79,7 +79,7 @@ function PricingTableStage({ beat, done, showMe }: StageProps) {
                   ) : (
                     <ul className="m-0 mt-1 p-0 list-none flex flex-col gap-1">
                       {FEATURES.map((f, i) => (
-                        <li key={f} className={`flex items-center gap-1 text-[11px] sm:text-xs ${i < w.has ? '' : 'opacity-50'}`}>
+                        <li key={f} className={`flex items-center gap-1 text-[11px] sm:text-xs ${i < w.has ? '' : 'opacity-70'}`}>
                           {i < w.has ? <Check aria-hidden="true" className="w-3.5 h-3.5 shrink-0" /> : <Minus aria-hidden="true" className="w-3.5 h-3.5 shrink-0" />}
                           <span className="sr-only">{i < w.has ? 'Included:' : 'Not included:'}</span>
                           <span className={i < w.has ? '' : 'line-through'}>{f}</span>

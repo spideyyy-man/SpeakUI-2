@@ -250,5 +250,5 @@ export const masonryLesson: Lesson = {
     seenIn: 'Pinterest boards, photo pages on Unsplash, and the notes in Google Keep.',
   },
   prompt:
-    'Lay out this gallery as a masonry layout: 3 columns on desktop, 2 on tablets, 1 under 480px, with a 12px gap. Keep each image at its natural aspect ratio (set width and height so space is reserved before it loads). Place items in reading order across the top by adding each to the shortest column (or use grid-template-rows: masonry where supported), not CSS columns, which fill downwards. Keep keyboard and screen-reader order the same as the visual order, and reflow without jumps when more items load.',
+    'Lay out this gallery as a masonry layout: 3 columns on desktop, 2 on tablets, 1 under 480px, with a 12px gap. Keep each image at its natural aspect ratio (set width and height so space is reserved before it loads). Place items in reading order across the top by adding each to the shortest column (or, as an enhancement inside @supports (display: grid-lanes), use display: grid-lanes), not CSS columns, which fill downwards. Keep keyboard and screen-reader order the same as the visual order, and reflow without jumps when more items load.',
 };

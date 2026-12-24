@@ -94,6 +94,39 @@ export function LearningJourney({
     wasFiled.current = filed;
   }, [filed]);
 
+  // On a phone the reply comes after the stage, below the fold: bring it up once the finger has let go.
+  const footRef = useRef<HTMLDivElement>(null);
+  const replyRef = useRef<HTMLDivElement>(null);
+  const asked = useRef(false);
+  const pressed = useRef(false);
+  const answered = useRef({ beat: beat.id, key: outcome?.key });
+  useEffect(() => {
+    const before = answered.current;
+    answered.current = { beat: beat.id, key: outcome?.key };
+    if (!outcome || before.beat !== beat.id || before.key === outcome.key) return;
+    // “Show me” leaves once it is answered, and would take the focus with it.
+    if (asked.current && document.activeElement === document.body) replyRef.current?.focus({ preventScroll: true });
+    asked.current = false;
+    // Not from under someone who is typing.
+    if (document.activeElement?.matches('input:not([type="range"], [type="checkbox"], [type="radio"]), textarea')) return;
+    const show = () => footRef.current?.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
+    if (!pressed.current) return show();
+    window.addEventListener('pointerup', show, { once: true });
+    return () => window.removeEventListener('pointerup', show);
+  }, [beat.id, outcome, reducedMotion]);
+  useEffect(() => {
+    const down = () => void (pressed.current = true);
+    const up = () => void (pressed.current = false);
+    window.addEventListener('pointerdown', down, true);
+    window.addEventListener('pointerup', up, true);
+    window.addEventListener('pointercancel', up, true);
+    return () => {
+      window.removeEventListener('pointerdown', down, true);
+      window.removeEventListener('pointerup', up, true);
+      window.removeEventListener('pointercancel', up, true);
+    };
+  }, []);
+
   // After moving, put focus on the new question so keyboard and screen-reader users start there.
   useEffect(() => {
     if (!moved.current) return;
@@ -119,6 +152,13 @@ export function LearningJourney({
       {label}
       <ArrowRight className="w-5 h-5 text-[#F5E642] group-hover:text-[#101010] transition-colors" />
     </button>
+  );
+
+  /** Screen readers only announce text that arrives in a region already on the page, so it is there before its reply. */
+  const live = (reply: ReactNode) => (
+    <div ref={replyRef} role="status" tabIndex={-1} className="empty:absolute focus:outline-none focus-visible:shadow-none">
+      {reply}
+    </div>
   );
 
   // `help` sits under the question; `foot` (the answer and what to do next) comes after the stage on phones.
@@ -151,7 +191,7 @@ export function LearningJourney({
               </button>
             ))}
           </div>
-          {picked >= 0 && <Reply key={picked} text={beat.options[picked]!.reply} />}
+          {live(picked >= 0 && <Reply key={picked} text={beat.options[picked]!.reply} />)}
           {picked >= 0 && <div>{next()}</div>}
         </>
       );
@@ -159,22 +199,28 @@ export function LearningJourney({
     }
     case 'task':
       help = <Detail text={beat.detail} task />;
-      foot = outcome ? (
+      foot = (
         <>
-          <Reply key="reply" text={[beat.replies[outcome.key] ?? beat.replies.shown, outcome.note].filter(Boolean).join(' ')} />
-          <div>{next()}</div>
+          {live(outcome && <Reply text={[beat.replies[outcome.key] ?? beat.replies.shown, outcome.note].filter(Boolean).join(' ')} />)}
+          <div>
+            {outcome ? (
+              next()
+            ) : (
+              <button
+                key="show-me"
+                type="button"
+                onClick={() => {
+                  asked.current = true;
+                  setShowMe((prev) => ({ ...prev, [beat.id]: (prev[beat.id] ?? 0) + 1 }));
+                }}
+                className="inline-flex items-center gap-2 px-1 min-h-[44px] text-base font-semibold underline underline-offset-4 decoration-2 decoration-[#F5E642]"
+              >
+                <Eye className="w-4 h-4" />
+                Show me
+              </button>
+            )}
+          </div>
         </>
-      ) : (
-        <div>
-          <button
-            type="button"
-            onClick={() => setShowMe((prev) => ({ ...prev, [beat.id]: (prev[beat.id] ?? 0) + 1 }))}
-            className="inline-flex items-center gap-2 px-1 min-h-[44px] text-base font-semibold underline underline-offset-4 decoration-2 decoration-[#F5E642]"
-          >
-            <Eye className="w-4 h-4" />
-            Show me
-          </button>
-        </div>
       );
       break;
     case 'name':
@@ -198,6 +244,7 @@ export function LearningJourney({
       foot = (
         <>
           <blockquote className="m-0 p-4 bg-[#E8E8E2] font-mono text-sm leading-relaxed max-w-[64ch]">{lesson.prompt}</blockquote>
+          <span role="status" className="sr-only">{copyState === 'copied' ? 'Copied' : ''}</span>
           {copyState === 'blocked' && (
             <p role="alert" className="m-0 text-sm font-semibold">
               Copying was blocked by the browser. Select the text and copy it by hand.
@@ -228,7 +275,11 @@ export function LearningJourney({
           {onNamed && (
             <button
               type="button"
-              onClick={() => document.getElementById('take-the-code')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' })}
+              onClick={() => {
+                const code = document.getElementById('take-the-code');
+                code?.focus({ preventScroll: true });
+                code?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+              }}
               className="inline-flex items-center min-h-[44px] text-base font-semibold underline underline-offset-4 decoration-2 decoration-[#F5E642]"
             >
               Or take the code itself
@@ -254,7 +305,7 @@ export function LearningJourney({
           )}
           {filed && onward}
           {onAnswer && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-[34rem]">
+            <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-[34rem]">
               <button
                 type="button"
                 data-testid="btn-already-knew"
@@ -324,7 +375,7 @@ export function LearningJourney({
         data-concept-slug={concept.slug}
         data-theme="light"
         aria-label={`Lesson, step ${idx + 1} of ${beats.length}`}
-        className="flex flex-col min-h-[calc(100dvh-11rem)] lg:min-h-[calc(100dvh-6.5rem)] bg-[#F7F7F2] text-[#101010] scroll-mt-16"
+        className="flex flex-col min-h-[calc(100dvh-11rem)] lg:min-h-[calc(100dvh-6.5rem)] bg-[#F7F7F2] text-[#101010]"
       >
         {/* Step rail: where you are, and a way back to any step */}
         <nav aria-label="Lesson steps" className={`w-full ${pad} pt-4 sm:pt-5 flex items-center justify-between gap-4`}>
@@ -443,14 +494,14 @@ export function LearningJourney({
           </div>
 
           {/* The stage: the live demo the lesson teaches with. It stays mounted so the demo evolves across steps. */}
-          <div data-testid="lesson-stage" className="relative flex min-h-[360px] sm:min-h-[460px] xl:min-h-[560px] bg-[#101010] text-[#F7F7F2] overflow-hidden xl:col-start-2 xl:row-start-1 xl:row-span-2">
+          <div data-testid="lesson-stage" className={`${beat.kind === 'save' ? 'max-xl:order-last ' : ''}relative flex min-h-[360px] sm:min-h-[460px] xl:min-h-[560px] bg-[#101010] text-[#F7F7F2] overflow-hidden xl:col-start-2 xl:row-start-1 xl:row-span-2`}>
             <StageFrame label={beat.step} />
             <div className="m-auto w-full max-w-[1100px] px-4 sm:px-10 py-8 sm:py-16 flex justify-center">
               <Stage beat={beat.id} done={done} showMe={showMe[beat.id] ?? 0} reducedMotion={reducedMotion} />
             </div>
           </div>
 
-          <div className={`${pad} pt-5 pb-8 xl:pb-10 min-w-0 flex flex-col items-start gap-4 xl:col-start-1 xl:row-start-2 xl:self-start`}>
+          <div ref={footRef} className={`${pad} pt-5 pb-8 xl:pb-10 min-w-0 flex flex-col items-start gap-4 xl:col-start-1 xl:row-start-2 xl:self-start`}>
             {foot}
           </div>
         </div>
@@ -501,7 +552,6 @@ function Detail({ text, task = false }: { text?: string; task?: boolean }) {
 function Reply({ text }: { text: string }) {
   return (
     <motion.p
-      role="status"
       initial={{ opacity: 0, x: -8 }}
       animate={{ opacity: 1, x: 0 }}
       transition={MOTION_TOKENS.settle}

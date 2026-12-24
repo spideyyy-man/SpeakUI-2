@@ -22,13 +22,13 @@ type Line = PracticeQuestion & { item: ExploreConceptItemDTO };
 /** The round in progress or just read, so opening a lesson from it and coming back does not lose it. */
 let kept: { userId: string | undefined; lines: Line[]; at: number; answers: string[] } | null = null;
 
-/** Six lines for this round: every second one asks for a key term instead of the concept itself. */
+/** Six lines for this round: every second one asks for a key term instead, if its lesson has been taken. */
 async function writeRound(log: ReturnType<typeof parseLog>): Promise<Line[]> {
   const items = await fetchCatalogue();
   const lines = await Promise.all(
     pickRound(items, log, Date.now()).map(async (item, i) => {
       const vocabulary =
-        i % 2 === 1
+        i % 2 === 1 && item.userProgressStatus
           ? await apiFetch<{ concept: ConceptDetailDTO }>(`/api/concepts/${item.slug}`).then(
               (res) => res.concept.vocabulary,
               () => [] // it can still be asked for by its description

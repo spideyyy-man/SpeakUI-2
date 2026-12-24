@@ -55,7 +55,8 @@ function Address({ near, far, named }: { near: number; far: number; named: boole
 
 function Summary({ split, named }: { split: number; named: boolean }) {
   return (
-    <dl className={`${BOARD} m-0 px-5 py-4`}>
+    <div className={`${BOARD} px-5 py-4`}>
+      <dl className="m-0">
       {ROWS.map(([k, v], i) => (
         <motion.div key={k} initial={false} animate={{ marginTop: i === 0 ? 0 : i === 3 ? split : 8 }} className="relative flex justify-between gap-4 text-[14px]">
           <dt className="text-[#333333]">{k}</dt>
@@ -63,8 +64,9 @@ function Summary({ split, named }: { split: number; named: boolean }) {
           {i === 3 && <Measure px={split} className="bottom-full" />}
         </motion.div>
       ))}
+      </dl>
       {named && <Tag className="absolute left-1/2 -translate-x-1/2 top-[97px]">A gap, not a line</Tag>}
-    </dl>
+    </div>
   );
 }
 

@@ -8,7 +8,7 @@ export default defineConfig({
   timeout: 60000,
   use: {
     baseURL: 'http://127.0.0.1:3011',
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
     channel: 'chrome',
   },
   projects: [

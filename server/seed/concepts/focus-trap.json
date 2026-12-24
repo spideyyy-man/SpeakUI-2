@@ -4,7 +4,7 @@
   "shortDescription": "Keeping keyboard focus inside an open dialog, looping round its controls, and returning it on close.",
   "plainIntent": "I want Tab to stay inside the pop-up while it’s open, and go back to the button when it closes.",
   "fullExplanation": "Keyboard users move with Tab. If a dialog lets focus slip onto the page behind, they end up somewhere invisible and can’t get back. A focus trap loops Tab round the dialog’s controls, Escape closes it, and focus returns to whatever opened it so nobody loses their place.",
-  "usageContext": "Use it for dialogs, menus, drawers and sheets that sit over the page. Move focus in on open, support Escape, restore focus on close, and never trap focus on a normal page.",
+  "usageContext": "Use it for modal dialogs, drawers and sheets that sit over the page. Move focus in on open, support Escape, restore focus on close, and never trap focus on a normal page.",
   "domainSlug": "ui-components",
   "importanceScore": 38,
   "difficulty": "intermediate",

@@ -272,7 +272,7 @@ export const toastLesson: Lesson = {
     say: 'That’s called a toast.',
     plain:
       'A small, short-lived message that pops up at the edge of the screen to confirm something just happened, often with an Undo, and then leaves on its own. Problems you must fix belong inline, next to what caused them.',
-    alsoCalled: ['Snackbar', 'Notification', 'Flash message', 'Undo bar', 'Inline status'],
+    alsoCalled: ['Snackbar', 'Notification', 'Flash message', 'Undo bar'],
     seenIn: 'Gmail’s “Conversation archived · Undo”, Google Docs, Slack and the “Copied” messages across most apps.',
   },
   prompt:

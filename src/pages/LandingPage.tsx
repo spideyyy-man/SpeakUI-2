@@ -56,7 +56,8 @@ export function LandingPage() {
   const counterRef = useRef<HTMLSpanElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
-  const showScene = webgl && !sceneFailed;
+  const [saveData] = useState(() => Boolean((navigator as { connection?: { saveData?: boolean } }).connection?.saveData));
+  const showScene = webgl && !sceneFailed && !saveData;
   const immersive = showScene && !reducedMotion;
 
   useEffect(() => {
@@ -99,7 +100,7 @@ export function LandingPage() {
   const pinned = immersive ? 'sticky top-[84px] lg:top-[22vh] mt-[38vh]' : '';
 
   return (
-    <div ref={rootRef} data-theme="light" data-ground="light" className="landing relative">
+    <div ref={rootRef} data-theme="light" data-ground="light" className="landing relative bg-[#F7F7F2]">
       {showScene && (
         <div
           aria-hidden="true"
@@ -290,6 +291,7 @@ export function LandingPage() {
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
             <Link to="/explore" className="hover:text-[#F7F7F2]">Explore</Link>
             <Link to="/concept/dropdown-menu" className="hover:text-[#F7F7F2]">Example lab</Link>
+            <Link to="/about" className="hover:text-[#F7F7F2]">About and privacy</Link>
             {isGuest && accountsAvailable && <Link to="/login" className="hover:text-[#F7F7F2]">Sign in</Link>}
             {isGuest && accountsAvailable && <Link to="/register" className="hover:text-[#F7F7F2]">Create account</Link>}
           </nav>

@@ -18,15 +18,17 @@ const RINGS: Record<Ring, string> = {
 
 function Settings({ weight, strength, named }: { weight: number; strength: number; named: boolean }) {
   return (
-    <ul aria-label="Settings" className="relative m-0 p-0 list-none w-full bg-[#F7F7F2] text-[#101010] shadow-[0_32px_64px_-32px_rgba(0,0,0,0.9)]">
+    <div className="relative w-full">
+    <ul aria-label="Settings" className="m-0 p-0 list-none w-full bg-[#F7F7F2] text-[#101010] shadow-[0_32px_64px_-32px_rgba(0,0,0,0.9)]">
       {ROWS.map((r, i) => (
         <li key={r} className="flex items-center justify-between px-4 min-h-[50px] text-[15px]" style={{ borderTop: i ? `${weight}px solid rgba(16,16,16,${strength / 100})` : 'none' }}>
           {r}
           <span aria-hidden="true" className="text-[#333333]">›</span>
         </li>
       ))}
-      {named && <Tag className="absolute right-10 top-[42px]">1px at {strength}%</Tag>}
     </ul>
+    {named && <Tag className="absolute right-10 top-[42px]">1px at {strength}%</Tag>}
+    </div>
   );
 }
 

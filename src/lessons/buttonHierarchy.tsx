@@ -75,7 +75,7 @@ function ButtonStage({ beat, done, showMe }: StageProps) {
     <div className="@container w-full max-w-[700px]">
       <div className="bg-[#F7F7F2] text-[#101010] rounded-[10px] overflow-hidden shadow-[0_48px_90px_-40px_rgba(0,0,0,0.95)]">
         <div className="relative z-10 flex items-center gap-3 px-3 sm:px-4 py-2.5 bg-[#E8E8E2] border-b border-[#A5A59D]/70">
-          <span aria-hidden="true" className="flex gap-1.5 shrink-0">
+          <span aria-hidden="true" className="hidden @min-[330px]:flex gap-1.5 shrink-0">
             {[0, 1, 2].map((i) => (
               <i key={i} className="block w-2.5 h-2.5 rounded-full bg-[#A5A59D]" />
             ))}
@@ -91,7 +91,7 @@ function ButtonStage({ beat, done, showMe }: StageProps) {
                   <button
                     type="button"
                     onClick={() => press(b)}
-                    className={`px-3 sm:px-4 h-9 sm:h-10 rounded-md text-sm font-semibold whitespace-nowrap transition-[background-color,color,border-color,transform] duration-150 active:scale-[0.97] ${
+                    className={`px-2 @min-[330px]:px-3 sm:px-4 h-9 sm:h-10 rounded-md text-sm font-semibold whitespace-nowrap transition-[background-color,color,border-color,transform] duration-150 active:scale-[0.97] ${
                       weightClass[weights[b]]
                     } ${picked === b && beat === 'notice' ? 'outline outline-[3px] outline-offset-4 outline-[#F5E642]' : ''}`}
                   >

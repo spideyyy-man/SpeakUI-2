@@ -797,7 +797,7 @@ export function AdminStudioPage() {
 
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider bg-[#101010] text-[#F7F7F2] hover:bg-[#F5E642] hover:text-[#101010] border border-[#101010] transition-colors min-h-[42px]"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider bg-[var(--ink-primary)] text-[var(--bg-canvas)] hover:bg-[#F5E642] hover:text-[#101010] border border-[var(--ink-primary)] transition-colors min-h-[42px]"
             >
               <Check className="w-3.5 h-3.5" />
               <span>{editorMode === 'edit' ? 'Save Concept Changes' : 'Validate & Publish'}</span>

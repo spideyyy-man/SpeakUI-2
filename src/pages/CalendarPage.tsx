@@ -213,7 +213,7 @@ export function CalendarPage() {
 
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-8 sm:pt-12 pb-16 grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-12 items-start">
         {/* The leaf: one day of the pad, torn away when you pick another */}
-        <div ref={leafRef} className="scroll-mt-20 lg:col-span-5 lg:sticky lg:top-24">
+        <div ref={leafRef} className="scroll-mt-4 lg:col-span-5 lg:sticky lg:top-24">
           <div className="relative">
             {/* The pad underneath */}
             <div aria-hidden="true" className="absolute inset-x-3 -bottom-3 h-full bg-[var(--bg-surface)] border border-[var(--border-subtle)]" />
@@ -296,7 +296,10 @@ export function CalendarPage() {
                     <p className="text-sm text-[var(--text-secondary)] leading-relaxed text-center max-w-[36ch] mx-auto">
                       {leafInLoadedMonth
                         ? 'Nothing was recorded on this day, and nothing is owed. Your next discovery waits whenever curiosity returns.'
-                        : 'This day sits in another month. Turn the month to see what it holds.'}
+                        : 'This day sits in another month. Turn the month to see what it holds.'}{' '}
+                      {leafInLoadedMonth && (
+                        <Link to="/discover" className="font-semibold text-[var(--ink-primary)] underline underline-offset-4">Go to it</Link>
+                      )}
                     </p>
                   )}
                 </div>
@@ -427,6 +430,7 @@ export function CalendarPage() {
                       type="button"
                       data-testid={`calendar-day-${cell.dateStr}`}
                       aria-pressed={isSelected}
+                      aria-current={isToday ? 'date' : undefined}
                       aria-label={`${fmtDayLabel.format(new Date(year, month - 1, cell.day))}${
                         dayInfo ? `, ${dayInfo.totalEvents} ${dayInfo.totalEvents === 1 ? 'word' : 'words'}` : ''
                       }`}
@@ -445,8 +449,8 @@ export function CalendarPage() {
                       )}
                       <span
                         className={`relative self-start font-display text-sm sm:text-lg leading-none ${
-                          dayInfo || isSelected ? 'font-bold text-[var(--ink-primary)]' : 'text-[var(--text-secondary)]'
-                        } ${isToday ? 'px-1 bg-[#F5E642] text-[#101010]' : ''}`}
+                          dayInfo || isSelected ? 'font-bold' : ''
+                        } ${isToday ? 'px-1 bg-[#F5E642] text-[#101010] underline underline-offset-2' : dayInfo || isSelected ? 'text-[var(--ink-primary)]' : 'text-[var(--text-secondary)]'}`}
                       >
                         {cell.day}
                       </span>

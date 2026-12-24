@@ -243,6 +243,59 @@ describe('Guest learning in the browser', () => {
     expect((await statistics(open())).totalLearned).toBe(1);
   });
 
+  it('says when nothing can be stored, and never lets one tab write over another', async () => {
+    const { guest, open, options, wait } = visitor();
+    const other = open();
+    const first = (await today(guest)).concept!;
+    options.full = true;
+    const second = (await answer(guest, first.id, 'learned')).nextDiscovery.concept!;
+    expect(guest.isUnsaved()).toBe(true);
+
+    // Room again: the other tab saves its own word, then this one saves another
+    options.full = false;
+    wait(60_000);
+    await answer(other, second.id, 'learned');
+    wait(60_000);
+    const third = (await today(guest)).concept!;
+    expect([first.slug, second.slug]).not.toContain(third.slug);
+    await answer(guest, third.id, 'learned');
+    expect(guest.isUnsaved()).toBe(false);
+    expect((await statistics(open())).totalLearned).toBe(3);
+  });
+
+  it('forgets unsaved progress when it was deleted in another tab', async () => {
+    const { guest, open, options, wait } = visitor();
+    const next = (await answer(guest, (await today(guest)).concept!.id, 'learned')).nextDiscovery.concept!;
+    options.full = true;
+    wait(60_000);
+    await answer(guest, next.id, 'learned');
+    options.full = false;
+    await open().request('/api/auth/account', { method: 'DELETE', body: JSON.stringify({ confirmText: 'DELETE' }) });
+    expect(guest.hasProgress()).toBe(false);
+  });
+
+  it('goes on without a connection once the library has arrived', async () => {
+    let offline = false;
+    const { guest, wait } = visitor({
+      fetchJson: (path) => (offline ? Promise.reject(new Error('offline')) : fromLibrary(path)) as never,
+    });
+    const { id } = (await today(guest)).concept!;
+    offline = true;
+    wait(10 * 60_000);
+    await answer(guest, id, 'learned');
+    expect(guest.wordCount()).toBe(1);
+  });
+
+  it('counts a word answered twice as one discovery', async () => {
+    const { guest, wait } = visitor();
+    const { id } = (await today(guest)).concept!;
+    await answer(guest, id, 'learned');
+    wait(60_000);
+    await answer(guest, id, 'already_known');
+    const week = (await statistics(guest)).weeklyActivity;
+    expect(week.reduce((n, w) => n + w.learnedCount + w.alreadyKnownCount, 0)).toBe(1);
+  });
+
   it('leaves signing in, registering and the session to the server', () => {
     for (const path of ['/api/auth/me', '/api/auth/login', '/api/auth/register', '/api/auth/logout', '/api/domains', '/api/concepts?limit=9']) {
       expect(isGuestPath(path), path).toBe(false);

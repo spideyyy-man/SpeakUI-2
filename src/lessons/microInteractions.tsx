@@ -49,7 +49,7 @@ function Loupe({ copied }: { copied: boolean }) {
       {['left-1/2 -top-4 w-px h-3', 'left-1/2 -bottom-4 w-px h-3', 'top-1/2 -left-4 h-px w-3', 'top-1/2 -right-4 h-px w-3'].map((c) => (
         <span key={c} className={`absolute bg-[#F7F7F2]/60 ${c}`} />
       ))}
-      <span className="absolute right-0 bottom-1 font-mono text-[11px] text-[#A5A59D]">×3</span>
+      <span className="absolute right-0 bottom-1 font-mono text-[11px] text-[#333333]">×3</span>
     </div>
   );
 }

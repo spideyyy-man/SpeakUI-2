@@ -12,6 +12,7 @@ import {
 import { SpeakUILoader } from '@/components/brand/SpeakUIMark';
 import { composeAiPrompt } from '@/lib/conceptLabIntelligence';
 import { CodeSection } from '@/components/learn/CodeSection';
+import { LessonReference } from '@/components/learn/LessonReference';
 import { LearningJourney } from '@/components/learn/LearningJourney';
 import { FocusLab } from '@/components/playground/FocusLab';
 import { ReloadNotice } from '@/components/layout/ChunkBoundary';
@@ -147,8 +148,8 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
       notifyProgressUpdated();
       saveLessonStep(concept.slug, null);
 
-      if (fromExplore || origin === 'path' || origin === 'practice') {
-        // Someone who came from a list goes back to it when they like: show confirmed provenance in place
+      if (!fromDiscover) {
+        // The answer is confirmed here, where it can still be changed; going on is their own choice.
         const nowIso = new Date().toISOString();
         setInventoryMeta({
           status: action,
@@ -202,9 +203,15 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
   };
 
   const copyText = (key: string, text: string) => {
-    void navigator.clipboard?.writeText(text);
-    setCopiedCue(key);
-    window.setTimeout(() => setCopiedCue(null), 1600);
+    void Promise.resolve()
+      .then(() => navigator.clipboard.writeText(text))
+      .then(
+        () => {
+          setCopiedCue(key);
+          window.setTimeout(() => setCopiedCue(null), 1600);
+        },
+        () => setStatusMessage('Copying was blocked by the browser. Select the text and copy it by hand.')
+      );
   };
 
   // Full screen is part of the address, so a phone's Back button closes it and stays in the lesson.
@@ -247,13 +254,13 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
           : '/';
 
   const backLabel = fromInventory
-    ? 'Back to Design Memory'
+    ? 'Back to Inventory'
     : origin === 'practice'
       ? 'Back to practice'
     : origin === 'path'
       ? 'Back to the path'
     : fromExplore
-      ? 'Back to Exhibition'
+      ? 'Back to Explore'
       : fromDiscover
         ? 'Back to Discovery'
         : user
@@ -261,7 +268,9 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
           : 'Back to SpeakUI';
 
   // The tab says no more than the page does: a lesson keeps its name back until the learner has earned it.
-  useTitle(loading ? undefined : error || !concept ? (error?.missing ? 'Not found' : 'Not loaded') : lesson && !named && !inventoryMeta ? 'A lesson' : concept.title);
+  // Someone who opened the address itself, or a search engine, has the name already.
+  const openedDirectly = location.key === 'default';
+  useTitle(loading ? undefined : error || !concept ? (error?.missing ? 'Not found' : 'Not loaded') : lesson && !named && !inventoryMeta && !openedDirectly ? 'A lesson' : concept.title);
 
   if (loading || (!error && lesson === undefined)) {
     return <SpeakUILoader label="Initializing design laboratory…" />;
@@ -289,11 +298,16 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
           )}
           <Link
             to={backHref}
-            className="inline-flex items-center gap-2 px-5 min-h-[44px] text-sm font-semibold bg-[#101010] text-[#F7F7F2] border-2 border-[#101010]"
+            className="inline-flex items-center gap-2 px-5 min-h-[44px] text-sm font-semibold bg-[var(--ink-primary)] text-[var(--bg-canvas)] border-2 border-[var(--ink-primary)]"
           >
             <ArrowLeft className="w-4 h-4" />
-            Go back
+            {backLabel}
           </Link>
+          {error?.missing && !fromExplore && (
+            <Link to="/explore" className="inline-flex items-center px-3 min-h-[44px] text-sm font-semibold underline underline-offset-4">
+              Browse every lesson
+            </Link>
+          )}
         </div>
       </div>
     );
@@ -339,7 +353,7 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
         <Link
           to={`/concept/${nextStop.slug}?from=path&path=${encodeURIComponent(path.id)}`}
           data-testid="lesson-next-stop"
-          className="group inline-flex items-center justify-center gap-2 px-6 min-h-[52px] bg-[#101010] text-[#F7F7F2] border-2 border-[#101010] text-base font-semibold transition-colors hover:bg-[#F5E642] hover:text-[#101010]"
+          className="group inline-flex items-center justify-center gap-2 px-6 min-h-[52px] bg-[var(--ink-primary)] text-[var(--bg-canvas)] border-2 border-[var(--ink-primary)] text-base font-semibold transition-colors hover:bg-[#F5E642] hover:text-[#101010]"
         >
           Next stop on this path, {stop + 2} of {path.stops.length}
           <ArrowRight className="w-5 h-5 text-[#F5E642] group-hover:text-[#101010]" />
@@ -421,6 +435,11 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-5 pb-4 space-y-4">
           {backLink}
           {provenanceBanner}
+          {inventoryMeta && (
+            <a href="#look-it-up" className="inline-flex items-center min-h-[44px] text-base font-semibold underline underline-offset-4 decoration-2 decoration-[#F5E642]">
+              Look it up
+            </a>
+          )}
           {savedNote}
           {/* Answered before the end: the way on must not wait on a step they may never open. */}
           {inventoryMeta && statusMessage && !named && onward}
@@ -437,6 +456,7 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
           onNamed={() => setNamed(true)}
           onward={onward}
         />
+        <LessonReference key={`about-${concept.slug}`} concept={concept} lesson={lesson} named={named || Boolean(inventoryMeta)} />
         <CodeSection key={concept.slug} slug={concept.slug} title={concept.title} named={named || Boolean(inventoryMeta)} />
         <AnimatePresence>
           {playing && <FocusLab concept={concept} reducedMotion={reducedMotion} onClose={closePlay} />}
@@ -622,7 +642,7 @@ export function ConceptLearningPage({ fromInventory = false }: { fromInventory?:
                 type="button"
                 disabled={saving !== null}
                 onClick={() => void handleAcknowledge('learned')}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold bg-[#101010] text-[#F7F7F2] hover:bg-[#F5E642] hover:text-[#101010] border-2 border-[#101010] transition-colors min-h-[48px]"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold bg-[var(--ink-primary)] text-[var(--bg-canvas)] hover:bg-[#F5E642] hover:text-[#101010] border-2 border-[var(--ink-primary)] transition-colors min-h-[48px]"
               >
                 <Check className="w-4 h-4" />
                 <span>Learned it</span>

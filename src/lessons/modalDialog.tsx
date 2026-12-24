@@ -558,7 +558,7 @@ export const modalDialogLesson: Lesson = {
     say: 'That’s called a modal dialog.',
     plain:
       'A window that opens on top of the screen, dims everything behind it and blocks it until you answer: confirm, cancel or close. Keyboard focus stays inside it until it closes, then goes back to the button that opened it.',
-    alsoCalled: ['Modal', 'Dialog box', 'Popup', 'Confirmation dialog', 'Lightbox'],
+    alsoCalled: ['Modal', 'Dialog box', 'Popup', 'Confirmation dialog'],
     seenIn: '“Delete this?” confirmations, “Leave without saving?” prompts, sign-in windows and cookie choices.',
   },
   prompt:

@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { DomainSlug, ExperienceLevel, UserDTO, UserPreferences } from '@shared/types';
 import { apiFetch, guestStore, setGuestMode } from '@/lib/api';
 import { writeStored } from '@/lib/storage';
@@ -63,19 +63,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [lastProgressTick, setLastProgressTick] = useState(0);
   const [pendingVerificationToken, setPendingVerificationToken] = useState<string | null>(null);
 
-  const broadcast = useCallback((msg: SyncMessage) => {
-    if (typeof BroadcastChannel === 'undefined') return;
-    try {
-      const ch = new BroadcastChannel(CHANNEL_NAME);
-      ch.postMessage(msg);
-      ch.close();
-    } catch {
-      // Ignore unsupported environments
-    }
-  }, []);
+  // One channel to send and to listen on, because a second one would bring this tab its own messages.
+  const channel = useRef<BroadcastChannel | null>(null);
+  const broadcast = useCallback((msg: SyncMessage) => channel.current?.postMessage(msg), []);
+  const person = useRef<UserDTO | null>(null);
 
   /** Every change of person goes through here, so requests and the screen always agree on who is learning. */
   const setUser = useCallback((next: UserDTO | null) => {
+    person.current = next;
     setGuestMode(next?.id === 'guest');
     setUserState(next);
   }, []);
@@ -106,9 +101,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       applyDocumentPreferences(next.preferences);
       return next;
     } catch {
-      // Not a guest: with the server unreachable it is unknown whether this person has an account.
-      setUser(null);
-      return null;
+      // Someone already learning carries on. Otherwise it is unknown whether this person has an account, so not a guest.
+      if (!person.current) setUser(null);
+      return person.current;
     } finally {
       setLoading(false);
     }
@@ -123,9 +118,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (typeof BroadcastChannel === 'undefined') return;
-    let ch: BroadcastChannel | null = null;
     try {
-      ch = new BroadcastChannel(CHANNEL_NAME);
+      const ch = new BroadcastChannel(CHANNEL_NAME);
+      channel.current = ch;
       ch.onmessage = (ev: MessageEvent<SyncMessage>) => {
         if (ev.data?.type === 'AUTH_CHANGED') {
           void refreshUser();
@@ -134,10 +129,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       };
     } catch {
-      ch = null;
+      // Tabs then do not hear each other until a reload.
     }
     return () => {
-      ch?.close();
+      channel.current?.close();
+      channel.current = null;
     };
   }, [refreshUser]);
 
