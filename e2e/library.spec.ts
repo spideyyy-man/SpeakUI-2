@@ -457,6 +457,8 @@ test('the focus stays with the reader when the button they pressed goes away', a
   await expect(lesson.getByRole('status')).toContainText('Publish is the only button');
   await expect(lesson.getByRole('status')).toBeFocused();
   await expect(lesson.getByTestId('lesson-next')).toBeInViewport();
+  await lesson.getByTestId('lesson-next').press('Enter');
+  await expect(lesson.getByRole('heading', { level: 1 })).toBeFocused();
 
   // The first page has no previous one, so the button is disabled as soon as it is pressed.
   await page.goto('/explore?page=2');

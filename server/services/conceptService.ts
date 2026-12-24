@@ -286,7 +286,7 @@ export async function listPublishedConcepts(
   );
   const total = Number(countRes.rows[0]?.count ?? 0);
 
-  const limit = Math.min(Math.max(filters?.limit ?? 60, 1), 100);
+  const limit = Math.min(Math.max(filters?.limit ?? 60, 1), 500);
   const offset = Math.max(filters?.offset ?? 0, 0);
   const queryParams = [...params, limit, offset];
 

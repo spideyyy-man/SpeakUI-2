@@ -271,7 +271,7 @@ export function SettingsPage({
 
         <nav
           aria-label="Settings sections"
-          className="inline-flex flex-wrap items-center border border-[var(--border-strong)] bg-[var(--bg-surface)] p-1 self-start"
+          className="inline-flex max-w-full sm:shrink-0 flex-wrap items-center border border-[var(--border-strong)] bg-[var(--bg-surface)] p-1 self-start"
         >
           {[
             { key: 'all', label: 'Overview', to: '/settings' },

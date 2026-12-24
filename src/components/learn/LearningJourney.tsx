@@ -109,8 +109,14 @@ export function LearningJourney({
     asked.current = false;
     // Not from under someone who is typing.
     if (document.activeElement?.matches('input:not([type="range"], [type="checkbox"], [type="radio"]), textarea')) return;
-    const show = () => footRef.current?.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
-    if (!pressed.current) return show();
+    const show = () => {
+      footRef.current?.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
+    };
+    // Newer browsers return a promise from scrollIntoView, which React would take for this effect's cleanup.
+    if (!pressed.current) {
+      show();
+      return;
+    }
     window.addEventListener('pointerup', show, { once: true });
     return () => window.removeEventListener('pointerup', show);
   }, [beat.id, outcome, reducedMotion]);
