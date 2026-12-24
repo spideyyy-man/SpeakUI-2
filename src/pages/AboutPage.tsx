@@ -26,16 +26,16 @@ const SECTIONS: Array<[string, string[]]> = [
 export function AboutPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-8 py-14 sm:py-20 space-y-12">
-      <h1 className="m-0 font-display font-bold text-4xl sm:text-6xl leading-[0.95] tracking-[-0.04em]">About SpeakUI</h1>
+      <h1 className="font-display font-bold text-4xl sm:text-6xl leading-[0.95] tracking-[-0.04em]">About SpeakUI</h1>
       {SECTIONS.map(([heading, paragraphs]) => (
         <section key={heading} className="pt-5 border-t-2 border-[var(--border-strong)] space-y-3">
-          <h2 className="m-0 font-display text-2xl font-bold">{heading}</h2>
+          <h2 className="font-display text-2xl font-bold">{heading}</h2>
           {paragraphs.map((text) => (
-            <p key={text} className="m-0 text-lg leading-relaxed max-w-[60ch]">{text}</p>
+            <p key={text} className="text-lg leading-relaxed max-w-[60ch]">{text}</p>
           ))}
         </section>
       ))}
-      <p className="m-0 flex flex-wrap gap-x-8 gap-y-2 text-base font-semibold">
+      <p className="flex flex-wrap gap-x-8 gap-y-2 text-base font-semibold">
         <Link to="/explore" className="inline-flex items-center min-h-[44px] underline underline-offset-4 decoration-2">Browse every lesson</Link>
         <Link to="/settings" className="inline-flex items-center min-h-[44px] underline underline-offset-4 decoration-2">Download your words</Link>
       </p>
